@@ -1,0 +1,7 @@
+# Everything here is free and open-source. GitHub installs it automatically.
+edge-tts==7.3.1        # Microsoft Edge neural voices (free, no account)
+gTTS==2.5.4            # backup voice
+Pillow>=11,<14         # thumbnails
+numpy>=1.26,<3         # music, sound effects and audio timeline
+playwright==1.63.0     # draws every frame in a hidden browser
+websockets>=13,<16     # Gemini Live API voices (native audio)

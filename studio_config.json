@@ -1,0 +1,27 @@
+{
+  "_help": "Studio settings. Edit the value on the right of each colon (keep the quotes). See docs/SETTINGS.md.",
+  "channel_name": "",
+  "default_language": "English",
+  "music": true,
+  "music_volume_db": -19,
+  "target_loudness_lufs": -14,
+  "film_grain": true,
+  "name_tags": true,
+  "ambience": true,
+  "ambience_volume_db": -26,
+  "flat_render_workers": 0,
+  "youtube_category_id": "1",
+  "youtube_made_for_kids": false,
+  "youtube_contains_synthetic_media": true,
+  "default_tags": [
+    "animation",
+    "animated story",
+    "2d animation"
+  ],
+  "narrator_voice": "",
+  "voice_engine": "auto",
+  "voice_engine_backups": "auto",
+  "gemini_narrator_voice": "",
+  "narrator_delivery": "",
+  "voice_overrides": {}
+}
