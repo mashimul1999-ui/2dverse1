@@ -143,12 +143,18 @@
     return (hash(a.id || "x") % 3 === 0 || formal) && !a.talk ? "clasp" : "sides";
   }
 
-  /** gesture strength 0..1 at time t for an event (rise 0.3 s, hold, fall 0.4 s) */
+  /** v7 gesture envelope: subtle anticipation dip + damped spring overshoot + soft settle */
   function envOf(e, t) {
-    if (t < e.t0 || t > e.t1 + (e.joined ? 0 : 0.5)) return 0;
-    const up = ease.io(clamp((t - e.t0) / 0.38));
-    const down = e.joined ? 1 : 1 - ease.io(clamp((t - e.t1) / 0.5));
-    return Math.min(up, down);
+    if (t < e.t0 - 0.08 || t > e.t1 + (e.joined ? 0 : 0.55)) return 0;
+    if (t < e.t0) {
+      // 3-frame anticipation counter-dip before raising the hand
+      const ak = (t - (e.t0 - 0.08)) / 0.08;
+      return -0.06 * Math.sin(clamp(ak) * Math.PI);
+    }
+    const rawUp = clamp((t - e.t0) / 0.34);
+    const up = FS.anat && FS.anat.spring ? FS.anat.spring(rawUp, 0.08) : ease.io(rawUp);
+    const down = e.joined ? 1 : 1 - ease.io(clamp((t - e.t1) / 0.52));
+    return up * down;
   }
 
   /**
@@ -163,9 +169,23 @@
     const rest = REST[g.rest] || REST.sides;
     const out = { near: { t: rest.t.slice(), pose: rest.pose, thumb: rest.thumb, wrist: 0 }, far: { t: rest.t.slice(), pose: rest.pose, thumb: rest.thumb, wrist: 0 },
                   shrug: 0, tilt: 0, lookDown: 0, nod: 0, brow: 0, sway: 1.6 * Math.sin(T * 0.95 + ph) };
-    // living: a tiny drift of the resting hands (breathing), no spinning
-    out.near.t[1] += 1.5 * Math.sin(T * 1.7 + ph);
-    out.far.t[1] += 1.5 * Math.sin(T * 1.7 + ph + 0.4);
+    // v7 3-Tier Actor State Machine: BACKGROUND_NPC stays calm at 0.5x speed; FOCAL_LISTENER uses subtle attentive motion
+    const isNPC = a._isNPC || a.tier === "BACKGROUND_NPC";
+    const isListener = a.tier === "FOCAL_LISTENER" && !talking;
+    const breathAmp = isNPC ? 0.6 : 1.7;
+    const breathFreq = isNPC ? 0.9 : 1.75;
+    out.near.t[1] += breathAmp * Math.sin(T * breathFreq + ph);
+    out.far.t[1] += breathAmp * Math.sin(T * breathFreq + ph + 0.45);
+    if (isNPC) {
+      out.sway *= 0.35;
+      // Whitelisted calm NPC actions only - never erratic waving/pointing
+      if (a.action && !["idle", "walk", "nod", "drink", "read", "sit"].includes(a.action)) {
+        a.action = "idle";
+      }
+    }
+    if (isListener) {
+      out.sway *= 0.65;
+    }
     const act = a.action && a.action !== "idle" && a.action !== "talk" && a.action !== "explain" && a.action !== "listen" ? a.action : null;
     const ap = act ? actionPose(act, T + ph, sn) : null;
     if (ap) {

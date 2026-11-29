@@ -352,13 +352,15 @@
           lineHeight: 1, WebkitTextStroke: `${px(16)}px #111`, paintOrder: "stroke fill", textShadow: `0 ${px(12)}px 0 rgba(0,0,0,.5)`, transform: "rotate(12deg)" });
         ui.appendChild(m);
       }
-      if (th.tags) th.tags.forEach((tg) => {  // small labels like a year "1925" or "NOW"
+      if (th.tags) th.tags.forEach((tg) => {  // small labels (clamped clear of YouTube's bottom-right duration badge)
         const d = document.createElement("div");
         d.className = "a sans";
         d.textContent = tg.text;
-        Object.assign(d.style, { left: (W * tg.x) + "px", top: (H * tg.y) + "px", background: tg.color || "#111", color: "#fff", fontSize: px(tg.size || 64) + "px", fontWeight: 800,
-          padding: `${px(4)}px ${px(22)}px`, borderRadius: px(10) + "px", transform: `translateX(-50%) rotate(${tg.rot || -4}deg)`, border: `${px(5)}px solid #fff`,
-          boxShadow: `0 ${px(8)}px 0 rgba(0,0,0,.4)`, whiteSpace: "nowrap" });
+        const safeX = (tg.x > 0.72 && tg.y > 0.74) ? 0.68 : tg.x;
+        const safeY = (tg.x > 0.72 && tg.y > 0.74) ? 0.70 : tg.y;
+        Object.assign(d.style, { left: (W * safeX) + "px", top: (H * safeY) + "px", background: tg.color || "#111", color: "#fff", fontSize: px(tg.size || 64) + "px", fontWeight: 800,
+          padding: `${px(5)}px ${px(24)}px`, borderRadius: px(12) + "px", transform: `translateX(-50%) rotate(${tg.rot || -4}deg)`, border: `${px(5)}px solid #fff`,
+          boxShadow: `0 ${px(10)}px 0 rgba(0,0,0,.45)`, whiteSpace: "nowrap" });
         ui.appendChild(d);
       });
       if (th.arrow) {
@@ -623,19 +625,35 @@
         if (!looks && !cr.uniform && look.gender !== "female" && (i % 3 === 1) && !look.hair) look.hair = ["short", "side_part", "curly", "buzz"][(i + gi) % 4];
         const xx = x0 + ((j + (row % 2) * 0.5) / Math.max(1, perRow - 1)) * (x1 - x0) + (((i * 37) % 23) - 11);
         const face = cr.facing === "mixed" ? (i % 2 ? -1 : 1) : cr.facing === "left" ? -1 : cr.facing === "center" ? (xx < 1000 ? 1 : -1) : 1;
-        const act = Array.isArray(cr.action) ? cr.action[i % cr.action.length] : (cr.action || "idle");
+        // v7 3-Tier BACKGROUND_NPC discipline: whitelisted calm ambient actions, far-plane enforcement, focal head clearance
+        const rawAct = Array.isArray(cr.action) ? cr.action[i % cr.action.length] : (cr.action || "idle");
+        const CALM_NPC = new Set(["idle", "walk", "nod", "drink", "read", "sit", "march"]);
+        const act = CALM_NPC.has(rawAct) ? rawAct : "idle";
         const holds = Array.isArray(cr.holds) ? cr.holds[i % cr.holds.length] : null;
-        const m = { a: { id: `crowd${gi}_${i}`, look, view: Array.isArray(cr.views) ? cr.views[i % cr.views.length] : (cr.view || "side"), _gaze: 0, _x: xx, _facing: face,
+        // Horizontal clearance: nudge static NPCs out of focal actors' head zones so they never sprout behind speakers' heads
+        let safeX = xx;
+        const focalXs = (s.actors || []).map((fa) => fa._x);
+        for (const fx of focalXs) {
+          if (Math.abs(safeX - fx) < 145) safeX = safeX < fx ? fx - 165 : fx + 165;
+        }
+        // Forbid front-layer crowds from blocking main actors (unless explicitly forced by a battle scene)
+        const safeLayer = (cr.layer === "front" && !s.battle) ? "back" : (cr.layer || "back");
+        const npcScale = clamp((cr.scale || 0.56) * (1 - row * 0.08), 0.42, 0.72);
+        const m = { a: { id: `crowd${gi}_${i}`, look, view: Array.isArray(cr.views) ? cr.views[i % cr.views.length] : (cr.view || "three_quarter"), _gaze: 0, _x: safeX, _facing: face,
                          _seed: 1000 + i * 37 + gi * 501, pose: Array.isArray(cr.poses) ? cr.poses[i % cr.poses.length] : (cr.pose || "stand"),
-                         action: act, expression: cr.expression || "neutral", hold: holds || cr.hold, hold2: cr.hold2,
-                         scale: (cr.scale || 0.52) * (1 - row * 0.1), _noShadow: cr.layer !== "front" && cr.layer !== "mid" },
-                    dy: (cr.dy != null ? cr.dy : 150) + row * (cr.row_gap || 85), op: cr.opacity || 1, layer: cr.layer || "back", blur: cr.blur || 0, gi };
-        // people who walk through the scene keep walking (and come back in from the other side), each at their own pace
+                         action: act, expression: "neutral", hold: holds || cr.hold, hold2: cr.hold2,
+                         tier: "BACKGROUND_NPC", _isNPC: true,
+                         scale: npcScale, _noShadow: safeLayer !== "mid" },
+                    dy: Math.max(115, (cr.dy != null ? cr.dy : 155) + row * (cr.row_gap || 80)),
+                    op: Math.min(cr.opacity || 0.9, 0.88), layer: safeLayer,
+                    blur: Math.max(cr.blur || 0, safeLayer === "back" ? 1.5 : 0.8),
+                    desat: true, gi };
+        // Calm 0.5x ambient walking pace with wrap-around
         const walker = cr.motion === "walk" ? (cr.walk_every ? i % cr.walk_every === 0 : true) : act === "walk" && cr.motion !== "still";
         if (walker) {
           const dir = cr.facing === "left" ? -1 : cr.facing === "right" ? 1 : (i % 2 ? -1 : 1);
           m.a.action = "walk"; m.a.view = "side"; m.a._facing = dir;
-          m.walk = { v: dir * (cr.speed || 70) * (0.75 + ((i * 13) % 10) / 20), lo: x0 - 260, hi: x1 + 260, x: xx };
+          m.walk = { v: dir * (cr.speed || 55) * 0.55 * (0.75 + ((i * 13) % 10) / 20), lo: x0 - 260, hi: x1 + 260, x: safeX };
         }
         spec._crowd.push(m);
       }
@@ -729,7 +747,21 @@
     world.setAttribute("viewBox", `${f(cam.cx - cam.w / 2)} ${f(cam.cy - cam.h / 2)} ${f(cam.w)} ${f(cam.h)}`);
     const ctx = { t, T, P, cam, spec: s, frame: Math.round(t * FS.FPS) };
     const set = s.set || { name: "paper" };
-    let out = s.bg_color ? thumbBackdrop(s, cam, T) : FS.sets.back(set, ctx);
+    const storyBgMap = (FS.ASSETS && FS.ASSETS.story_backgrounds) || {};
+    const storyBg = (!s.bg_color && s.bg_asset_id && storyBgMap[s.bg_asset_id]) ? storyBgMap[s.bg_asset_id] : null;
+    // 2.5D subtle parallax offset based on camera drift from center
+    const camDx = (cam.cx - 1000);
+    // LAYER 0 & 1: Sky & Far Background (0.18x parallax)
+    let out = "";
+    if (s.bg_color) {
+      out = thumbBackdrop(s, cam, T);
+    } else if (storyBg && storyBg.image_uri) {
+      out = `<image href="${esc(storyBg.image_uri)}" x="-200" y="150" width="2400" height="1350" preserveAspectRatio="xMidYMid slice"/>`;
+    } else if (storyBg && storyBg.layers && storyBg.layers.bg_far) {
+      out = S.g(storyBg.layers.bg_far, { transform: `translate(${f(-camDx * 0.14)},0)` });
+    } else {
+      out = FS.sets.back(set, ctx);
+    }
     const props = s.props || [];
     out += props.filter((p) => p.layer === "back").map((p) => FS.props.draw(p, ctx)).join("");
     // depth of field: close-ups keep people sharp and soften the room behind them (like a real camera lens)
@@ -747,16 +779,27 @@
         }
       }
     }
-    // actors sorted by depth (further back first)
-    const actors = (s.actors || []).slice().sort((a, b) => (a.depth || 0) - (b.depth || 0));
-    if (!s.bg_color) out += FS.sets.mid(set, ctx);
+    // LAYER 2: Midground Set & Back Architecture (story-accurate layered bg_mid or procedural sets.mid)
+    if (!s.bg_color) {
+      if (storyBg && storyBg.layers && storyBg.layers.bg_mid) {
+        out += S.g(storyBg.layers.bg_mid, { transform: `translate(${f(-camDx * 0.04)},0)` });
+      } else {
+        out += FS.sets.mid(set, ctx);
+      }
+    }
+    // LAYER 5 preparation: sort focal actors by depth then foot Y-plane (speakers slightly forward on ties)
+    const actors = (s.actors || []).slice().sort((a, b) => ((a.depth || 0) - (b.depth || 0)) || ((a.talk ? 0.05 : 0) - (b.talk ? 0.05 : 0)));
     if (s.bg_dim && !s.backdrop) out += S.rect(cam.cx - cam.w, cam.cy - cam.h, cam.w * 2, cam.h * 2, s.bg_dim_color || "#0d0a0a", { opacity: s.bg_dim });
     if (s.glow) {
       const who = (s.actors || []).find((a) => a.id === (s.camera || {}).focus) || (s.actors || [])[0];
       if (who) {
         const gy = FS.rig.headY(who) + 60;
-        out += `<defs><radialGradient id="glw"><stop offset="0" stop-color="${s.glow}" stop-opacity="0.95"/><stop offset="0.55" stop-color="${s.glow}" stop-opacity="0.35"/><stop offset="1" stop-color="${s.glow}" stop-opacity="0"/></radialGradient></defs>` +
-          S.circ(who._x, gy, cam.w * 0.34, "url(#glw)");
+        out += `<defs><radialGradient id="glw"><stop offset="0" stop-color="${s.glow}" stop-opacity="0.98"/><stop offset="0.48" stop-color="${s.glow}" stop-opacity="0.42"/><stop offset="1" stop-color="${s.glow}" stop-opacity="0"/></radialGradient></defs>` +
+          S.circ(who._x, gy, cam.w * 0.38, "url(#glw)");
+        if (s.rim_color) {
+          out += `<defs><radialGradient id="rim2"><stop offset="0" stop-color="${s.rim_color}" stop-opacity="0.65"/><stop offset="1" stop-color="${s.rim_color}" stop-opacity="0"/></radialGradient></defs>` +
+            S.circ(who._x - cam.w * 0.14, gy - 40, cam.w * 0.24, "url(#rim2)");
+        }
       }
     }
     let actorsSvg = "";
@@ -776,7 +819,7 @@
       }
       for (const [key, parts] of Object.entries(groups)) {   // soft focus for people far behind or right in front of the lens
         const b = (+key.split(":")[1] * cam.w) / W, id = "cb" + key.replace(/[^0-9]/g, "_");
-        o += `<defs><filter id="${id}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${f(b)}"/></filter></defs><g filter="url(#${id})">${parts.join("")}</g>`;
+        o += `<defs><filter id="${id}" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="saturate" values="0.72"/><feGaussianBlur stdDeviation="${f(b)}"/></filter></defs><g filter="url(#${id})">${parts.join("")}</g>`;
       }
       return o;
     };
@@ -799,7 +842,14 @@
         `<feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#stk)">${actorsSvg}</g>`;
     } else out += actorsSvg;
     out += props.filter((p) => p.layer !== "back" && p.layer !== "behind").map((p) => FS.props.draw(p, ctx)).join("");
-    if (!s.no_front && !s.bg_color) out += FS.sets.front(set, ctx);
+    // LAYER 6: Foreground Occluders (tables, tea/fish/tailor counters drawn cleanly in front of focal actors)
+    if (!s.no_front && !s.bg_color) {
+      if (storyBg && storyBg.layers && storyBg.layers.fg_occluder && (s.foreground_occluders || []).length) {
+        out += S.g(storyBg.layers.fg_occluder, { transform: `translate(${f(camDx * 0.06)},0)` });
+      } else {
+        out += FS.sets.front(set, ctx);
+      }
+    }
     out += crowdSvg("front");   // backs of heads / passers-by right in front of the lens
     if (s.backdrop) {
       out = `<defs><filter id="bdb" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${f((3.5 * cam.w) / W)}"/></filter></defs><g filter="url(#bdb)">${out}</g>`;
@@ -817,8 +867,18 @@
                     sunset: ["saturate(1.12) brightness(0.97)", "rgba(255,120,50,0.20)"],
                     dawn: ["saturate(1.05)", "rgba(255,180,150,0.14)"], storm: ["brightness(0.85) saturate(0.75)", "rgba(40,50,70,0.2)"] }[s.time] || null;
       world.style.filter = s.world_filter || (tod ? tod[0] : "none");
-      const tint = tod ? `linear-gradient(${tod[1]}, ${tod[1]}), ` : "";
-      grade.style.background = s.vignette === false ? "none" : `${tint}radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 62%, rgba(60,40,20,0.10) 100%), url(${noiseURL})`;
+      const moodMap = {
+        dramatic_contrast: ["contrast(1.06) saturate(1.05)", "rgba(20,16,32,0.10)"],
+        warm_nostalgic: ["sepia(0.10) saturate(0.95) brightness(0.98)", "rgba(180,120,60,0.08)"],
+        dim_spotlight: ["brightness(0.92) contrast(1.05)", "rgba(18,12,20,0.16)"],
+        crisp_daylight: ["contrast(1.03) saturate(1.08)", "rgba(255,250,235,0.04)"],
+        warm_golden: ["saturate(1.10) brightness(1.02)", "rgba(255,180,80,0.10)"],
+      }[s.lighting_mood] || null;
+      if (!s.world_filter && !tod && moodMap) world.style.filter = moodMap[0];
+      const tintCol = (tod && tod[1]) || (moodMap && moodMap[1]) || "";
+      const tint = tintCol ? `linear-gradient(${tintCol}, ${tintCol}), ` : "";
+      const vigA = typeof s.vignette_strength === "number" ? clamp(s.vignette_strength, 0.06, 0.42) : 0.12;
+      grade.style.background = s.vignette === false ? "none" : `${tint}radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 58%, rgba(40,26,16,${f(vigA)}) 100%), url(${noiseURL})`;
     }
     uiAt(t, cam);
     const fade = $("fade");

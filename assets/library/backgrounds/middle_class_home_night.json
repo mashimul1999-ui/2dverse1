@@ -1,0 +1,47 @@
+{
+  "asset_id": "middle_class_home_night",
+  "archetype": "middle_class_home",
+  "base_set": "living_room",
+  "category": "indoor",
+  "culture": "bangladesh_middle_class",
+  "time": "night",
+  "story_context": "a tiny tin-roofed room: a wooden bed, a clay water pot, a calendar and an old family photo on the cream wall, a hanging bulb",
+  "generation_prompt": "Flat 2D vector cartoon background, cel-shaded warm paper style, clean dark-brown outlines, no characters, no text, eye-level horizon at 65% height. Scene: Warm Bangladeshi middle-class home interior with cream plaster walls, framed calligraphy/landscape art, window curtains, wooden dining/sofa set, wall calendar. Culture/era: bangladesh middle class. Time of day: night. Lighting mood: tense contrast. Specific story details: a tiny tin-roofed room: a wooden bed, a clay water pot, a calendar and an old family photo on the cream wall, a hanging bulb.",
+  "anchor_points": {
+    "left_stand": [
+      740,
+      1300
+    ],
+    "center_focal": [
+      1000,
+      1300
+    ],
+    "right_stand": [
+      1260,
+      1300
+    ],
+    "counter_seat": [
+      780,
+      1270
+    ],
+    "customer_stand": [
+      1240,
+      1300
+    ],
+    "npc_far_lane": [
+      450,
+      1165
+    ],
+    "table_surface": [
+      1000,
+      1090
+    ]
+  },
+  "layers": {
+    "bg_far": "<rect x=\"-600\" y=\"0\" width=\"3200\" height=\"1300\" fill=\"#383e54\"/><rect x=\"-600\" y=\"1060\" width=\"3200\" height=\"240\" fill=\"#2e3347\" opacity=\"0.65\"/><rect x=\"-600\" y=\"1052\" width=\"3200\" height=\"12\" fill=\"#232635\" opacity=\"0.35\"/><rect x=\"1400\" y=\"540\" width=\"300\" height=\"310\" rx=\"8\" fill=\"#232a42\" stroke=\"#232635\" stroke-width=\"10\"/><line x1=\"1550\" y1=\"540\" x2=\"1550\" y2=\"850\" stroke=\"#232635\" stroke-width=\"8\"/><line x1=\"1400\" y1=\"695\" x2=\"1700\" y2=\"695\" stroke=\"#232635\" stroke-width=\"8\"/><polygon points=\"1400,850 1700,850 1560,1300 1240,1300\" fill=\"#f6ebc1\" opacity=\"0.14\"/>",
+    "bg_mid": "<rect x=\"-600\" y=\"1300\" width=\"3200\" height=\"750\" fill=\"#3d4256\"/><line x1=\"-600\" y1=\"1300\" x2=\"2600\" y2=\"1300\" stroke=\"#232635\" stroke-width=\"6\" opacity=\"0.4\"/><line x1=\"1000\" y1=\"360\" x2=\"1000\" y2=\"470\" stroke=\"#5a524c\" stroke-width=\"8\"/><ellipse cx=\"1000\" cy=\"476\" rx=\"34\" ry=\"12\" fill=\"#d8cfc0\" stroke=\"#4a403a\" stroke-width=\"4\"/><rect x=\"820\" y=\"468\" width=\"150\" height=\"14\" rx=\"7\" fill=\"#efe9dc\" stroke=\"#4a403a\" stroke-width=\"3\"/><rect x=\"1030\" y=\"468\" width=\"150\" height=\"14\" rx=\"7\" fill=\"#efe9dc\" stroke=\"#4a403a\" stroke-width=\"3\"/><rect x=\"420\" y=\"610\" width=\"240\" height=\"180\" rx=\"8\" fill=\"#fbf8f2\" stroke=\"#6d4631\" stroke-width=\"10\"/><path d=\"M445,755 L515,675 L575,730 L615,695 L635,755 Z\" fill=\"#5e8c6a\"/><circle cx=\"595\" cy=\"660\" r=\"20\" fill=\"#e5b94c\"/><rect x=\"750\" y=\"630\" width=\"120\" height=\"145\" rx=\"6\" fill=\"#fbf8f2\" stroke=\"#4a403a\" stroke-width=\"4\"/><rect x=\"750\" y=\"630\" width=\"120\" height=\"34\" rx=\"4\" fill=\"#c94a20\"/><rect x=\"420\" y=\"1100\" width=\"520\" height=\"200\" rx=\"22\" fill=\"#4f6d7a\" stroke=\"#283940\" stroke-width=\"5\"/><rect x=\"440\" y=\"1185\" width=\"480\" height=\"75\" rx=\"14\" fill=\"#5e808f\"/>",
+    "fg_occluder": "<rect x=\"480\" y=\"1150\" width=\"1040\" height=\"215\" rx=\"10\" fill=\"#7d5338\" stroke=\"#3d2718\" stroke-width=\"6\"/><rect x=\"460\" y=\"1136\" width=\"1080\" height=\"24\" rx=\"6\" fill=\"#9c6a49\" stroke=\"#3d2718\" stroke-width=\"5\"/>"
+  },
+  "image_file": "",
+  "created": "2026-11-29"
+}

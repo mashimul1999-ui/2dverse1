@@ -398,13 +398,72 @@
     lungi: (c) => "",
     royal_robe: (c) => S.line(0, c.shY + 4, 0, c.tb, c.trim, 7) + S.path(`M${-c.hw - 8},${c.shY + 2} Q0,${c.shY + 46} ${c.hw + 8},${c.shY + 2} Q0,${c.shY + 16} ${-c.hw - 8},${c.shY + 2} Z`, "#f5f2ea") + beltF(c, c.trim)
   };
-  FR.FRONT_DETAIL = Object.keys(FD);
+
+  // v7 Bangladeshi & South Asian articulated wardrobe upgrades (with secondary cloth sway)
+  const _basePanjabi = FD.panjabi;
+  FD.panjabi = (c) => {
+    const sway = (FS.anat && FS.anat.clothLag ? FS.anat.clothLag(c.T || 0, 17, 1.4, 2.5) : 0);
+    const colD = shade(c.main, -0.26), colL = shade(c.main, 0.14);
+    let s = _basePanjabi ? _basePanjabi(c) : "";
+    // Mandarin band collar + stitched 3-button placket + chest pocket + lower side vents
+    s += S.path(`M-18,${c.shY - 12} Q0,${c.shY + 4} 18,${c.shY - 12} L18,${c.shY + 4} Q0,${c.shY + 18} -18,${c.shY + 4} Z`, shade(c.main, 0.06), { stroke: colD, "stroke-width": 2 });
+    s += S.rect(-7, c.shY + 6, 14, 68, shade(c.main, -0.05), { rx: 4, stroke: colD, "stroke-width": 1.6 });
+    s += S.circ(0, c.shY + 22, 3.2, colD) + S.circ(0, c.shY + 40, 3.2, colD) + S.circ(0, c.shY + 58, 3.2, colD);
+    // Chest pocket
+    s += S.path(`M${c.hw * 0.28},${c.shY + 46} L${c.hw * 0.64},${c.shY + 46} L${c.hw * 0.64},${c.shY + 76} Q${c.hw * 0.46},${c.shY + 84} ${c.hw * 0.28},${c.shY + 76} Z`, shade(c.main, -0.04), { stroke: colD, "stroke-width": 1.5 });
+    // Subtle embroidered placket highlight + hem vent shadow
+    s += S.line(-11, c.shY + 12, -11, c.shY + 70, colL, 1.4, { opacity: 0.55 });
+    s += S.line(-c.hw + 6, c.hipY + 18, -c.hw + 6 + sway * 0.4, c.tb - 6, colD, 2, { opacity: 0.45 });
+    s += S.line(c.hw - 6, c.hipY + 18, c.hw - 6 + sway * 0.4, c.tb - 6, colD, 2, { opacity: 0.45 });
+    return s;
+  };
+  const _baseSaree = FD.saree;
+  FD.saree = (c) => {
+    const lag = (FS.anat && FS.anat.clothLag ? FS.anat.clothLag(c.T || 0, 29, 1.5, 4.5) : 0);
+    const gold = c.trim || "#d8a54a", dark = shade(c.main, -0.25);
+    let s = _baseSaree ? _baseSaree(c) : "";
+    // Diagonal pleated pallu drape across shoulder with gold zari border + dynamic sway tail
+    s += S.path(`M${-c.hw * 0.85},${c.shY - 2} Q${-4},${(c.shY + c.hipY) * 0.52} ${c.hw * 0.88},${c.hipY + 8} L${c.hw * 0.72},${c.hipY + 34} Q${-12},${(c.shY + c.hipY) * 0.62} ${-c.hw * 0.96},${c.shY + 26} Z`, shade(c.main, 0.08), { stroke: dark, "stroke-width": 1.8 });
+    s += S.path(`M${-c.hw * 0.86},${c.shY + 2} Q${-6},${(c.shY + c.hipY) * 0.54} ${c.hw * 0.84},${c.hipY + 12}`, "none", { stroke: gold, "stroke-width": 5, opacity: 0.92 });
+    // Hanging pallu tail behind shoulder with cloth lag
+    s += S.path(`M${-c.hw * 0.82},${c.shY + 14} Q${-c.hw - 14 + lag},${c.hipY - 10} ${-c.hw - 10 + lag * 1.4},${c.hipY + 58} L${-c.hw + 12 + lag},${c.hipY + 52} Q${-c.hw + 6},${c.hipY - 6} ${-c.hw * 0.58},${c.shY + 20} Z`, shade(c.main, -0.06), { stroke: gold, "stroke-width": 2.4 });
+    // Lower skirt vertical pleats
+    for (let k = -1; k <= 1; k++) {
+      s += S.line(k * 14, c.hipY + 14, k * 18 + lag * 0.3, c.tb - 12, dark, 1.8, { opacity: 0.45 });
+    }
+    return s;
+  };
+  const _baseSalwar = FD.salwar;
+  FD.salwar = (c) => {
+    const lag = (FS.anat && FS.anat.clothLag ? FS.anat.clothLag(c.T || 0, 41, 1.5, 4.0) : 0);
+    const dup = c.trim || "#f2e3c4", dupD = shade(dup, -0.28);
+    let s = _baseSalwar ? _baseSalwar(c) : "";
+    // Flowing dupatta over both shoulders + U-drape across chest with soft sway ends
+    s += S.path(`M${-c.hw * 0.72},${c.shY - 2} Q0,${c.shY + 58} ${c.hw * 0.72},${c.shY - 2} L${c.hw * 0.84},${c.shY + 22} Q0,${c.shY + 86} ${-c.hw * 0.84},${c.shY + 22} Z`, dup, { stroke: dupD, "stroke-width": 1.8, opacity: 0.94 });
+    s += S.path(`M${-c.hw * 0.8},${c.shY + 18} Q${-c.hw - 8 + lag},${c.hipY} ${-c.hw - 2 + lag * 1.3},${c.hipY + 46}`, "none", { stroke: dup, "stroke-width": 14, "stroke-linecap": "round" });
+    return s;
+  };
+  const _baseOffice = FD.shirt;
+  FD.shirt = (c) => {
+    let s = _baseOffice ? _baseOffice(c) : "";
+    // Optional office ID lanyard when role/accessory mentions id or office
+    if (c.L && (c.L.accessory === "id_card" || /office|corporate|bank/.test(String(c.L.role || "").toLowerCase()))) {
+      s += S.path(`M-14,${c.shY + 2} L0,${c.shY + 72} L14,${c.shY + 2}`, "none", { stroke: "#1f4b78", "stroke-width": 3.2 });
+      s += S.rect(-13, c.shY + 70, 26, 34, "#fbf8f2", { rx: 4, stroke: "#2a2421", "stroke-width": 1.8 }) + S.rect(-9, c.shY + 75, 18, 9, "#1f4b78", { rx: 2 });
+    }
+    return s;
+  };
+
+    FR.FRONT_DETAIL = Object.keys(FD);
   FR.addDetail = (name, fn) => { FD[name] = fn; };
   FR.detail = (name) => FD[name] || (() => "");
   FR.addHeadwear = (name, fn, hides, partial) => { if (fn) HF[name] = fn; if (hides) HIDES.add(name); if (partial) PARTIAL.add(name); };
 
   // ------------------------------------------------------------------ main draw
   FR.draw = function (a, ctx, R) {
+    if (FS.custom && FS.custom.hasPuppet && FS.custom.hasPuppet(a)) {
+      return FS.custom.drawPuppet(a, ctx, R);
+    }
     const X = I(), An = FS.anat, P = FS.P, T = ctx.T, t = ctx.t, D = ctx.spec.duration;
     const L = R.L, C = R.C, k = R.scale, view = FS.rig.viewOf(a);
     if (L.species === "alien" && !(a.look || {}).skin) R.skin = X.SKIN.green;
@@ -616,7 +675,9 @@
     const nodY = mo.nod;
     const mouthP = FS.anat.mouthAt(ctx, talking, env);
     const headSvg = back ? backHead(R, ctx) : head(a, R, ctx, talking, env, turn, gaze * fc, mo.lookDown, mo.brow, mouthP);
-    const headG = S.g(headSvg, { transform: `translate(${f(hx)},${f(hy + nodY)}) scale(${f(hk)}) rotate(${f(tilt)} 0 50)` });
+    const thumbTilt = a.thumbnail_mode ? (a._facing > 0 ? -7.5 : 7.5) : 0;
+    const thumbScale = a.thumbnail_mode ? hk * 1.12 : hk;
+    const headG = S.g(headSvg, { transform: `translate(${f(hx)},${f(hy + nodY)}) scale(${f(thumbScale)}) rotate(${f(tilt + thumbTilt)} 0 50)` });
 
     // ---- layering: hands in front of the body are drawn over it, hanging arms at the sides under the head
     const front = (q) => q.h[1] < shY + 128 && Math.abs(q.h[0]) < hw + 14;

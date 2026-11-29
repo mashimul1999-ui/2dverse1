@@ -87,4 +87,55 @@
     };
     return out;
   };
+
+  // ------------------------------------------------------------------ v7 Hybrid Cut-Out Puppet Rig Loader
+  // Supports artist-drawn layered SVG or PNG cut-out puppet sheets registered under FS.ASSETS.puppets[id]
+  // with bone pivots: head, torso, upper_arm_l/r, forearm_l/r, hand_l/r, legs, mouth_visemes.
+  CU.hasPuppet = function (a) {
+    const pid = a && a.look && a.look.puppet_id;
+    return !!(pid && FS.ASSETS && FS.ASSETS.puppets && FS.ASSETS.puppets[pid]);
+  };
+
+  CU.drawPuppet = function (a, ctx, R) {
+    const pid = a.look.puppet_id;
+    const rig = FS.ASSETS.puppets[pid];
+    if (!rig || !rig.parts) return "";
+    const { lerp, prog } = FS.util;
+    const T = ctx.T, t = ctx.t, D = ctx.spec.duration || 3, G = FS.GROUND;
+    const k = (R && R.scale ? R.scale : 1) * (rig.scale || 1);
+    const fc = a._facing || 1;
+    let x = a._x;
+    if (a._x2 != null) {
+      const kw = prog(t, a.walk_start || 0, a.walk_dur || Math.max(0.6, D * 0.8), "io");
+      x = lerp(a._x, a._x2, kw);
+    }
+    a._xNow = x;
+    const breathe = 1 + 0.012 * Math.sin(T * 1.7 + (a._seed || 1));
+    const sway = 1.8 * Math.sin(T * 0.95 + (a._seed || 1));
+    const talking = !!a.talk;
+    const mouth = ctx.spec.mouth || [];
+    const env = talking ? (mouth[Math.min(mouth.length - 1, ctx.frame)] || 0) : 0;
+    const headTilt = (talking ? env * 3.5 * Math.sin(T * 3.1) : 0) + (a.thumbnail_mode ? -7 : 0);
+    const armSwing = talking ? Math.sin(T * 4.2) * 16 * Math.min(1, env + 0.25) : Math.sin(T * 1.2) * 3;
+    const imgPart = (p, extraT = "") => {
+      if (!p || !p.uri) return "";
+      const px = num(p.x, -100), py = num(p.y, -200), pw = num(p.w, 200), ph = num(p.h, 200);
+      const pv = p.pivot || [0, 0];
+      const tr = extraT ? `translate(${f(pv[0])},${f(pv[1])}) ${extraT} translate(${f(-pv[0])},${f(-pv[1])})` : "";
+      return `<g transform="${tr}"><image href="${esc(p.uri)}" x="${f(px)}" y="${f(py)}" width="${f(pw)}" height="${f(ph)}" preserveAspectRatio="xMidYMid meet"/></g>`;
+    };
+    const parts = rig.parts;
+    let body = "";
+    if (parts.legs) body += imgPart(parts.legs);
+    if (parts.far_upper_arm) body += imgPart(parts.far_upper_arm, `rotate(${f(-armSwing * 0.5)})`);
+    if (parts.far_forearm) body += imgPart(parts.far_forearm, `rotate(${f(-armSwing * 0.8)})`);
+    if (parts.torso) body += imgPart(parts.torso);
+    if (parts.head) body += imgPart(parts.head, `rotate(${f(headTilt)})`);
+    if (parts.near_upper_arm) body += imgPart(parts.near_upper_arm, `rotate(${f(armSwing)})`);
+    if (parts.near_forearm) body += imgPart(parts.near_forearm, `rotate(${f(armSwing * 1.25)})`);
+    const upper = S.g(body, { transform: `translate(${f(sway)},-200) scale(1,${f(breathe)}) translate(0,200)` });
+    const sh = a._noShadow ? "" : S.ell(x, G + 2, 74 * k, 12 * k, "rgba(60,40,20,0.16)");
+    return sh + S.g(upper, { transform: `translate(${f(x)},${f(G)}) scale(${f(fc * k)},${f(k)})` });
+  };
+
 })();

@@ -1,0 +1,47 @@
+{
+  "asset_id": "dhaka_street_day",
+  "archetype": "dhaka_street",
+  "base_set": "street",
+  "category": "outdoor",
+  "culture": "bangladesh_middle_class",
+  "time": "day",
+  "story_context": "Lively Dhaka city street with mid-rise brick/pastel buildings, colorful rickshaw silhouettes in far lane, street lamp, roadside trees, clean footpath",
+  "generation_prompt": "Flat 2D vector cartoon background, cel-shaded warm paper style, clean dark-brown outlines, no characters, no text, eye-level horizon at 65% height. Scene: Lively Dhaka city street with mid-rise brick/pastel buildings, colorful rickshaw silhouettes in far lane, street lamp, roadside trees, clean footpath. Culture/era: bangladesh middle class. Time of day: day. Lighting mood: warm golden.",
+  "anchor_points": {
+    "left_stand": [
+      720,
+      1300
+    ],
+    "center_focal": [
+      1000,
+      1300
+    ],
+    "right_stand": [
+      1280,
+      1300
+    ],
+    "counter_seat": [
+      760,
+      1280
+    ],
+    "customer_stand": [
+      1260,
+      1300
+    ],
+    "npc_far_lane": [
+      360,
+      1120
+    ],
+    "table_surface": [
+      1000,
+      1120
+    ]
+  },
+  "layers": {
+    "bg_far": "<rect x=\"-600\" y=\"0\" width=\"3200\" height=\"1300\" fill=\"#d9e8f2\"/><rect x=\"-600\" y=\"720\" width=\"3200\" height=\"580\" fill=\"#f2e8d5\" opacity=\"0.65\"/><circle cx=\"1560\" cy=\"520\" r=\"78\" fill=\"#fff2c2\" opacity=\"0.9\"/><ellipse cx=\"520\" cy=\"510\" rx=\"140\" ry=\"38\" fill=\"#ffffff\" opacity=\"0.45\"/><ellipse cx=\"1180\" cy=\"460\" rx=\"115\" ry=\"30\" fill=\"#ffffff\" opacity=\"0.4\"/><rect x=\"40\" y=\"640\" width=\"360\" height=\"660\" fill=\"#d9c6b0\" stroke=\"#5b4c3e\" stroke-width=\"5\"/><rect x=\"430\" y=\"540\" width=\"420\" height=\"760\" fill=\"#c7d1d6\" stroke=\"#4f5b61\" stroke-width=\"5\"/><rect x=\"920\" y=\"680\" width=\"380\" height=\"620\" fill=\"#dfc4a8\" stroke=\"#5b4c3e\" stroke-width=\"5\"/><rect x=\"1360\" y=\"590\" width=\"460\" height=\"710\" fill=\"#cfd6c8\" stroke=\"#4e5948\" stroke-width=\"5\"/><rect x=\"475\" y=\"600\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"561\" y=\"600\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"647\" y=\"600\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"733\" y=\"600\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"475\" y=\"695\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"561\" y=\"695\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"647\" y=\"695\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"733\" y=\"695\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"475\" y=\"790\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"561\" y=\"790\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"647\" y=\"790\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/><rect x=\"733\" y=\"790\" width=\"52\" height=\"58\" rx=\"4\" fill=\"#cde2ef\" stroke=\"#4f5b61\" stroke-width=\"3\"/>",
+    "bg_mid": "<rect x=\"-600\" y=\"1300\" width=\"3200\" height=\"750\" fill=\"#9c9891\"/><rect x=\"-600\" y=\"1300\" width=\"3200\" height=\"90\" fill=\"#c7bfb2\"/><line x1=\"-400\" y1=\"1390\" x2=\"2400\" y2=\"1390\" stroke=\"#6b655d\" stroke-width=\"6\"/><rect x=\"1610\" y=\"760\" width=\"16\" height=\"540\" fill=\"#4d5359\"/><path d=\"M1618,765 L1540,765\" stroke=\"#4d5359\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"1540\" cy=\"778\" r=\"18\" fill=\"#ffe499\"/><rect x=\"270\" y=\"1020\" width=\"34\" height=\"280\" fill=\"#6b4a36\"/><circle cx=\"288\" cy=\"970\" r=\"115\" fill=\"#4f805e\" stroke=\"#2c4a35\" stroke-width=\"4\"/>",
+    "fg_occluder": "<rect x=\"140\" y=\"1245\" width=\"1720\" height=\"16\" rx=\"4\" fill=\"#6f777d\" opacity=\"0.75\"/>"
+  },
+  "image_file": "",
+  "created": "2026-11-29"
+}

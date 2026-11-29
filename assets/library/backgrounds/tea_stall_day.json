@@ -1,0 +1,47 @@
+{
+  "asset_id": "tea_stall_day",
+  "archetype": "tea_stall",
+  "base_set": "tea_stall",
+  "category": "counter",
+  "culture": "bangladesh_middle_class",
+  "time": "day",
+  "story_context": "a busy roadside tea stall in old Dhaka: a kettle steaming on a clay stove, glass jars of biscuits, a wooden bench, a rickshaw parked outside",
+  "generation_prompt": "Flat 2D vector cartoon background, cel-shaded warm paper style, clean dark-brown outlines, no characters, no text, eye-level horizon at 65% height. Scene: Authentic Bangladeshi roadside tea stall (tong) with boiling brass kettle, biscuit jars, wooden benches, hanging banana bunch, evening warm bulb. Culture/era: bangladesh middle class. Time of day: day. Lighting mood: crisp daylight. Specific story details: a busy roadside tea stall in old Dhaka: a kettle steaming on a clay stove, glass jars of biscuits, a wooden bench, a rickshaw parked outside.",
+  "anchor_points": {
+    "left_stand": [
+      680,
+      1300
+    ],
+    "center_focal": [
+      1000,
+      1300
+    ],
+    "right_stand": [
+      1320,
+      1300
+    ],
+    "counter_seat": [
+      780,
+      1275
+    ],
+    "customer_stand": [
+      1260,
+      1300
+    ],
+    "npc_far_lane": [
+      420,
+      1140
+    ],
+    "table_surface": [
+      1000,
+      1085
+    ]
+  },
+  "layers": {
+    "bg_far": "<rect x=\"-600\" y=\"0\" width=\"3200\" height=\"1300\" fill=\"#d9e8f2\"/><rect x=\"-600\" y=\"720\" width=\"3200\" height=\"580\" fill=\"#f2e8d5\" opacity=\"0.65\"/><circle cx=\"1560\" cy=\"520\" r=\"78\" fill=\"#fff2c2\" opacity=\"0.9\"/><ellipse cx=\"520\" cy=\"510\" rx=\"140\" ry=\"38\" fill=\"#ffffff\" opacity=\"0.45\"/><ellipse cx=\"1180\" cy=\"460\" rx=\"115\" ry=\"30\" fill=\"#ffffff\" opacity=\"0.4\"/><rect x=\"-100\" y=\"760\" width=\"600\" height=\"540\" fill=\"#d0c2ab\" stroke=\"#5a4b3d\" stroke-width=\"4\"/><rect x=\"1480\" y=\"780\" width=\"640\" height=\"520\" fill=\"#cbbca5\" stroke=\"#5a4b3d\" stroke-width=\"4\"/><rect x=\"420\" y=\"680\" width=\"1160\" height=\"620\" fill=\"#8ea3ad\" stroke=\"#3b4950\" stroke-width=\"6\"/><polygon points=\"340,680 1660,680 1720,760 280,760\" fill=\"#b84a2b\" stroke=\"#522114\" stroke-width=\"6\"/>",
+    "bg_mid": "<rect x=\"-600\" y=\"1300\" width=\"3200\" height=\"750\" fill=\"#d5c7b2\"/><rect x=\"500\" y=\"810\" width=\"980\" height=\"18\" fill=\"#6b452d\"/><rect x=\"540\" y=\"730\" width=\"76\" height=\"80\" rx=\"14\" fill=\"#f2e4c8\" stroke=\"#4a392c\" stroke-width=\"4\"/><rect x=\"655\" y=\"730\" width=\"76\" height=\"80\" rx=\"14\" fill=\"#f2e4c8\" stroke=\"#4a392c\" stroke-width=\"4\"/><rect x=\"770\" y=\"730\" width=\"76\" height=\"80\" rx=\"14\" fill=\"#f2e4c8\" stroke=\"#4a392c\" stroke-width=\"4\"/><rect x=\"885\" y=\"730\" width=\"76\" height=\"80\" rx=\"14\" fill=\"#f2e4c8\" stroke=\"#4a392c\" stroke-width=\"4\"/><rect x=\"1000\" y=\"730\" width=\"76\" height=\"80\" rx=\"14\" fill=\"#f2e4c8\" stroke=\"#4a392c\" stroke-width=\"4\"/><rect x=\"1115\" y=\"730\" width=\"76\" height=\"80\" rx=\"14\" fill=\"#f2e4c8\" stroke=\"#4a392c\" stroke-width=\"4\"/><path d=\"M1360,770 Q1390,820 1350,860 Q1410,840 1420,780 Z\" fill=\"#e5bf3a\" stroke=\"#6b5212\" stroke-width=\"4\"/><rect x=\"1320\" y=\"1190\" width=\"380\" height=\"24\" rx=\"5\" fill=\"#7d5236\" stroke=\"#3c2618\" stroke-width=\"4\"/><rect x=\"1360\" y=\"1214\" width=\"20\" height=\"86\" fill=\"#5e3c26\"/><rect x=\"1640\" y=\"1214\" width=\"20\" height=\"86\" fill=\"#5e3c26\"/>",
+    "fg_occluder": "<rect x=\"480\" y=\"1140\" width=\"920\" height=\"225\" rx=\"8\" fill=\"#6f482f\" stroke=\"#382214\" stroke-width=\"6\"/><rect x=\"460\" y=\"1124\" width=\"960\" height=\"26\" rx=\"6\" fill=\"#8f6041\" stroke=\"#382214\" stroke-width=\"5\"/><ellipse cx=\"620\" cy=\"1094\" rx=\"46\" ry=\"34\" fill=\"#c7953c\" stroke=\"#4d3712\" stroke-width=\"4\"/><path d=\"M620,1050 Q608,1022 624,995 M640,1054 Q652,1026 636,1000\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"5\" opacity=\"0.65\"/><rect x=\"1160\" y=\"1080\" width=\"36\" height=\"44\" rx=\"5\" fill=\"#e6eff2\" stroke=\"#4b5a61\" stroke-width=\"3\"/><rect x=\"1212\" y=\"1080\" width=\"36\" height=\"44\" rx=\"5\" fill=\"#e6eff2\" stroke=\"#4b5a61\" stroke-width=\"3\"/>"
+  },
+  "image_file": "",
+  "created": "2026-11-29"
+}

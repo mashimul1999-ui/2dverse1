@@ -1,0 +1,47 @@
+{
+  "asset_id": "fish_bazaar_day",
+  "archetype": "fish_bazaar",
+  "base_set": "bazaar",
+  "category": "outdoor",
+  "culture": "bangladesh_middle_class",
+  "time": "day",
+  "story_context": "Busy Bangladeshi open-air bazaar with corrugated tin awnings, hanging woven baskets, wooden fish/produce stalls, warm morning dust haze",
+  "generation_prompt": "Flat 2D vector cartoon background, cel-shaded warm paper style, clean dark-brown outlines, no characters, no text, eye-level horizon at 65% height. Scene: Busy Bangladeshi open-air bazaar with corrugated tin awnings, hanging woven baskets, wooden fish/produce stalls, warm morning dust haze. Culture/era: bangladesh middle class. Time of day: day. Lighting mood: dramatic contrast.",
+  "anchor_points": {
+    "left_stand": [
+      720,
+      1300
+    ],
+    "center_focal": [
+      1000,
+      1300
+    ],
+    "right_stand": [
+      1280,
+      1300
+    ],
+    "counter_seat": [
+      760,
+      1280
+    ],
+    "customer_stand": [
+      1260,
+      1300
+    ],
+    "npc_far_lane": [
+      360,
+      1120
+    ],
+    "table_surface": [
+      1000,
+      1120
+    ]
+  },
+  "layers": {
+    "bg_far": "<rect x=\"-600\" y=\"0\" width=\"3200\" height=\"1300\" fill=\"#d9e8f2\"/><rect x=\"-600\" y=\"720\" width=\"3200\" height=\"580\" fill=\"#f2e8d5\" opacity=\"0.65\"/><circle cx=\"1560\" cy=\"520\" r=\"78\" fill=\"#fff2c2\" opacity=\"0.9\"/><ellipse cx=\"520\" cy=\"510\" rx=\"140\" ry=\"38\" fill=\"#ffffff\" opacity=\"0.45\"/><ellipse cx=\"1180\" cy=\"460\" rx=\"115\" ry=\"30\" fill=\"#ffffff\" opacity=\"0.4\"/><rect x=\"-120\" y=\"740\" width=\"460\" height=\"560\" fill=\"#cbbca4\" stroke=\"#5a493c\" stroke-width=\"4\"/><rect x=\"380\" y=\"790\" width=\"520\" height=\"510\" fill=\"#d5c6ae\" stroke=\"#5a493c\" stroke-width=\"4\"/><rect x=\"1160\" y=\"760\" width=\"480\" height=\"540\" fill=\"#c7b79f\" stroke=\"#5a493c\" stroke-width=\"4\"/><rect x=\"1660\" y=\"810\" width=\"440\" height=\"490\" fill=\"#d4c3aa\" stroke=\"#5a493c\" stroke-width=\"4\"/><polygon points=\"120,860 880,820 920,910 80,910\" fill=\"#7c8f99\" stroke=\"#3c4950\" stroke-width=\"5\"/><polygon points=\"1080,830 1860,860 1900,920 1040,920\" fill=\"#b85a3a\" stroke=\"#5a2b1c\" stroke-width=\"5\"/>",
+    "bg_mid": "<rect x=\"-600\" y=\"1300\" width=\"3200\" height=\"750\" fill=\"#c5b49b\"/><ellipse cx=\"640\" cy=\"1340\" rx=\"190\" ry=\"22\" fill=\"#9fb2ba\" opacity=\"0.45\"/><ellipse cx=\"1420\" cy=\"1355\" rx=\"220\" ry=\"24\" fill=\"#9fb2ba\" opacity=\"0.4\"/><rect x=\"260\" y=\"890\" width=\"24\" height=\"410\" fill=\"#6d4631\"/><rect x=\"1720\" y=\"890\" width=\"24\" height=\"410\" fill=\"#6d4631\"/><path d=\"M270,920 Q1000,980 1730,920\" fill=\"none\" stroke=\"#3d3530\" stroke-width=\"4\"/><circle cx=\"620\" cy=\"948\" r=\"14\" fill=\"#ffe28a\"/><circle cx=\"1000\" cy=\"960\" r=\"14\" fill=\"#ffe28a\"/><circle cx=\"1380\" cy=\"948\" r=\"14\" fill=\"#ffe28a\"/><ellipse cx=\"420\" cy=\"1265\" rx=\"76\" ry=\"52\" fill=\"#b8986b\" stroke=\"#5a452c\" stroke-width=\"4\"/><ellipse cx=\"520\" cy=\"1272\" rx=\"68\" ry=\"46\" fill=\"#c9a574\" stroke=\"#5a452c\" stroke-width=\"4\"/><ellipse cx=\"1540\" cy=\"1270\" rx=\"84\" ry=\"44\" fill=\"#8b6b4a\" stroke=\"#4a3520\" stroke-width=\"4\"/><ellipse cx=\"1540\" cy=\"1256\" rx=\"68\" ry=\"18\" fill=\"#8aa9b5\"/>",
+    "fg_occluder": "<rect x=\"520\" y=\"1145\" width=\"960\" height=\"220\" rx=\"10\" fill=\"#7d5236\" stroke=\"#3e2718\" stroke-width=\"6\"/><rect x=\"500\" y=\"1132\" width=\"1000\" height=\"26\" rx=\"8\" fill=\"#9a6846\" stroke=\"#3e2718\" stroke-width=\"5\"/><ellipse cx=\"780\" cy=\"1126\" rx=\"125\" ry=\"24\" fill=\"#b7c3c9\" stroke=\"#4a555c\" stroke-width=\"4\"/><path d=\"M710,1122 Q765,1102 825,1122 Q765,1136 710,1122 Z\" fill=\"#dce6eb\" stroke=\"#5a6c75\" stroke-width=\"3\"/><path d=\"M760,1128 Q810,1112 865,1128 Q810,1140 760,1128 Z\" fill=\"#cfdce3\" stroke=\"#5a6c75\" stroke-width=\"3\"/><line x1=\"1260\" y1=\"1030\" x2=\"1260\" y2=\"1132\" stroke=\"#5a4832\" stroke-width=\"6\"/><line x1=\"1210\" y1=\"1055\" x2=\"1310\" y2=\"1055\" stroke=\"#c79b42\" stroke-width=\"5\"/><ellipse cx=\"1210\" cy=\"1105\" rx=\"34\" ry=\"10\" fill=\"#d8a84a\" stroke=\"#5a4318\" stroke-width=\"3\"/><ellipse cx=\"1310\" cy=\"1105\" rx=\"34\" ry=\"10\" fill=\"#d8a84a\" stroke=\"#5a4318\" stroke-width=\"3\"/>"
+  },
+  "image_file": "",
+  "created": "2026-11-29"
+}

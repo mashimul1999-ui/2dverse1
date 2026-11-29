@@ -1,0 +1,47 @@
+{
+  "asset_id": "bank_counter_night",
+  "archetype": "bank_counter",
+  "base_set": "living_room",
+  "category": "counter",
+  "culture": "bangladesh_middle_class",
+  "time": "night",
+  "story_context": "a tiny tin-roofed room: a wooden bed, a clay water pot, a calendar and an old family photo on the cream wall, a hanging bulb",
+  "generation_prompt": "Flat 2D vector cartoon background, cel-shaded warm paper style, clean dark-brown outlines, no characters, no text, eye-level horizon at 65% height. Scene: Modern Bangladeshi bank branch hall with teller counter glass, digital token display, queue stanchions, clean tiled floor. Culture/era: bangladesh middle class. Time of day: night. Lighting mood: tense contrast. Specific story details: a tiny tin-roofed room: a wooden bed, a clay water pot, a calendar and an old family photo on the cream wall, a hanging bulb.",
+  "anchor_points": {
+    "left_stand": [
+      680,
+      1300
+    ],
+    "center_focal": [
+      1000,
+      1300
+    ],
+    "right_stand": [
+      1320,
+      1300
+    ],
+    "counter_seat": [
+      780,
+      1275
+    ],
+    "customer_stand": [
+      1260,
+      1300
+    ],
+    "npc_far_lane": [
+      420,
+      1140
+    ],
+    "table_surface": [
+      1000,
+      1085
+    ]
+  },
+  "layers": {
+    "bg_far": "<rect x=\"-600\" y=\"0\" width=\"3200\" height=\"1300\" fill=\"#e5ebf0\"/><rect x=\"-600\" y=\"1060\" width=\"3200\" height=\"240\" fill=\"#2e3347\" opacity=\"0.65\"/><rect x=\"-600\" y=\"1052\" width=\"3200\" height=\"12\" fill=\"#232635\" opacity=\"0.35\"/><rect x=\"1520\" y=\"540\" width=\"300\" height=\"310\" rx=\"8\" fill=\"#232a42\" stroke=\"#232635\" stroke-width=\"10\"/><line x1=\"1670\" y1=\"540\" x2=\"1670\" y2=\"850\" stroke=\"#232635\" stroke-width=\"8\"/><line x1=\"1520\" y1=\"695\" x2=\"1820\" y2=\"695\" stroke=\"#232635\" stroke-width=\"8\"/><polygon points=\"1520,850 1820,850 1680,1300 1360,1300\" fill=\"#f6ebc1\" opacity=\"0.14\"/>",
+    "bg_mid": "<rect x=\"-600\" y=\"1300\" width=\"3200\" height=\"750\" fill=\"#d9dfe4\"/><line x1=\"-600\" y1=\"1300\" x2=\"2600\" y2=\"1300\" stroke=\"#232635\" stroke-width=\"6\" opacity=\"0.4\"/><rect x=\"380\" y=\"520\" width=\"1060\" height=\"110\" rx=\"10\" fill=\"#1e4d6b\" stroke=\"#122f42\" stroke-width=\"5\"/><rect x=\"780\" y=\"548\" width=\"260\" height=\"54\" rx=\"8\" fill=\"#0f2533\"/><circle cx=\"840\" cy=\"575\" r=\"10\" fill=\"#ffd23f\"/><circle cx=\"910\" cy=\"575\" r=\"10\" fill=\"#52d681\"/><circle cx=\"980\" cy=\"575\" r=\"10\" fill=\"#ffd23f\"/><rect x=\"380\" y=\"680\" width=\"1060\" height=\"440\" fill=\"#cde0eb\" opacity=\"0.28\" stroke=\"#587080\" stroke-width=\"6\"/>",
+    "fg_occluder": "<rect x=\"380\" y=\"1135\" width=\"1240\" height=\"230\" rx=\"8\" fill=\"#2c5364\" stroke=\"#182f3a\" stroke-width=\"6\"/><rect x=\"360\" y=\"1118\" width=\"1280\" height=\"26\" rx=\"6\" fill=\"#e8e2d5\" stroke=\"#4a443c\" stroke-width=\"5\"/>"
+  },
+  "image_file": "",
+  "created": "2026-11-29"
+}

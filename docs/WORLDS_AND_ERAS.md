@@ -256,7 +256,9 @@ Every place also works at `"time"`: day, sunset, night, dawn, storm and with `"w
 | `rabbit_kid` | head=rabbit, costume=tshirt, age_group=child |
 | `lion_king` | head=lion, costume=royal_robe, headwear=crown |
 | `vendor` | costume=vendor, beard=stubble |
-| `shopkeeper` | costume=shopkeeper_vest, headwear=tupi |
+| `shopkeeper` | costume=panjabi, headwear=tupi, accessory=gamchha, top_color=#e8dcc6 |
+| `butcher` | costume=tshirt, top_color=#f2efe8, accessory=apron, beard=full |
+| `tea_seller_old` | costume=panjabi, headwear=tupi, beard=full, age_group=elder, accessory=gamchha |
 | `shopper_man` | costume=shirt, top_pattern=checks |
 | `shopper_woman` | gender=female, costume=salwar, top_pattern=floral, hair=bun |
 | `security_guard` | costume=security_guard, headwear=police_cap |
@@ -268,7 +270,7 @@ Every place also works at `"time"`: day, sunset, night, dawn, storm and with `"w
 | `banker` | costume=suit, top_color=#2c3e50 |
 | `worshipper` | costume=panjabi, headwear=tupi, top_color=#f2efe8 |
 | `traveler` | costume=track_jacket |
-| `tea_seller` | costume=vendor, beard=stubble |
+| `tea_seller` | costume=panjabi, beard=stubble, accessory=gamchha, top_color=#9fc0d8 |
 | `prisoner` | costume=tshirt, top_color=#e07a2a |
 | `biker` | costume=leather_jacket |
 
@@ -286,7 +288,7 @@ Every place also works at `"time"`: day, sunset, night, dawn, storm and with `"w
 
 ## Things to hold
 
-Right hand: `phone`, `cup`, `mug`, `pot`, `handi`, `book`, `box`, `sweet_box`, `gift`, `letter`, `newspaper`, `bag`, `flowers`, `tray`, `plate`, `pizza`, `umbrella`, `cane`, `pen`, `money`, `laptop`, `microphone`, `sign`, `sword`, `gladius`, `spear`, `pilum`, `trident`, `lightning`, `staff`, `wand`, `bow`, `torch`, `scroll`, `quill`, `scepter`, `lantern`, `rifle`, `ray_gun`, `energy_sword`, `magnifier`, `map`, `tablet`, `guitar`, `broom`, `basket`, `fishing_rod`, `hammer`, `pickaxe`, `axe`, `club`, `banner`, `flag`, `crystal`, `potion`, `briefcase`, `camera`, `wallet`, `passport`, `document`, `katana`, `dagger`, `musket`, `goblet`, `flashlight`, `crowbar`, `lockpick`, `keys`, `cash_bundle`, `money_bag`, `duffel_bag`, `shopping_bags`, `grocery_bag`, `clipboard`, `baton`, `walkie_talkie`, `handcuffs`, `envelope`, `ticket`, `notebook`, `magic_drink`, `bottle`, `water_bottle`, `candle`, `prayer_beads`, `syringe`, `stethoscope`, `ladle`, `spatula`, `kitchen_knife`, `wrench`, `screwdriver`, `shovel`, `rake`, `sickle`, `bucket`, `water_jug`, `football`, `cricket_bat`, `megaphone`, `placard`, `baby`, `ice_cream`, `kite`, `necklace`, `diamond`, `gold_bar`, `remote`, `umbrella_open`
+Right hand: `phone`, `cup`, `mug`, `pot`, `handi`, `book`, `box`, `sweet_box`, `gift`, `letter`, `newspaper`, `bag`, `flowers`, `tray`, `plate`, `pizza`, `umbrella`, `cane`, `pen`, `money`, `laptop`, `microphone`, `sign`, `sword`, `gladius`, `spear`, `pilum`, `trident`, `lightning`, `staff`, `wand`, `bow`, `torch`, `scroll`, `quill`, `scepter`, `lantern`, `rifle`, `ray_gun`, `energy_sword`, `magnifier`, `map`, `tablet`, `guitar`, `broom`, `basket`, `fishing_rod`, `hammer`, `pickaxe`, `axe`, `club`, `banner`, `flag`, `crystal`, `potion`, `briefcase`, `camera`, `wallet`, `passport`, `document`, `katana`, `dagger`, `musket`, `goblet`, `flashlight`, `crowbar`, `lockpick`, `keys`, `coin`, `cash_bundle`, `money_bag`, `duffel_bag`, `shopping_bags`, `grocery_bag`, `clipboard`, `baton`, `walkie_talkie`, `handcuffs`, `envelope`, `ticket`, `notebook`, `magic_drink`, `bottle`, `water_bottle`, `candle`, `prayer_beads`, `syringe`, `stethoscope`, `ladle`, `spatula`, `kitchen_knife`, `wrench`, `screwdriver`, `shovel`, `rake`, `sickle`, `bucket`, `water_jug`, `football`, `cricket_bat`, `megaphone`, `placard`, `baby`, `ice_cream`, `kite`, `necklace`, `diamond`, `gold_bar`, `remote`, `umbrella_open`
 
 Left hand: `shield`, `shield_round`, `shield_roman`, `shield_greek`, `shield_knight`, `torch`, `lantern`, `book`, `scroll`, `bag`, `flowers`, `basket`
 
@@ -298,7 +300,7 @@ Left hand: `shield`, `shield_round`, `shield_roman`, `shield_greek`, `shield_kni
 
 Poses: stand, sit, walk, kneel, sit_ground, lie, float, fly, ride
 
-Actions: idle, talk, explain, phone, phone_look, hold, give, point, wave, think, shrug, facepalm, celebrate, cheer, drink, cross_arms, write, type, read, cry, cook, serve, clap, hands_up, sleep, nod, shake, walk, run, march, attack, block, salute, bow, present, cast, throw, dig, eat, dance, lift, greet, fly, sword_raise, pray, pull, push, fish, scared_hide, jump
+Actions: idle, talk, show, explain, phone, phone_look, hold, give, point, wave, think, shrug, facepalm, celebrate, cheer, drink, cross_arms, write, type, read, cry, cook, serve, clap, hands_up, sleep, nod, shake, walk, run, march, attack, block, salute, bow, present, cast, throw, dig, eat, dance, lift, greet, fly, sword_raise, pray, pull, push, fish, scared_hide, jump
 
 Animal actions: idle, walk, run, sit, lie, sleep, eat, roar, attack, fire, talk, fly
 

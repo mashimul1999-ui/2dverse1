@@ -292,4 +292,39 @@
     return S.path(`M${f(inner)},${f(y - ti - thick * 0.5)} Q${f(cx)},${f(y - arch - thick * 0.7)} ${f(outer)},${f(y + ti * 0.6)} ` +
       `Q${f(cx)},${f(y - arch + thick * 0.45)} ${f(inner)},${f(y - ti + thick * 0.5)} Z`, color, { stroke: color, "stroke-width": 1.1, "stroke-linejoin": "round" });
   };
+
+  // ------------------------------------------------------------------ v7 analytical 2-bone IK & spring helpers
+  /** Analytical 2-bone IK solver: returns { e: [ex, ey], h: [hx, hy] } from root p0 toward target pt. */
+  A.solveIK2 = function (p0, pt, L1, L2, bendDir = 1) {
+    const sx = p0[0], sy = p0[1];
+    let dx = pt[0] - sx, dy = pt[1] - sy;
+    let d = Math.hypot(dx, dy);
+    const maxR = Math.max(1, L1 + L2 - 0.5), minR = Math.max(6, Math.abs(L1 - L2) + 2);
+    if (d > maxR) { dx *= maxR / d; dy *= maxR / d; d = maxR; }
+    if (d < minR) { const s = minR / Math.max(d, 1e-3); dx *= s; dy *= s; d = minR; }
+    const an = Math.atan2(dy, dx);
+    const cosB = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+    const bb = Math.acos(cosB);
+    const e1 = [sx + L1 * Math.cos(an + bb), sy + L1 * Math.sin(an + bb)];
+    const e2 = [sx + L1 * Math.cos(an - bb), sy + L1 * Math.sin(an - bb)];
+    const pick = (e) => bendDir * (e[0] - sx) + 0.35 * (e[1] - sy);
+    return { s: [sx, sy], e: pick(e1) >= pick(e2) ? e1 : e2, h: [sx + dx, sy + dy] };
+  };
+
+  /** Damped spring curve (0..1 with slight natural studio overshoot and smooth settle). */
+  A.spring = function (k, overshoot = 0.075) {
+    const t = clamp(k, 0, 1);
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    const base = 1 - Math.pow(1 - t, 3);
+    const osc = Math.sin(t * Math.PI * 1.5) * Math.exp(-4.2 * t) * overshoot;
+    return clamp(base + osc, 0, 1.09);
+  };
+
+  /** Secondary cloth pendulum sway (gentle lagged angle in degrees). */
+  A.clothLag = function (T, seed, speed = 1.6, amp = 4.5) {
+    const ph = ((seed || 1) % 97) * 0.13;
+    return Math.sin(T * speed + ph - 0.35) * amp + Math.sin(T * speed * 0.5 + ph) * (amp * 0.35);
+  };
+
 })();

@@ -1,0 +1,165 @@
+{
+  "version": 7,
+  "description": "Reusable story-accurate backgrounds, props, and custom cut-out puppets for Flat-Studio v7.",
+  "backgrounds": {
+    "tea_stall_day": {
+      "asset_id": "tea_stall_day",
+      "archetype": "tea_stall",
+      "culture": "bangladesh_middle_class",
+      "time": "day",
+      "file": "backgrounds/tea_stall_day.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "bank_counter_night": {
+      "asset_id": "bank_counter_night",
+      "archetype": "bank_counter",
+      "culture": "bangladesh_middle_class",
+      "time": "night",
+      "file": "backgrounds/bank_counter_night.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "middle_class_home_night": {
+      "asset_id": "middle_class_home_night",
+      "archetype": "middle_class_home",
+      "culture": "bangladesh_middle_class",
+      "time": "night",
+      "file": "backgrounds/middle_class_home_night.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "bank_counter_day": {
+      "asset_id": "bank_counter_day",
+      "archetype": "bank_counter",
+      "culture": "bangladesh_middle_class",
+      "time": "day",
+      "file": "backgrounds/bank_counter_day.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "dhaka_street_sunset": {
+      "asset_id": "dhaka_street_sunset",
+      "archetype": "dhaka_street",
+      "culture": "bangladesh_middle_class",
+      "time": "sunset",
+      "file": "backgrounds/dhaka_street_sunset.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "dhaka_street_day": {
+      "asset_id": "dhaka_street_day",
+      "archetype": "dhaka_street",
+      "culture": "bangladesh_middle_class",
+      "time": "day",
+      "file": "backgrounds/dhaka_street_day.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "fish_bazaar_day": {
+      "asset_id": "fish_bazaar_day",
+      "archetype": "fish_bazaar",
+      "culture": "bangladesh_middle_class",
+      "time": "day",
+      "file": "backgrounds/fish_bazaar_day.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "tailor_shop_day": {
+      "asset_id": "tailor_shop_day",
+      "archetype": "tailor_shop",
+      "culture": "bangladesh_middle_class",
+      "time": "day",
+      "file": "backgrounds/tailor_shop_day.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    }
+  },
+  "props": {
+    "coin": {
+      "asset_id": "coin",
+      "layer": "focal_hand_bone",
+      "usage": "hand_bone_attached",
+      "generation_prompt": "Flat 2D vector handheld prop 'coin', clean dark outline, transparent background, warm paper palette",
+      "created": "2026-11-29"
+    },
+    "tea_cups_tray": {
+      "asset_id": "tea_cups_tray",
+      "layer": "table",
+      "usage": "table",
+      "generation_prompt": "Flat 2D vector scene prop 'tea cups tray', clean cel-shaded warm paper style, transparent background",
+      "created": "2026-11-29"
+    },
+    "shop_sign": {
+      "asset_id": "shop_sign",
+      "layer": "wall",
+      "usage": "wall",
+      "generation_prompt": "Flat 2D vector scene prop 'shop sign', clean cel-shaded warm paper style, transparent background",
+      "created": "2026-11-29"
+    },
+    "piggy_bank": {
+      "asset_id": "piggy_bank",
+      "layer": "focal_hand_bone",
+      "usage": "hand_bone_attached",
+      "generation_prompt": "Flat 2D vector handheld prop 'piggy bank', clean dark outline, transparent background, warm paper palette",
+      "created": "2026-11-29"
+    },
+    "bed": {
+      "asset_id": "bed",
+      "layer": "back",
+      "usage": "back",
+      "generation_prompt": "Flat 2D vector scene prop 'bed', clean cel-shaded warm paper style, transparent background",
+      "created": "2026-11-29"
+    },
+    "clay_pot_water": {
+      "asset_id": "clay_pot_water",
+      "layer": "back",
+      "usage": "back",
+      "generation_prompt": "Flat 2D vector scene prop 'clay pot water', clean cel-shaded warm paper style, transparent background",
+      "created": "2026-11-29"
+    },
+    "calendar_big": {
+      "asset_id": "calendar_big",
+      "layer": "wall",
+      "usage": "wall",
+      "generation_prompt": "Flat 2D vector scene prop 'calendar big', clean cel-shaded warm paper style, transparent background",
+      "created": "2026-11-29"
+    },
+    "coin_stack": {
+      "asset_id": "coin_stack",
+      "layer": "mid",
+      "usage": "mid",
+      "generation_prompt": "Flat 2D vector scene prop 'coin stack', clean cel-shaded warm paper style, transparent background",
+      "created": "2026-11-29"
+    },
+    "bank_counter": {
+      "asset_id": "bank_counter",
+      "layer": "behind",
+      "usage": "behind",
+      "generation_prompt": "Flat 2D vector scene prop 'bank counter', clean cel-shaded warm paper style, transparent background",
+      "created": "2026-11-29"
+    },
+    "money": {
+      "asset_id": "money",
+      "layer": "focal_hand_bone",
+      "usage": "hand_bone_attached",
+      "generation_prompt": "Flat 2D vector handheld prop 'money', clean dark outline, transparent background, warm paper palette",
+      "created": "2026-11-29"
+    },
+    "electric_pole": {
+      "asset_id": "electric_pole",
+      "layer": "back",
+      "usage": "back",
+      "generation_prompt": "Flat 2D vector scene prop 'electric pole', clean cel-shaded warm paper style, transparent background",
+      "created": "2026-11-29"
+    },
+    "cng_rickshaw": {
+      "asset_id": "cng_rickshaw",
+      "layer": "back",
+      "usage": "back",
+      "generation_prompt": "Flat 2D vector scene prop 'cng rickshaw', clean cel-shaded warm paper style, transparent background",
+      "created": "2026-11-29"
+    }
+  },
+  "puppets": {}
+}

@@ -1,0 +1,47 @@
+{
+  "asset_id": "tailor_shop_day",
+  "archetype": "tailor_shop",
+  "base_set": "shop",
+  "category": "counter",
+  "culture": "bangladesh_middle_class",
+  "time": "day",
+  "story_context": "Modest Bangladeshi neighborhood tailoring shop with hanging stitched panjabis, rolled fabric bolts on wooden shelves, sewing machine counter, wall calendar",
+  "generation_prompt": "Flat 2D vector cartoon background, cel-shaded warm paper style, clean dark-brown outlines, no characters, no text, eye-level horizon at 65% height. Scene: Modest Bangladeshi neighborhood tailoring shop with hanging stitched panjabis, rolled fabric bolts on wooden shelves, sewing machine counter, wall calendar. Culture/era: bangladesh middle class. Time of day: day. Lighting mood: dim spotlight.",
+  "anchor_points": {
+    "left_stand": [
+      680,
+      1300
+    ],
+    "center_focal": [
+      1000,
+      1300
+    ],
+    "right_stand": [
+      1320,
+      1300
+    ],
+    "counter_seat": [
+      780,
+      1275
+    ],
+    "customer_stand": [
+      1260,
+      1300
+    ],
+    "npc_far_lane": [
+      420,
+      1140
+    ],
+    "table_surface": [
+      1000,
+      1085
+    ]
+  },
+  "layers": {
+    "bg_far": "<rect x=\"-600\" y=\"0\" width=\"3200\" height=\"1300\" fill=\"#eee4d2\"/><rect x=\"-600\" y=\"1060\" width=\"3200\" height=\"240\" fill=\"#ded4c1\" opacity=\"0.65\"/><rect x=\"-600\" y=\"1052\" width=\"3200\" height=\"12\" fill=\"#6b4a36\" opacity=\"0.35\"/><rect x=\"1480\" y=\"540\" width=\"300\" height=\"310\" rx=\"8\" fill=\"#cde2ef\" stroke=\"#6b4a36\" stroke-width=\"10\"/><line x1=\"1630\" y1=\"540\" x2=\"1630\" y2=\"850\" stroke=\"#6b4a36\" stroke-width=\"8\"/><line x1=\"1480\" y1=\"695\" x2=\"1780\" y2=\"695\" stroke=\"#6b4a36\" stroke-width=\"8\"/><polygon points=\"1480,850 1780,850 1640,1300 1320,1300\" fill=\"#fff2c2\" opacity=\"0.14\"/>",
+    "bg_mid": "<rect x=\"-600\" y=\"1300\" width=\"3200\" height=\"750\" fill=\"#d5c7b2\"/><line x1=\"-600\" y1=\"1300\" x2=\"2600\" y2=\"1300\" stroke=\"#6b4a36\" stroke-width=\"6\" opacity=\"0.4\"/><line x1=\"1000\" y1=\"360\" x2=\"1000\" y2=\"470\" stroke=\"#5a524c\" stroke-width=\"8\"/><ellipse cx=\"1000\" cy=\"476\" rx=\"34\" ry=\"12\" fill=\"#d8cfc0\" stroke=\"#4a403a\" stroke-width=\"4\"/><rect x=\"820\" y=\"468\" width=\"150\" height=\"14\" rx=\"7\" fill=\"#efe9dc\" stroke=\"#4a403a\" stroke-width=\"3\"/><rect x=\"1030\" y=\"468\" width=\"150\" height=\"14\" rx=\"7\" fill=\"#efe9dc\" stroke=\"#4a403a\" stroke-width=\"3\"/><rect x=\"240\" y=\"560\" width=\"540\" height=\"520\" rx=\"8\" fill=\"#7a5136\" stroke=\"#3f2819\" stroke-width=\"5\"/><rect x=\"264\" y=\"590\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#3b7a8c\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"388\" y=\"590\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#c95a3a\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"512\" y=\"590\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#d9a441\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"636\" y=\"590\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#588157\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"264\" y=\"710\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#7f4f6d\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"388\" y=\"710\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#4a6fa5\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"512\" y=\"710\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#c97b63\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"636\" y=\"710\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#8a9a5b\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"264\" y=\"830\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#3b7a8c\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"388\" y=\"830\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#c95a3a\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"512\" y=\"830\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#d9a441\" stroke=\"#3a2c24\" stroke-width=\"3\"/><rect x=\"636\" y=\"830\" width=\"108\" height=\"72\" rx=\"10\" fill=\"#588157\" stroke=\"#3a2c24\" stroke-width=\"3\"/><line x1=\"840\" y1=\"620\" x2=\"1380\" y2=\"620\" stroke=\"#4a403a\" stroke-width=\"8\"/><path d=\"M900,645 L970,645 L985,845 L885,845 Z\" fill=\"#89b8d4\" stroke=\"#3c4c57\" stroke-width=\"4\"/><path d=\"M1040,645 L1110,645 L1125,845 L1025,845 Z\" fill=\"#f2e6cf\" stroke=\"#5a4e3c\" stroke-width=\"4\"/><path d=\"M1180,645 L1250,645 L1265,845 L1165,845 Z\" fill=\"#c96b53\" stroke=\"#572c21\" stroke-width=\"4\"/><rect x=\"860\" y=\"900\" width=\"110\" height=\"130\" rx=\"6\" fill=\"#fbf8f2\" stroke=\"#4a403a\" stroke-width=\"3\"/><rect x=\"860\" y=\"900\" width=\"110\" height=\"32\" rx=\"4\" fill=\"#c94a20\"/>",
+    "fg_occluder": "<rect x=\"460\" y=\"1135\" width=\"1080\" height=\"230\" rx=\"8\" fill=\"#8a5a3a\" stroke=\"#3e2718\" stroke-width=\"6\"/><rect x=\"440\" y=\"1120\" width=\"1120\" height=\"26\" rx=\"6\" fill=\"#a8724d\" stroke=\"#3e2718\" stroke-width=\"5\"/><rect x=\"520\" y=\"1090\" width=\"150\" height=\"30\" rx=\"5\" fill=\"#2c2a29\"/><path d=\"M645,1090 L645,1015 Q645,995 620,995 L540,995 L540,1045 L560,1045 L560,1020 L615,1020 L615,1090 Z\" fill=\"#222022\" stroke=\"#d8a54a\" stroke-width=\"3\"/><path d=\"M1180,1122 Q1220,1165 1210,1240\" fill=\"none\" stroke=\"#f0c43c\" stroke-width=\"12\" stroke-linecap=\"round\"/>"
+  },
+  "image_file": "",
+  "created": "2026-11-29"
+}
