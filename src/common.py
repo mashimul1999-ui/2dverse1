@@ -12,14 +12,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
-BUNDLE = BUILD / "bundle"          # everything the GPU worker + post-production need
+BUNDLE = BUILD / "bundle"          # the plan, voices and everything the renderer needs
 OUTPUT = ROOT / "output"
 CHAR_DIR = ROOT / "assets" / "characters"
 MUSIC_DIR = ROOT / "assets" / "music"
 BRAND_DIR = ROOT / "assets" / "branding"
 
 S2V_CHUNK_SECONDS = 5.0     # one Wan2.2-S2V chunk = 80 frames at 16 fps
-AUDIO_OFFSET = 2 / 16       # must match kaggle_worker/render_worker.py
+AUDIO_OFFSET = 2 / 16       # (legacy timing constant)
 LEAD_IN = 0.25              # silence before a line starts
 TAIL = 0.45                 # breathing room after a line
 MIN_SHOT = 2.0              # shortest shot we allow (seconds)
@@ -108,8 +108,8 @@ LANGUAGES = {
                           "en-US-ChristopherNeural", "en-US-EricNeural", "en-US-RogerNeural"],
                    ["en-US-AvaMultilingualNeural", "en-US-EmmaMultilingualNeural", "en-US-AriaNeural",
                     "en-US-JennyNeural", "en-US-MichelleNeural"], "en-GB-RyanNeural", "Noto Sans"),
-    "bangla":     ("bn", ["bn-BD-PradeepNeural", "bn-IN-BashkarNeural"],
-                   ["bn-BD-NabanitaNeural", "bn-IN-TanishaaNeural"], "bn-BD-PradeepNeural", "Noto Sans Bengali"),
+    # Bangladeshi voices only (the bn-IN voices have a West Bengal accent; set voice_overrides to use them on purpose)
+    "bangla":     ("bn", ["bn-BD-PradeepNeural"], ["bn-BD-NabanitaNeural"], "bn-BD-PradeepNeural", "Noto Sans Bengali"),
     "hindi":      ("hi", ["hi-IN-MadhurNeural"], ["hi-IN-SwaraNeural"], "hi-IN-MadhurNeural", "Noto Sans Devanagari"),
     "urdu":       ("ur", ["ur-PK-AsadNeural", "ur-IN-SalmanNeural"], ["ur-PK-UzmaNeural", "ur-IN-GulNeural"],
                    "ur-PK-AsadNeural", "Noto Sans Arabic"),

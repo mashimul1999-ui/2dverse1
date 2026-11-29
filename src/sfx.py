@@ -3,10 +3,9 @@ Sound design: sound effects and background ambience.
 
 For every sound cue the director wrote ("ceramic plate falls and shatters on a tile floor"),
 the best available free source is used, in this order:
-  1. AI-generated on the Kaggle GPU with Stable Audio 3 (exactly matches the description)
-  2. your own files in assets/sfx/ (file name words are matched, e.g. "plate_smash.wav")
-  3. Freesound.org CC0 recordings (optional free key in the FREESOUND_API_KEY secret)
-  4. the built-in synthesizer (whooshes, pops, impacts, glass breaks, thunder, rain, wind,
+  1. your own files in assets/sfx/ (file name words are matched, e.g. "plate_smash.wav")
+  2. Freesound.org CC0 recordings (optional free key in the FREESOUND_API_KEY secret)
+  3. the built-in synthesizer (whooshes, pops, impacts, glass breaks, thunder, rain, wind,
      fire, footsteps, knocks, heartbeats, boings, record scratches, chimes, beeps ...)
 """
 from __future__ import annotations
@@ -391,7 +390,7 @@ def resolve(prompt: str, cache: Path, gpu_file: Path | None = None, loop: bool =
     if uf:
         return uf, f"your file {uf.name}"
     key_ = env("FREESOUND_API_KEY")
-    if key_:
+    if key_ and prompt not in ONE_SHOTS and prompt not in LOOPS:  # the studio's own cue names use the built-in sounds
         from research import download, freesound_search
         hit = freesound_search(prompt, key_, max_dur=30 if loop else 8)
         if hit:

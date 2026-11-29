@@ -4,20 +4,19 @@ STEP 7 - Delivery.
   * Creates a GitHub Release for the episode with the video, thumbnail, subtitles,
     description and production report (download it from any phone or PC, kept forever).
   * Optionally uploads to YouTube (see youtube_upload.py).
-  * Saves brand-new AI-invented characters into assets/characters/ so they can star in
-    future episodes with the same face.
+  * Updates the memory (memory/characters.json + memory/series/) so characters keep their look and
+    voice, and series remember their episodes - then saves it back to your repository.
   * Writes a summary on the GitHub run page.
 """
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import BUNDLE, CHAR_DIR, OUTPUT, env, load_config, load_json, log, save_json, slugify, warn  # noqa: E402
+from common import BUNDLE, OUTPUT, env, load_json, log, warn  # noqa: E402
 
 
 def gh(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -27,42 +26,26 @@ def gh(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return r
 
 
-def save_new_characters(manifest: dict) -> list[str]:
-    cfg = load_config()
-    if not cfg.get("save_new_characters", True) or manifest["settings"].get("render_quality") == "preview":
-        return []
-    lib_path = CHAR_DIR / "characters.json"
-    lib = load_json(lib_path)
-    known = {c["name"].lower() for c in lib["characters"]} | {c["id"] for c in lib["characters"]}
-    added = []
-    for c in manifest["cast"]:
-        src = BUNDLE / c.get("image", "") if c.get("image") else None
-        if not src or not src.is_file() or c["name"].lower() in known or c["id"] in known:
-            continue
-        new_id = slugify(c["name"], 30).replace("-", "_") or c["id"]
-        while any(x["id"] == new_id for x in lib["characters"]):
-            new_id += "_2"
-        dst = CHAR_DIR / f"{new_id}.png"
-        shutil.copy(src, dst)
-        lib["characters"].append({"id": new_id, "name": c["name"], "image": dst.name,
-                                  "gender": c.get("gender", "male"), "age": c.get("age", 30),
-                                  "species": c.get("species", "human"), "appearance": c.get("appearance", ""),
-                                  "personality": c.get("personality", ""), "voice_effect": c.get("voice_effect", "none"),
-                                  "voice_style": c.get("voice_style", "")})
-        added.append(c["name"])
-    if not added:
-        return []
-    save_json(lib_path, lib)
+def save_memory(manifest: dict) -> list[str]:
+    """Characters (look + voice) and series episodes go into memory/ and are committed to the repository."""
+    import memory
+    added = memory.remember(manifest)
+    if manifest.get("series", {}).get("name"):
+        memory.record_episode(memory.load_series(manifest["series"]["name"]), manifest)
+    if not env("GITHUB_ACTIONS"):
+        return added
     try:
-        subprocess.run(["git", "config", "user.name", "animation-studio-bot"], check=True)
+        subprocess.run(["git", "config", "user.name", "flat-studio-bot"], check=True)
         subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
-        subprocess.run(["git", "add", str(CHAR_DIR)], check=True)
-        subprocess.run(["git", "commit", "-m", f"Save new characters: {', '.join(added)}"], check=True)
-        subprocess.run(["git", "pull", "--rebase", "-q"], check=False)
-        subprocess.run(["git", "push", "-q"], check=True)
-        log(f"Saved new characters to your library: {', '.join(added)}")
+        subprocess.run(["git", "add", "memory"], check=True)
+        if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode != 0:
+            subprocess.run(["git", "commit", "-m", f"Memory: {manifest.get('title', '')[:60]}"], check=True)
+            for _ in range(3):
+                if subprocess.run(["git", "push"]).returncode == 0:
+                    break
+                subprocess.run(["git", "pull", "--rebase"])
     except Exception as e:
-        warn(f"Could not save the new characters into the repository ({e})")
+        warn(f"Could not save the memory to the repository ({e})")
     return added
 
 
@@ -105,7 +88,7 @@ def main() -> None:
     except Exception as e:
         warn(f"Could not create the GitHub Release ({e}). The video is still attached to this run as an artifact.")
 
-    added = save_new_characters(manifest)
+    added = save_memory(manifest)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as f:
@@ -118,7 +101,7 @@ def main() -> None:
             if yt_link:
                 f.write(f"**YouTube:** {yt_link}\n\n")
             if added:
-                f.write(f"New characters saved to your library: {', '.join(added)}\n\n")
+                f.write(f"New characters remembered (look + voice): {', '.join(added)}\n\n")
             f.write(report)
 
 

@@ -1,9 +1,8 @@
 """
-STEP 2 - Voice actors, acting and timing.
+STEP 2 - Voice actors, acting and timing. Characters remembered from earlier videos get the same voice again.
 
 For every shot this creates:
   * voice_sXX.wav - studio-quality 48 kHz performance for the film
-  * lip_sXX.wav   - 16 kHz copy for the lip-sync AI (silent when the on-screen character only listens)
   * word timings  - for perfectly timed subtitles
 and works out how long every shot must be, so no line is ever cut off.
 
@@ -15,31 +14,45 @@ What makes the voices sound alive:
   * PERSONALITY: "deep", "fast", "slow", "soft", "loud" in a character's voice style shape the delivery
   * VOICE EFFECTS for non-human characters: robot, monster, tiny creature, giant, radio, ghost, alien, echo, old record
 
-Voices (all free, no account): Microsoft Edge neural voices -> Google voice -> offline eSpeak.
+Voices (all free):
+  1. Gemini voices (same GEMINI_API_KEY): natural, warm, acted - every line gets its own delivery style.
+     Flash TTS models first, 3 s switching, Flash-Lite TTS after 10 fails in a row each (see voice_gemini.py).
+  2. Microsoft Edge neural voices (no key) - used for the WHOLE video if Gemini voices are not available.
+  3. Google gTTS -> offline eSpeak only if both of the above are unreachable.
+Every line is cleaned for speech first (speech_text.py): Bangla numbers, money, years and symbols are written out as words.
+
+Set "voice_engine" in studio_config.json to "auto" (default: Gemini, else Microsoft), "gemini" or "microsoft".
 """
 from __future__ import annotations
 
 import asyncio
 import math
+import re
+import time
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (AUDIO_OFFSET, BUNDLE, LEAD_IN, MIN_SHOT, REACTION_SHOT, S2V_CHUNK_SECONDS, TAIL,  # noqa: E402
-                    ffprobe_duration, language_info, language_key, load_config, load_json, log, run, save_json,
+                    env, ffprobe_duration, language_info, language_key, load_config, load_json, log, run, save_json,
                     voice_locale, warn)
+import speech_text  # noqa: E402
+import voice_gemini as VG  # noqa: E402
+import voice_engines as VE  # noqa: E402
 
-# emotion: (rate %, pitch Hz, volume %)
+# emotion: (rate %, pitch Hz, volume %) - only gentle speed/volume changes for the Microsoft voices: pitch shifting is what made
+# voices sound robotic, so it is no longer used (Gemini voices act emotions for real instead).
 PROSODY = {
-    "neutral": (0, 0, 0), "happy": (4, 8, 0), "excited": (12, 18, 10), "amused": (3, 6, 0), "laughing": (8, 14, 5),
-    "sad": (-14, -10, -12), "crying": (-12, -6, -10), "angry": (8, -4, 18), "furious": (12, -2, 25),
-    "scared": (10, 14, -5), "terrified": (16, 22, 0), "surprised": (6, 20, 6), "shocked": (2, 24, 10),
-    "confused": (-6, 6, 0), "serious": (-6, -6, 0), "sarcastic": (-8, -5, 0), "whispering": (-10, -6, -35),
-    "worried": (-2, 8, -5), "confident": (0, -3, 8), "tender": (-10, -3, -12), "proud": (2, 4, 8),
-    "disgusted": (-6, -8, 0), "bored": (-16, -10, -10), "nervous": (10, 10, -6), "hopeful": (0, 8, 0),
-    "shouting": (6, 6, 30), "mysterious": (-12, -8, -10),
+    "neutral": (0, 0, 0), "happy": (3, 0, 0), "excited": (7, 0, 6), "amused": (2, 0, 0), "laughing": (5, 0, 4),
+    "sad": (-8, 0, -6), "crying": (-8, 0, -6), "angry": (4, 0, 10), "furious": (6, 0, 14),
+    "scared": (6, 0, -4), "terrified": (8, 0, 0), "surprised": (4, 0, 4), "shocked": (2, 0, 6),
+    "confused": (-4, 0, 0), "serious": (-4, 0, 0), "sarcastic": (-5, 0, 0), "whispering": (-6, 0, -25),
+    "worried": (-2, 0, -4), "confident": (0, 0, 5), "tender": (-6, 0, -8), "proud": (2, 0, 5),
+    "disgusted": (-4, 0, 0), "bored": (-10, 0, -6), "nervous": (6, 0, -4), "hopeful": (0, 0, 0),
+    "shouting": (4, 0, 18), "mysterious": (-8, 0, -6),
 }
 PAUSE_AFTER = [("...", 0.38), ("…", 0.38), ("—", 0.18), ("?", 0.22), ("!", 0.2), (".", 0.22), (",", 0.1), (":", 0.15)]
 EFFECTS = {
@@ -59,25 +72,25 @@ CHILD_VOICES = {"english": {"female": ["en-US-AnaNeural", "en-GB-MaisieNeural"]}
 
 
 def age_filter(c: dict, base_gender: str) -> tuple[str, int]:
-    """(ffmpeg filter, extra rate %) that makes a voice sound the right age."""
-    ag, g = c.get("age_group", "adult"), c.get("gender", "male")
+    """(ffmpeg filter, extra rate %) for the Microsoft voices. Only children get a light, natural pitch lift; teens and elders
+    are cast with fitting voices and speed instead (heavy pitch shifting sounds robotic)."""
+    ag = c.get("age_group", "adult")
     if ag == "child":
         if c.get("_child_voice"):
-            return "", 4
-        return ("rubberband=pitch=1.16" if base_gender == "female" else "rubberband=pitch=1.3"), 6
+            return "", 3
+        return "rubberband=pitch=1.12:formant=preserved", 4
     if ag == "teen":
-        return ("rubberband=pitch=1.14" if g == "male" else "rubberband=pitch=1.06"), 5
+        return "", 4
     if ag == "elder":
-        return "rubberband=pitch=0.93,vibrato=f=4.5:d=0.035", -9
+        return "", -7
     return "", 0
 
 
 def style_adjust(style: str) -> tuple[int, int, int]:
     s = (style or "").lower()
-    rate = 8 if "fast" in s or "energetic" in s else (-8 if "slow" in s or "calm" in s else 0)
-    pitch = -8 if "deep" in s or "low" in s else (8 if "high" in s or "squeaky" in s else 0)
-    vol = 10 if "loud" in s or "booming" in s else (-10 if "soft" in s or "quiet" in s else 0)
-    return rate, pitch, vol
+    rate = 6 if "fast" in s or "energetic" in s else (-6 if "slow" in s or "calm" in s else 0)
+    vol = 8 if "loud" in s or "booming" in s else (-8 if "soft" in s or "quiet" in s else 0)
+    return rate, 0, vol
 
 
 def assign_voices(manifest: dict) -> dict:
@@ -96,7 +109,7 @@ def assign_voices(manifest: dict) -> dict:
         if g == "neutral":
             g = "female" if c.get("species") in ("robot", "creature") and len(c["id"]) % 2 else "male"
         c["_base_gender"] = g
-        if want and (overrides.get(c["id"]) or (native_ok and c.get("age_group", "adult") == "adult")):
+        if want and (overrides.get(c["id"]) or (native_ok and (c.get("age_group", "adult") == "adult" or c.get("_voice_locked")))):
             voices[c["id"]] = want
         else:
             pool: list[str]
@@ -113,6 +126,8 @@ def assign_voices(manifest: dict) -> dict:
             else:
                 pool = list(females if g == "female" else males)
             voices[c["id"]] = next((v for v in pool if v not in used), pool[0])
+            if voices[c["id"]] in used:  # more characters than voices: same voice, different pace
+                c["_rate_offset"] = [6, -6, 10, -10][sum(1 for x in voices.values() if x == voices[c["id"]]) % 4]
         used.add(voices[c["id"]])
     voices["narrator"] = overrides.get("narrator") or cfg.get("narrator_voice") or narrator
     return voices
@@ -246,15 +261,16 @@ async def perform_segment(text: str, emotion: str, voice: str, gender: str, lang
 
 async def voice_scene(sc: dict, who: dict | None, voice: str, lang: str, sem: asyncio.Semaphore) -> None:
     sid = sc["scene_id"]
-    voice_wav, lip_wav = BUNDLE / f"voice_{sid}.wav", BUNDLE / f"lip_{sid}.wav"
+    voice_wav = BUNDLE / f"voice_{sid}.wav"
     words: list[tuple[float, float, str]] = []
     engine, speech = "silent", 0.0
-    segments = sc.get("delivery") or ([{"text": sc["dialogue"], "emotion": sc["emotion"]}] if sc["dialogue"] else [])
+    segments = [dict(x, text=speech_text.clean(x["text"], lang)) for x in (sc.get("delivery") or [])] or \
+        ([{"text": sc.get("speak_text") or speech_text.clean(sc["dialogue"], lang), "emotion": sc["emotion"]}] if sc["dialogue"] else [])
     if segments:
         who = who or {"gender": "male", "_base_gender": "male", "age_group": "adult", "voice_style": "", "voice_effect": "none"}
         age_af, age_rate = age_filter(who, who.get("_base_gender", who.get("gender", "male")))
         sr, sp, sv = style_adjust(who.get("voice_style", ""))
-        base = (sr + age_rate, sp, sv)
+        base = (sr + age_rate + int(who.get("_rate_offset", 0)), sp, sv)
         fx = EFFECTS.get(who.get("voice_effect", "none"), "")
         async with sem:
             with tempfile.TemporaryDirectory() as tdn:
@@ -284,6 +300,12 @@ async def voice_scene(sc: dict, who: dict | None, voice: str, lang: str, sem: as
                     if age_af or fx:
                         engine += " [" + ", ".join(x for x in (who.get("age_group") if age_af else "",
                                                                who.get("voice_effect") if fx else "") if x) + "]"
+    finish_scene(sc, voice_wav, engine, speech, words)
+
+
+def finish_scene(sc: dict, voice_wav: Path, engine: str, speech: float, words: list) -> None:
+    """Shot length from the recording, padding, word timings - the same for every voice engine."""
+    sid = sc["scene_id"]
     text = sc["dialogue"]
     if engine == "silent":
         duration = REACTION_SHOT if not text else 2.5
@@ -293,6 +315,11 @@ async def voice_scene(sc: dict, who: dict | None, voice: str, lang: str, sem: as
         duration = max(MIN_SHOT, LEAD_IN + speech + TAIL - AUDIO_OFFSET)
     if sc["route"] == "graphic":
         duration = max(duration, 3.0)
+    if sc["route"] == "flat":  # flat 2D beats: tight, natural pacing like a narrated explainer
+        tmpl = (sc.get("flat") or {}).get("graphic", {}).get("template", "")
+        duration = (LEAD_IN + speech + 0.3) if engine != "silent" else 2.4
+        duration = max(duration, {"title_card": 3.4, "lesson_card": 4.2, "clock": 3.0, "checklist": 3.2,
+                                  "phone_chat": 3.2, "bricks": 3.0, "compare": 3.4}.get(tmpl, 1.7))
     chunks = max(1, math.ceil((duration + AUDIO_OFFSET) / S2V_CHUNK_SECONDS))
     total = chunks * S2V_CHUNK_SECONDS
     if engine == "silent":
@@ -302,27 +329,182 @@ async def voice_scene(sc: dict, who: dict | None, voice: str, lang: str, sem: as
         to_wav(voice_wav, tmp, 48000, 0, total)
         tmp.replace(voice_wav)
     lips_move = engine != "silent" and sc["speaker"] in sc["characters"]
-    if lips_move:
-        to_wav(voice_wav, lip_wav, 16000, 0, total)
-    else:
-        silent_wav(lip_wav, total, 16000)
-    shift = LEAD_IN - AUDIO_OFFSET  # scene time = voice time + lead-in - offset
-    sc.update({"voice": engine, "voice_wav": voice_wav.name, "lip_audio": lip_wav.name, "lips_move": lips_move,
+    shift = LEAD_IN - AUDIO_OFFSET
+    if sc["route"] == "flat":
+        shift = LEAD_IN
+    sc.update({"voice": engine, "voice_wav": voice_wav.name, "lips_move": lips_move,
                "speech_seconds": round(speech, 3), "duration": round(duration, 3), "chunks": chunks,
                "words": [[round(a + shift, 3), round(b + shift, 3), w] for a, b, w in words]})
     log(f"{sid}: {engine[:60]:60} {duration:5.2f}s")
 
 
+# ---------------------------------------------------------------------------------------------
+# Gemini voices: every line recorded on its own with its delivery style
+# ---------------------------------------------------------------------------------------------
+def acting_for(sc: dict) -> str:
+    a = str(sc.get("acting") or "").strip()
+    emo = sc.get("emotion", "neutral")
+    return a or {"neutral": "natural, conversational", "serious": "serious, measured", "mysterious": "low, mysterious, slow",
+                 "excited": "excited, energetic", "happy": "happy, smiling", "sad": "sad, quiet", "angry": "angry, sharp",
+                 "shouting": "shouting", "whispering": "whispering", "scared": "scared, trembling", "shocked": "shocked, breathless",
+                 "worried": "worried, hesitant", "proud": "proud, confident", "confident": "confident, clear",
+                 "tender": "gentle, tender", "hopeful": "warm, hopeful", "sarcastic": "dry, sarcastic", "nervous": "nervous, quick",
+                 "laughing": "laughing", "crying": "crying, broken", "surprised": "surprised"}.get(emo, emo)
+
+
+def gemini_record(manifest: dict, lang: str) -> bool:
+    """Record every line with Gemini voices (one request per line, a few at a time). False = use the backup voices."""
+    from concurrent.futures import ThreadPoolExecutor
+    cfg = load_config()
+    key = env("GEMINI_API_KEY")
+    if not key or cfg.get("voice_engine", "auto") == "microsoft":
+        manifest["gemini_voice_why"] = "no GEMINI_API_KEY" if not key else "voice_engine is set to microsoft"
+        return False
+    gv = VG.GeminiVoice(key, lang)
+    if not gv.list_models():
+        manifest["gemini_voice_why"] = gv.fatal or "no Gemini voice model is available for your key"
+        manifest["gemini_voice_errors"] = gv.errors
+        return False
+    cast = {c["id"]: c for c in manifest["cast"]}
+    remembered = {c["id"]: c.get("voice_gemini", "") for c in manifest["cast"]}
+    voices = VG.cast_voices(manifest["cast"], cfg.get("narrator_style", ""), remembered, cfg.get("gemini_narrator_voice", ""))
+    nar_style = cfg.get("narrator_delivery", "") or VG.NARRATOR_STYLE
+    out_dir = BUNDLE / "gemini_voice"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    todo = [sc for sc in manifest["scenes"] if sc["dialogue"]]
+    results: dict[str, Path] = {}
+    t0 = time.time()
+
+    def one(sc: dict) -> bool:
+        spk = sc["speaker"] if sc["speaker"] in cast else "narrator"
+        style = VG.style_for(acting_for(sc), spk == "narrator", nar_style)
+        wav = out_dir / f"{sc['scene_id']}.wav"
+        if gv.fatal:
+            return False
+        ok = VE.cached("gemini", voices[spk], style, sc["speak_text"] or sc["dialogue"], wav, gv.record)
+        if ok:
+            results[sc["scene_id"]] = wav
+        return ok
+
+    # the first line alone: if Gemini voices do not work at all we know at once (and waste nothing)
+    first_ok = one(todo[0]) if todo else True
+    if first_ok and len(todo) > 1:
+        with ThreadPoolExecutor(max_workers=max(1, int(env("GEMINI_TTS_PARALLEL", "3") or 3))) as ex:
+            oks = list(ex.map(one, todo[1:]))
+    else:
+        oks = []
+    if not first_ok or not all(oks):
+        missing = len(todo) - len(results)
+        manifest["gemini_voice_why"] = gv.fatal or f"Gemini voices could not record {missing} of {len(todo)} lines after {gv.requests} requests"
+        manifest["gemini_voice_errors"] = gv.errors
+        warn(manifest["gemini_voice_why"] + " - using the Microsoft voices for the whole video. First errors:\n  " + "\n  ".join(gv.errors[:6]))
+        return False
+    log(f"Gemini voices recorded {len(todo)} lines with {gv.requests} requests in {time.time() - t0:.0f}s "
+        f"(formats: {', '.join(f'{m}={v}' for m, v in gv.variant.items())})")
+    for sc in manifest["scenes"]:
+        voice_wav = BUNDLE / f"voice_{sc['scene_id']}.wav"
+        src = results.get(sc["scene_id"])
+        if src is None:
+            finish_scene(sc, voice_wav, "silent", 0.0, [])
+            continue
+        who = cast.get(sc["speaker"]) or {}
+        fx = EFFECTS.get(who.get("voice_effect", "none"), "") if who.get("voice_effect") not in (None, "none") else ""
+        to_wav(src, voice_wav, 48000, LEAD_IN, extra_af=fx)
+        speech = ffprobe_duration(voice_wav) - LEAD_IN
+        words = VG.voiced_words(src, sc["dialogue"])
+        finish_scene(sc, voice_wav, f"gemini:{voices[sc['speaker'] if sc['speaker'] in cast else 'narrator']}", speech, words)
+    manifest["voices_gemini"] = voices
+    manifest["gemini_voice_formats"] = gv.variant
+    return True
+
+
+def engine_record(manifest: dict, lang: str, eng) -> bool:
+    """Record EVERY line with one of the extra engines (Gemini Live, ElevenLabs, Sarvam, local models). All or nothing."""
+    from concurrent.futures import ThreadPoolExecutor
+    cfg = load_config()
+    cast = {c["id"]: c for c in manifest["cast"]}
+    gem = VG.cast_voices(manifest["cast"], cfg.get("narrator_style", ""), {c["id"]: c.get("voice_gemini", "") for c in manifest["cast"]},
+                         cfg.get("gemini_narrator_voice", ""))
+    voices = gem if eng.name == "gemini_live" else eng.voices(manifest["cast"], gem)
+    nar_style = cfg.get("narrator_delivery", "") or VG.NARRATOR_STYLE
+    out_dir = BUNDLE / f"{eng.name}_voice"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    todo = [sc for sc in manifest["scenes"] if sc["dialogue"]]
+    results: dict[str, Path] = {}
+
+    def one(sc: dict) -> bool:
+        if eng.fatal:
+            return False
+        spk = sc["speaker"] if sc["speaker"] in cast else "narrator"
+        style = VG.style_for(acting_for(sc), spk == "narrator", nar_style)
+        wav = out_dir / f"{sc['scene_id']}.wav"
+        ok = eng.cached_record(sc["speak_text"] or sc["dialogue"], voices.get(spk) or voices["narrator"], style, wav)
+        if ok:
+            results[sc["scene_id"]] = wav
+        return ok
+
+    t0 = time.time()
+    first_ok = one(todo[0]) if todo else True
+    oks = list(ThreadPoolExecutor(max_workers=eng.parallel).map(one, todo[1:])) if first_ok and len(todo) > 1 else []
+    if not first_ok or not all(oks):
+        warn(f"{eng.name} voices could not record every line ({len(results)}/{len(todo)}): {eng.fatal or (eng.errors[-1] if eng.errors else '')}")
+        return False
+    log(f"{eng.name} voices recorded {len(todo)} lines in {time.time() - t0:.0f}s ({eng.requests} requests)")
+    for sc in manifest["scenes"]:
+        voice_wav = BUNDLE / f"voice_{sc['scene_id']}.wav"
+        src = results.get(sc["scene_id"])
+        if src is None:
+            finish_scene(sc, voice_wav, "silent", 0.0, [])
+            continue
+        who = cast.get(sc["speaker"]) or {}
+        fx = EFFECTS.get(who.get("voice_effect", "none"), "") if who.get("voice_effect") not in (None, "none") else ""
+        polished = src.with_suffix(".polish.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", VG.POLISH, str(polished)], capture_output=True)
+        to_wav(polished if polished.exists() else src, voice_wav, 48000, LEAD_IN, extra_af=fx)
+        speech = ffprobe_duration(voice_wav) - LEAD_IN
+        words = VG.voiced_words(src, sc["dialogue"])
+        spk = sc["speaker"] if sc["speaker"] in cast else "narrator"
+        finish_scene(sc, voice_wav, f"{eng.name}:{voices.get(spk) or voices['narrator']}", speech, words)
+    manifest["voices"] = {k: f"{eng.name}:{v}" for k, v in voices.items()}
+    manifest["voice_engine"] = eng.name
+    manifest["voice_note"] = f"{eng.name} - " + ", ".join(sorted(set(voices.values())))[:200]
+    return True
+
+
 async def main_async() -> None:
     manifest = load_json(BUNDLE / "manifest.json")
     lang = manifest["settings"]["language"]
+    for sc in manifest["scenes"]:
+        sc["speak_text"] = speech_text.clean(sc["dialogue"], lang) if sc["dialogue"] else ""
+    if gemini_record(manifest, lang):
+        manifest["voices"] = {k: f"gemini:{v}" for k, v in manifest["voices_gemini"].items()}
+        manifest["voice_engine"] = "gemini"
+        manifest["voice_note"] = "gemini - " + ", ".join(sorted(set(manifest["voices_gemini"].values())))
+        finish_manifest(manifest)
+        return
+    # the next engines, each one for the WHOLE video (never a mix of voices)
+    tried = []
+    if load_config().get("voice_engine", "auto") != "microsoft":
+        for eng in VE.chain(load_config().get("voice_engine_backups", "auto"), lang, env("GEMINI_API_KEY")):
+            ok, why = eng.ready()
+            if not ok:
+                tried.append(f"{eng.name}: {why}")
+                continue
+            if engine_record(manifest, lang, eng):
+                manifest["voice_note"] += f" (Gemini TTS: {manifest.get('gemini_voice_why', 'unavailable')})"
+                finish_manifest(manifest)
+                return
+            tried.append(f"{eng.name}: {eng.fatal or (eng.errors[-1] if eng.errors else 'failed')}")
+    if tried:
+        manifest["gemini_voice_why"] = (manifest.get("gemini_voice_why") or "Gemini TTS unavailable") + " | " + " | ".join(tried)
+    manifest["voice_engine"] = "microsoft"
     voices = assign_voices(manifest)
     cast = {c["id"]: c for c in manifest["cast"]}
     manifest["voices"] = voices
     log("Voice cast: " + ", ".join(f"{cast[k]['name'] if k in cast else k} ({cast[k].get('age_group', '') if k in cast else 'narrator'})"
                                   f"={v}" for k, v in voices.items()))
     narrator = {"gender": "male", "_base_gender": "male", "age_group": "adult",
-                "voice_style": "warm, clear", "voice_effect": "none"}
+                "voice_style": "warm, calm, clear", "voice_effect": "none"}
     sem = asyncio.Semaphore(4)
     await asyncio.gather(*[
         voice_scene(sc, cast.get(sc["speaker"], narrator if sc["speaker"] == "narrator" else None),
@@ -331,6 +513,18 @@ async def main_async() -> None:
     engines = {sc["voice"].split(":")[0] for sc in manifest["scenes"] if sc["dialogue"]}
     if engines - {"edge-tts"}:
         warn(f"Some lines used backup voices: {sorted(engines)}")
+    why = manifest.get("gemini_voice_why") or "Gemini voices unavailable"
+    if engines <= {"edge-tts"}:
+        manifest["voice_note"] = f"microsoft (backup: {why})"
+    elif "edge-tts" in engines:
+        manifest["voice_note"] = f"microsoft with some eSpeak lines (backup: {why}; Microsoft voices were busy)"
+    else:
+        manifest["voice_engine"] = "espeak"
+        manifest["voice_note"] = f"eSpeak placeholder ({why}; Microsoft voices unreachable) - run again"
+    finish_manifest(manifest)
+
+
+def finish_manifest(manifest: dict) -> None:
     for c in manifest["cast"]:  # keep only what later steps need
         c.pop("_child_voice", None)
     manifest["story_seconds"] = round(sum(sc["duration"] for sc in manifest["scenes"]), 2)

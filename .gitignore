@@ -1,0 +1,6 @@
+
+# Rhubarb Lip Sync is downloaded by the workflow
+tools/rhubarb/
+__pycache__/
+build/
+output/
