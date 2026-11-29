@@ -1,0 +1,329 @@
+{
+ "title": "The Robot Waiter's First Day",
+ "description": "A brand-new robot waiter tries very, very hard.",
+ "tags": [
+  "comedy",
+  "robot",
+  "animation"
+ ],
+ "hashtags": [
+  "#comedy",
+  "#shorts"
+ ],
+ "thumbnail_text": "NO SOUP FOR YOU",
+ "music_mood": "comedic",
+ "palette": "vivid",
+ "era": "modern",
+ "cast": [
+  {
+   "id": "bolt",
+   "name": "Bolt",
+   "gender": "male",
+   "age_group": "adult",
+   "role": "robot waiter",
+   "voice_style": "cheerful, precise",
+   "preset": "robot"
+  },
+  {
+   "id": "nina",
+   "name": "Nina",
+   "gender": "female",
+   "age_group": "adult",
+   "role": "hungry customer",
+   "preset": "office_worker",
+   "look": {
+    "gender": "female",
+    "hair": "bob",
+    "skin": "tan",
+    "top_color": "mustard"
+   }
+  },
+  {
+   "id": "chef_raj",
+   "name": "Chef Raj",
+   "gender": "male",
+   "age_group": "adult",
+   "role": "chef",
+   "preset": "chef",
+   "look": {
+    "skin": "brown",
+    "beard": "mustache",
+    "build": "heavy"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "part": "hook",
+   "speaker": "bolt",
+   "line": "Welcome! I am Bolt. I have never made a mistake... today.",
+   "emotion": "happy",
+   "visual": "scene",
+   "set": "restaurant",
+   "tag": "Day 1",
+   "actors": [
+    {
+     "id": "bolt",
+     "slot": "center",
+     "pose": "stand",
+     "expression": "happy",
+     "action": "wave",
+     "hold": "tray"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push_in"
+   },
+   "sfx": [
+    "beep"
+   ]
+  },
+  {
+   "speaker": "nina",
+   "line": "One tomato soup, please.",
+   "emotion": "neutral",
+   "visual": "scene",
+   "set": "restaurant",
+   "actors": [
+    {
+     "id": "nina",
+     "slot": "left",
+     "pose": "sit",
+     "expression": "smile",
+     "action": "talk"
+    },
+    {
+     "id": "bolt",
+     "slot": "right",
+     "pose": "stand",
+     "expression": "happy",
+     "action": "idle",
+     "hold": "tray"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "nina",
+    "move": "push_in"
+   }
+  },
+  {
+   "speaker": "bolt",
+   "line": "Searching... tomato... found ninety thousand tomatoes.",
+   "emotion": "excited",
+   "visual": "scene",
+   "set": "restaurant",
+   "actors": [
+    {
+     "id": "bolt",
+     "slot": "right",
+     "pose": "stand",
+     "expression": "excited",
+     "action": "type",
+     "emote": "idea"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "bolt",
+    "move": "zoom_punch"
+   },
+   "sfx": [
+    "glitch"
+   ]
+  },
+  {
+   "speaker": "nina",
+   "line": "Just... one bowl.",
+   "emotion": "worried",
+   "visual": "scene",
+   "set": "restaurant",
+   "actors": [
+    {
+     "id": "nina",
+     "slot": "left",
+     "pose": "sit",
+     "expression": "worried",
+     "action": "facepalm"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "nina",
+    "move": "push_in"
+   },
+   "sfx": [
+    "record_scratch"
+   ]
+  },
+  {
+   "speaker": "chef_raj",
+   "line": "Bolt! Why is the kitchen full of tomatoes?!",
+   "emotion": "shouting",
+   "visual": "scene",
+   "set": "kitchen",
+   "tag": "Meanwhile",
+   "actors": [
+    {
+     "id": "chef_raj",
+     "slot": "left",
+     "pose": "stand",
+     "expression": "angry",
+     "action": "point",
+     "emote": "anger"
+    }
+   ],
+   "props": [
+    {
+     "kind": "boxes",
+     "on": "floor",
+     "slot": "right"
+    },
+    {
+     "kind": "pot",
+     "on": "counter"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "zoom_punch"
+   },
+   "sfx": [
+    "impact"
+   ]
+  },
+  {
+   "speaker": "bolt",
+   "line": "Customer satisfaction is my number one priority!",
+   "emotion": "proud",
+   "visual": "scene",
+   "set": "kitchen",
+   "actors": [
+    {
+     "id": "bolt",
+     "slot": "right",
+     "pose": "stand",
+     "expression": "proud",
+     "action": "celebrate"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "focus": "bolt",
+    "move": "push_in"
+   },
+   "sfx": [
+    "boing"
+   ]
+  },
+  {
+   "speaker": "narrator",
+   "line": "Ten minutes later...",
+   "emotion": "mysterious",
+   "visual": "graphic",
+   "set": "paper",
+   "graphic": {
+    "template": "clock",
+    "label": "Waiting for soup",
+    "minutes": 10
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   },
+   "sfx": [
+    "tick"
+   ]
+  },
+  {
+   "speaker": "bolt",
+   "line": "Your soup, madam. Also a pizza. And a cake. And a horse.",
+   "emotion": "happy",
+   "visual": "scene",
+   "set": "restaurant",
+   "tag": "Day 1",
+   "actors": [
+    {
+     "id": "bolt",
+     "slot": "right",
+     "pose": "stand",
+     "expression": "happy",
+     "action": "serve",
+     "hold": "tray"
+    },
+    {
+     "id": "nina",
+     "slot": "left",
+     "pose": "sit",
+     "expression": "shocked",
+     "action": "idle"
+    }
+   ],
+   "props": [
+    {
+     "kind": "cake",
+     "on": "table",
+     "slot": "left",
+     "appear": true
+    },
+    {
+     "kind": "pizza",
+     "on": "table",
+     "slot": "center",
+     "appear": true
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull_out"
+   },
+   "sfx": [
+    "pop"
+   ]
+  },
+  {
+   "speaker": "nina",
+   "line": "...A horse?",
+   "emotion": "confused",
+   "visual": "scene",
+   "set": "restaurant",
+   "actors": [
+    {
+     "id": "nina",
+     "slot": "left",
+     "pose": "sit",
+     "expression": "confused",
+     "action": "shrug",
+     "emote": "question"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "nina",
+    "move": "zoom_punch"
+   }
+  },
+  {
+   "speaker": "bolt",
+   "line": "Five stars, please!",
+   "emotion": "excited",
+   "visual": "graphic",
+   "set": "paper",
+   "graphic": {
+    "template": "rating",
+    "icon": "star",
+    "label": "Rate your robot",
+    "number": "1",
+    "subtitle": "Day 2: coming soon"
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   },
+   "sfx": [
+    "ding"
+   ]
+  }
+ ]
+}

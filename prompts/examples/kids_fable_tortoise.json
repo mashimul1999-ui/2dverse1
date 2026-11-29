@@ -1,0 +1,243 @@
+{
+ "title": "The Tortoise Who Kept Going",
+ "description": "A gentle fable about patience for kids.",
+ "tags": [
+  "kids story",
+  "fable",
+  "moral story"
+ ],
+ "hashtags": [
+  "#kids",
+  "#fable"
+ ],
+ "thumbnail_text": "Slow and steady!",
+ "music_mood": "calm",
+ "palette": "pastel",
+ "era": "modern",
+ "cast": [
+  {
+   "id": "tim",
+   "name": "Tim the Tortoise",
+   "gender": "male",
+   "age_group": "adult",
+   "voice_style": "slow, kind",
+   "look": {
+    "species": "turtle"
+   }
+  },
+  {
+   "id": "zip",
+   "name": "Zip the Rabbit",
+   "gender": "male",
+   "age_group": "adult",
+   "voice_style": "fast, cheeky",
+   "look": {
+    "species": "rabbit"
+   }
+  },
+  {
+   "id": "ollie",
+   "name": "Ollie the Owl",
+   "gender": "female",
+   "age_group": "elder",
+   "voice_style": "wise",
+   "look": {
+    "species": "owl"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "part": "hook",
+   "speaker": "narrator",
+   "line": "In a sunny meadow lived the fastest rabbit in the world.",
+   "emotion": "happy",
+   "visual": "scene",
+   "set": "park",
+   "tag": "Once upon a time",
+   "actors": [
+    {
+     "id": "zip",
+     "slot": "left",
+     "pose": "stand",
+     "expression": "happy",
+     "action": "run",
+     "walk_to": "right"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push_in"
+   },
+   "weather": "petals",
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "speaker": "zip",
+   "line": "Nobody can beat me! Nobody!",
+   "emotion": "excited",
+   "visual": "scene",
+   "set": "park",
+   "actors": [
+    {
+     "id": "zip",
+     "slot": "center",
+     "pose": "stand",
+     "expression": "smug",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "zip",
+    "move": "push_in"
+   }
+  },
+  {
+   "speaker": "tim",
+   "line": "I will race you, Zip.",
+   "emotion": "tender",
+   "visual": "scene",
+   "set": "park",
+   "actors": [
+    {
+     "id": "tim",
+     "slot": "right",
+     "pose": "stand",
+     "expression": "smile",
+     "action": "idle"
+    },
+    {
+     "id": "zip",
+     "slot": "left",
+     "pose": "stand",
+     "expression": "laugh",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push_in"
+   }
+  },
+  {
+   "speaker": "ollie",
+   "line": "Ready... steady... GO!",
+   "emotion": "excited",
+   "visual": "scene",
+   "set": "forest",
+   "actors": [
+    {
+     "id": "ollie",
+     "slot": "center",
+     "pose": "fly",
+     "expression": "excited",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "zoom_punch"
+   },
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "speaker": "narrator",
+   "line": "Zip ran so far ahead... that he took a nap.",
+   "emotion": "amused",
+   "visual": "scene",
+   "set": "forest",
+   "actors": [
+    {
+     "id": "zip",
+     "slot": "center",
+     "pose": "lie",
+     "expression": "sleeping",
+     "action": "sleep",
+     "emote": "zzz"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "focus": "zip",
+    "move": "drift"
+   }
+  },
+  {
+   "speaker": "narrator",
+   "line": "But Tim kept going. Step by step by step.",
+   "emotion": "hopeful",
+   "visual": "scene",
+   "set": "forest",
+   "actors": [
+    {
+     "id": "tim",
+     "slot": "far_left",
+     "pose": "walk",
+     "expression": "determined",
+     "action": "walk",
+     "walk_to": "right"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pan_right"
+   },
+   "sfx": [
+    "footsteps"
+   ]
+  },
+  {
+   "speaker": "zip",
+   "line": "Wait... WHAT?! He won?!",
+   "emotion": "shocked",
+   "visual": "scene",
+   "set": "park",
+   "actors": [
+    {
+     "id": "zip",
+     "slot": "left",
+     "pose": "stand",
+     "expression": "shocked",
+     "action": "idle",
+     "emote": "exclaim"
+    },
+    {
+     "id": "tim",
+     "slot": "right",
+     "pose": "stand",
+     "expression": "happy",
+     "action": "idle",
+     "emote": "sparkle"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "zoom_punch"
+   },
+   "sfx": [
+    "applause"
+   ]
+  },
+  {
+   "speaker": "narrator",
+   "line": "Slow and steady wins the race.",
+   "emotion": "tender",
+   "visual": "graphic",
+   "set": "maroon",
+   "graphic": {
+    "template": "lesson_card",
+    "text": "Slow and steady wins the race.",
+    "subtitle": "The End"
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   }
+  }
+ ]
+}

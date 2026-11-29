@@ -1,0 +1,4 @@
+{
+  "_help": "The studio's character memory. Every character keeps its look and voice in every video. You may edit: name, aliases (other names / spellings), look (see docs/CHARACTERS_AND_MEMORY.md), voice_style, voice_effect, and voices (one voice per language, e.g. {\"bangla_gemini\": \"Achird\", \"bangla\": \"bn-BD-PradeepNeural\"} - '_gemini' = the Gemini voice, without it = the Microsoft backup voice; Gemini voices: see docs/CHARACTERS_AND_MEMORY.md). Set \"locked\": true to stop the studio from changing a character.",
+  "characters": []
+}

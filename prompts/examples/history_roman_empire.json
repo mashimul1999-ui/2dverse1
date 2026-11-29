@@ -1,0 +1,438 @@
+{
+ "title": "How Rome Ruled the World",
+ "description": "From a small city to an empire of 60 million people - the Roman Empire explained in one minute.",
+ "tags": [
+  "roman empire",
+  "history",
+  "ancient rome",
+  "explained"
+ ],
+ "hashtags": [
+  "#history",
+  "#rome"
+ ],
+ "thumbnail_text": "Rome's Secret",
+ "music_mood": "epic",
+ "palette": "warm_paper",
+ "era": "ancient_rome",
+ "cast": [
+  {
+   "id": "marcus",
+   "name": "Marcus",
+   "gender": "male",
+   "age_group": "adult",
+   "role": "young legionary",
+   "voice_style": "warm, brave",
+   "preset": "roman_soldier",
+   "look": {
+    "skin": "tan",
+    "hair": "curly"
+   }
+  },
+  {
+   "id": "livia",
+   "name": "Livia",
+   "gender": "female",
+   "age_group": "adult",
+   "role": "merchant",
+   "preset": "roman_citizen",
+   "look": {
+    "gender": "female",
+    "costume": "tunic",
+    "top_color": "teal",
+    "hair": "bun",
+    "skin": "fair"
+   }
+  },
+  {
+   "id": "augustus",
+   "name": "Augustus",
+   "gender": "male",
+   "age_group": "adult",
+   "role": "first emperor",
+   "preset": "roman_emperor",
+   "look": {
+    "skin": "fair"
+   }
+  },
+  {
+   "id": "swift",
+   "name": "Swift",
+   "gender": "male",
+   "age_group": "adult",
+   "look": {
+    "species": "horse",
+    "color": "brown"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "part": "hook",
+   "speaker": "narrator",
+   "line": "Two thousand years ago, one city ruled the known world.",
+   "emotion": "mysterious",
+   "caption": "2,000 years ago, one city ruled the known world.",
+   "highlight": [
+    "ruled the known world."
+   ],
+   "visual": "scene",
+   "set": "roman_forum",
+   "tag": "Rome, 27 BC",
+   "time": "dawn",
+   "actors": [
+    {
+     "id": "livia",
+     "slot": "left",
+     "pose": "stand",
+     "expression": "smile",
+     "action": "idle",
+     "hold": "basket"
+    }
+   ],
+   "crowd": {
+    "preset": "roman_citizen",
+    "count": 8,
+    "action": "idle"
+   },
+   "camera": {
+    "shot": "establishing",
+    "move": "push_in"
+   },
+   "sfx": [
+    "riser"
+   ]
+  },
+  {
+   "speaker": "livia",
+   "line": "Fresh figs! The best in all of Rome!",
+   "emotion": "excited",
+   "caption": "Fresh figs! The best in all of Rome!",
+   "highlight": [
+    "the best"
+   ],
+   "visual": "scene",
+   "set": "roman_forum",
+   "tag": "Rome, 27 BC",
+   "actors": [
+    {
+     "id": "livia",
+     "slot": "left",
+     "pose": "stand",
+     "expression": "excited",
+     "action": "present",
+     "hold": "basket"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "livia",
+    "move": "push_in"
+   }
+  },
+  {
+   "speaker": "narrator",
+   "line": "Its secret? The most disciplined army on Earth.",
+   "emotion": "serious",
+   "caption": "Its secret? The most disciplined army on Earth.",
+   "highlight": [
+    "disciplined army"
+   ],
+   "visual": "scene",
+   "set": "army_camp",
+   "tag": "The Legions",
+   "actors": [
+    {
+     "id": "marcus",
+     "slot": "center",
+     "pose": "stand",
+     "expression": "determined",
+     "action": "march",
+     "hold": "pilum",
+     "hold2": "shield_roman"
+    }
+   ],
+   "crowd": {
+    "preset": "roman_soldier",
+    "count": 14,
+    "action": "march",
+    "hold": "pilum",
+    "hold2": "shield_roman"
+   },
+   "props": [
+    {
+     "kind": "banner_standard",
+     "on": "floor",
+     "slot": "far_right"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pan_right"
+   },
+   "sfx": [
+    "footsteps"
+   ]
+  },
+  {
+   "speaker": "marcus",
+   "line": "Twenty years of service... and every day, we march!",
+   "emotion": "proud",
+   "caption": "Twenty years of service... and every day, we march!",
+   "highlight": [
+    "we march!"
+   ],
+   "visual": "scene",
+   "set": "army_camp",
+   "tag": "The Legions",
+   "actors": [
+    {
+     "id": "marcus",
+     "slot": "center",
+     "pose": "stand",
+     "expression": "proud",
+     "action": "sword_raise",
+     "hold": "gladius",
+     "hold2": "shield_roman"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "marcus",
+    "move": "zoom_punch"
+   }
+  },
+  {
+   "speaker": "narrator",
+   "line": "A legion had about five thousand soldiers.",
+   "emotion": "serious",
+   "visual": "graphic",
+   "set": "paper",
+   "caption": "One legion: about 5,000 soldiers.",
+   "highlight": [
+    "5,000"
+   ],
+   "graphic": {
+    "template": "counter",
+    "number": "5000",
+    "label": "soldiers in one legion"
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   }
+  },
+  {
+   "speaker": "narrator",
+   "line": "And they built roads everywhere they went.",
+   "emotion": "neutral",
+   "visual": "graphic",
+   "set": "paper",
+   "caption": "And they built roads everywhere they went.",
+   "highlight": [
+    "roads"
+   ],
+   "graphic": {
+    "template": "counter",
+    "number": "80000",
+    "suffix": " km",
+    "label": "of Roman roads"
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   }
+  },
+  {
+   "speaker": "narrator",
+   "line": "In twenty seven BC, Augustus became the first emperor.",
+   "emotion": "serious",
+   "caption": "27 BC: Augustus becomes the first emperor.",
+   "highlight": [
+    "first emperor."
+   ],
+   "visual": "scene",
+   "set": "palace_hall",
+   "tag": "27 BC",
+   "actors": [
+    {
+     "id": "augustus",
+     "slot": "center",
+     "pose": "sit",
+     "expression": "proud",
+     "action": "idle",
+     "hold": "scroll"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push_in"
+   },
+   "sfx": [
+    "chime"
+   ]
+  },
+  {
+   "speaker": "augustus",
+   "line": "I found Rome a city of bricks... and left it a city of marble.",
+   "emotion": "proud",
+   "caption": "I found Rome a city of bricks... and left it a city of marble.",
+   "highlight": [
+    "city of marble."
+   ],
+   "visual": "scene",
+   "set": "palace_hall",
+   "tag": "27 BC",
+   "actors": [
+    {
+     "id": "augustus",
+     "slot": "center",
+     "pose": "sit",
+     "expression": "smug",
+     "action": "explain",
+     "hold": "scroll"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "augustus",
+    "move": "push_in"
+   }
+  },
+  {
+   "speaker": "narrator",
+   "line": "Crowds filled the Colosseum - fifty thousand people at once!",
+   "emotion": "excited",
+   "caption": "The Colosseum held 50,000 people!",
+   "highlight": [
+    "50,000"
+   ],
+   "visual": "scene",
+   "set": "colosseum",
+   "tag": "80 AD",
+   "actors": [
+    {
+     "id": "marcus",
+     "slot": "left",
+     "pose": "stand",
+     "expression": "happy",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull_out"
+   },
+   "sfx": [
+    "applause"
+   ]
+  },
+  {
+   "speaker": "narrator",
+   "line": "At its peak, the empire stretched across three continents.",
+   "emotion": "serious",
+   "visual": "graphic",
+   "set": "paper",
+   "caption": "At its peak: three continents.",
+   "highlight": [
+    "three continents."
+   ],
+   "graphic": {
+    "template": "map",
+    "title": "Roman Empire, 117 AD",
+    "year": 117,
+    "items": [
+     "Roman Empire"
+    ]
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   }
+  },
+  {
+   "speaker": "narrator",
+   "line": "Messengers on horseback carried orders across the empire.",
+   "emotion": "neutral",
+   "caption": "Messengers on horseback carried orders everywhere.",
+   "highlight": [
+    "on horseback"
+   ],
+   "visual": "scene",
+   "set": "roman_forum",
+   "tag": "117 AD",
+   "time": "sunset",
+   "actors": [
+    {
+     "id": "swift",
+     "slot": "far_left",
+     "pose": "walk",
+     "walk_to": "center",
+     "expression": "neutral",
+     "action": "walk"
+    },
+    {
+     "id": "marcus",
+     "slot": "left",
+     "ride": "swift",
+     "pose": "stand",
+     "expression": "determined",
+     "action": "idle",
+     "hold": "scroll"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "drift"
+   },
+   "sfx": [
+    "footsteps"
+   ]
+  },
+  {
+   "speaker": "narrator",
+   "line": "Rome lasted over a thousand years. Its roads, laws and words are still with us.",
+   "emotion": "tender",
+   "visual": "graphic",
+   "set": "paper",
+   "caption": "Its roads, laws and words are still with us.",
+   "highlight": [
+    "still with us."
+   ],
+   "graphic": {
+    "template": "icon_row",
+    "icons": [
+     "map",
+     "scale",
+     "book"
+    ],
+    "items": [
+     "Roads",
+     "Laws",
+     "Latin"
+    ]
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   }
+  },
+  {
+   "speaker": "narrator",
+   "line": "Rome wasn't built in a day.",
+   "emotion": "confident",
+   "visual": "graphic",
+   "set": "maroon",
+   "graphic": {
+    "template": "lesson_card",
+    "text": "Rome wasn't built in a day.",
+    "subtitle": "Follow for more history in 60 seconds",
+    "label": "Follow"
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   }
+  }
+ ]
+}

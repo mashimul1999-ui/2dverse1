@@ -1,0 +1,466 @@
+{
+ "title": "দশ মিনিটের অভ্যাস | Atomic Habits বাংলায়",
+ "description": "একটা ছোট অভ্যাস কীভাবে বড় বদল আনে।",
+ "tags": [
+  "atomic habits bangla",
+  "বই রিভিউ"
+ ],
+ "hashtags": [
+  "#AtomicHabits",
+  "#বাংলা"
+ ],
+ "thumbnail_text": "দশ মিনিটে চাকরি?",
+ "music_mood": "calm",
+ "cast": [
+  {
+   "id": "rafi",
+   "name": "রাফি",
+   "gender": "male",
+   "age_group": "adult",
+   "look": {
+    "skin": "brown",
+    "hair": "short",
+    "beard": "full",
+    "top": "sweater",
+    "top_color": "teal",
+    "pants_color": "navy"
+   }
+  },
+  {
+   "id": "tanvir",
+   "name": "তানভীর",
+   "gender": "male",
+   "age_group": "adult",
+   "look": {
+    "skin": "tan",
+    "hair": "side_part",
+    "top": "sweater",
+    "top_color": "orange",
+    "pants_color": "navy"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "part": "hook",
+   "speaker": "narrator",
+   "line": "ছয় মাস।",
+   "emotion": "serious",
+   "caption": "ছয় মাস।",
+   "visual": "scene",
+   "set": "tea_stall",
+   "tag": "আজ",
+   "actors": [
+    {
+     "id": "rafi",
+     "slot": "left",
+     "pose": "sit",
+     "expression": "neutral",
+     "action": "drink"
+    },
+    {
+     "id": "tanvir",
+     "slot": "right",
+     "pose": "sit",
+     "expression": "smile",
+     "action": "idle"
+    }
+   ],
+   "props": [
+    {
+     "kind": "tea_glass",
+     "on": "table",
+     "slot": "left"
+    },
+    {
+     "kind": "tea_glass",
+     "on": "table",
+     "slot": "right"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push_in"
+   },
+   "headline": "ছয় মাস।",
+   "headline_icons": [
+    "calendar",
+    "calendar"
+   ]
+  },
+  {
+   "part": "hook",
+   "speaker": "narrator",
+   "line": "তানভীর রোজ মাত্র দশ মিনিট ইংরেজি পড়ত।",
+   "emotion": "neutral",
+   "caption": "তানভীর রোজ মাত্র দশ মিনিট ইংরেজি পড়ত।",
+   "highlight": [
+    "দশ মিনিট"
+   ],
+   "visual": "scene",
+   "set": "tea_stall",
+   "tag": "আজ",
+   "actors": [
+    {
+     "id": "rafi",
+     "slot": "left",
+     "pose": "sit",
+     "expression": "neutral",
+     "action": "drink"
+    },
+    {
+     "id": "tanvir",
+     "slot": "right",
+     "pose": "sit",
+     "expression": "smile",
+     "action": "idle"
+    }
+   ],
+   "props": [
+    {
+     "kind": "tea_glass",
+     "on": "table",
+     "slot": "left"
+    },
+    {
+     "kind": "tea_glass",
+     "on": "table",
+     "slot": "right"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push_in"
+   }
+  },
+  {
+   "part": "story",
+   "speaker": "narrator",
+   "line": "আজ সে বিদেশি কোম্পানিতে চাকরি পেয়েছে।",
+   "emotion": "happy",
+   "caption": "আজ সে বিদেশি কোম্পানিতে চাকরি পেয়েছে।",
+   "highlight": [
+    "চাকরি পেয়েছে।"
+   ],
+   "visual": "scene",
+   "set": "tea_stall",
+   "tag": "আজ",
+   "actors": [
+    {
+     "id": "rafi",
+     "slot": "left",
+     "pose": "sit",
+     "expression": "surprised",
+     "action": "idle"
+    },
+    {
+     "id": "tanvir",
+     "slot": "right",
+     "pose": "sit",
+     "expression": "happy",
+     "action": "give",
+     "hold": "sweet_box"
+    }
+   ],
+   "props": [
+    {
+     "kind": "tea_glass",
+     "on": "table",
+     "slot": "left"
+    },
+    {
+     "kind": "sweet_box",
+     "on": "table",
+     "slot": "center",
+     "appear": true
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push_in"
+   },
+   "sfx": [
+    "ding"
+   ]
+  },
+  {
+   "part": "story",
+   "speaker": "rafi",
+   "line": "দশ মিনিটে চাকরি? মজা করিস না!",
+   "emotion": "surprised",
+   "caption": "দশ মিনিটে চাকরি? মজা করিস না!",
+   "highlight": [
+    "মজা করিস না!"
+   ],
+   "visual": "scene",
+   "set": "tea_stall",
+   "tag": "আজ",
+   "actors": [
+    {
+     "id": "rafi",
+     "slot": "left",
+     "pose": "sit",
+     "expression": "surprised",
+     "action": "talk"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "rafi",
+    "move": "push_in"
+   }
+  },
+  {
+   "part": "story",
+   "speaker": "tanvir",
+   "line": "দশ মিনিট না রে... একশো আশি দিন।",
+   "emotion": "proud",
+   "caption": "দশ মিনিট না রে... একশো আশি দিন।",
+   "highlight": [
+    "একশো আশি দিন।"
+   ],
+   "visual": "scene",
+   "set": "tea_stall",
+   "tag": "আজ",
+   "actors": [
+    {
+     "id": "tanvir",
+     "slot": "right",
+     "pose": "sit",
+     "expression": "smile",
+     "action": "explain"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "tanvir",
+    "move": "push_in"
+   }
+  },
+  {
+   "part": "flashback",
+   "speaker": "narrator",
+   "line": "রাফির মনে পড়ল সেই রাতটা...",
+   "emotion": "mysterious",
+   "caption": "রাফির মনে পড়ল সেই রাতটা...",
+   "visual": "scene",
+   "set": "study_night",
+   "tag": "ছয় মাস আগে",
+   "flashback": true,
+   "actors": [
+    {
+     "id": "tanvir",
+     "slot": "left",
+     "pose": "sit",
+     "expression": "tired",
+     "action": "read",
+     "hold": "book"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "drift"
+   }
+  },
+  {
+   "part": "flashback",
+   "speaker": "tanvir",
+   "line": "এক ঘণ্টা পারব না। দশ মিনিট পারব।",
+   "emotion": "determined",
+   "caption": "এক ঘণ্টা পারব না। দশ মিনিট পারব।",
+   "highlight": [
+    "দশ মিনিট পারব।"
+   ],
+   "visual": "scene",
+   "set": "study_night",
+   "tag": "ছয় মাস আগে",
+   "flashback": true,
+   "actors": [
+    {
+     "id": "tanvir",
+     "slot": "left",
+     "pose": "sit",
+     "expression": "determined",
+     "action": "write",
+     "hold": "pen"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "focus": "tanvir",
+    "move": "push_in"
+   }
+  },
+  {
+   "part": "flashback",
+   "speaker": "narrator",
+   "line": "রাফি তখন হেসেছিল।",
+   "emotion": "amused",
+   "caption": "রাফি তখন হেসেছিল।",
+   "visual": "scene",
+   "set": "living_room",
+   "tag": "ছয় মাস আগে",
+   "flashback": true,
+   "actors": [
+    {
+     "id": "rafi",
+     "slot": "right",
+     "pose": "sit",
+     "expression": "laugh",
+     "action": "phone_look",
+     "hold": "phone"
+    }
+   ],
+   "bubble_by": "rafi",
+   "bubble_text": "দশ মিনিটে কী হবে?",
+   "camera": {
+    "shot": "wide",
+    "move": "push_in"
+   }
+  },
+  {
+   "part": "reveal",
+   "speaker": "narrator",
+   "line": "জেমস ক্লিয়ারের বই—",
+   "emotion": "calm",
+   "visual": "graphic",
+   "set": "maroon",
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   },
+   "graphic": {
+    "template": "title_card",
+    "kicker": "জেমস ক্লিয়ার",
+    "title": "Atomic Habits",
+    "number": "RULE 01",
+    "subtitle": "Make it easy",
+    "label": "জেমস ক্লিয়ারের বই—"
+   }
+  },
+  {
+   "part": "lesson",
+   "speaker": "narrator",
+   "line": "বড় লক্ষ্য না, ছোট অভ্যাস জেতে।",
+   "emotion": "confident",
+   "caption": "বড় লক্ষ্য না, ছোট অভ্যাস জেতে।",
+   "highlight": [
+    "ছোট অভ্যাস"
+   ],
+   "visual": "graphic",
+   "set": "paper",
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   },
+   "graphic": {
+    "template": "bricks",
+    "items": [
+     "১০ মিনিট",
+     "প্রতিদিন",
+     "একই সময়",
+     "একই টেবিল",
+     "ছোট শুরু",
+     "না থামা"
+    ],
+    "label": "চাকরি"
+   }
+  },
+  {
+   "part": "lesson",
+   "speaker": "narrator",
+   "line": "প্রতিদিন এক শতাংশ ভালো মানে বছরে সাঁইত্রিশ গুণ।",
+   "emotion": "excited",
+   "caption": "প্রতিদিন ১% ভালো = বছরে ৩৭ গুণ।",
+   "highlight": [
+    "৩৭ গুণ।"
+   ],
+   "visual": "graphic",
+   "set": "paper",
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   },
+   "graphic": {
+    "template": "counter",
+    "number": "37",
+    "label": "বছরে কতগুণ ভালো",
+    "suffix": "x"
+   }
+  },
+  {
+   "part": "lesson",
+   "speaker": "narrator",
+   "line": "তাই নিজের খাতাটা খোলো।",
+   "emotion": "calm",
+   "caption": "তাই নিজের খাতাটা খোলো।",
+   "visual": "graphic",
+   "set": "paper",
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   },
+   "graphic": {
+    "template": "checklist",
+    "title": "আমার অভ্যাস",
+    "items": [
+     "ঘুম",
+     "পড়া",
+     "ব্যায়াম",
+     "ফোন"
+    ],
+    "states": [
+     "ok",
+     "fix",
+     "ok",
+     "bad"
+    ]
+   }
+  },
+  {
+   "part": "lesson",
+   "speaker": "narrator",
+   "line": "যেটা সবচেয়ে ছোট, সেখান থেকেই শুরু করো।",
+   "emotion": "confident",
+   "caption": "যেটা সবচেয়ে ছোট, সেখান থেকেই শুরু করো।",
+   "highlight": [
+    "সেখান থেকেই শুরু"
+   ],
+   "visual": "graphic",
+   "set": "paper",
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   },
+   "graphic": {
+    "template": "scale",
+    "left_label": "বড় পরিকল্পনা",
+    "left_icon": "target",
+    "right_label": "ছোট অভ্যাস",
+    "right_icon": "check",
+    "tilt": "right"
+   }
+  },
+  {
+   "part": "outro",
+   "speaker": "narrator",
+   "line": "অভ্যাস ছোট হোক, কিন্তু রোজ হোক।",
+   "emotion": "tender",
+   "visual": "graphic",
+   "set": "maroon",
+   "camera": {
+    "shot": "wide",
+    "move": "static"
+   },
+   "graphic": {
+    "template": "lesson_card",
+    "text": "অভ্যাস ছোট হোক, কিন্তু রোজ হোক।",
+    "subtitle": "এমন আরও গল্পের জন্য",
+    "label": "ফলো করুন your.channel"
+   },
+   "highlight": [
+    "রোজ হোক।"
+   ]
+  }
+ ]
+}
