@@ -1,0 +1,67 @@
+# "Get a script prompt" - gives you the complete script prompt WITH the JSON format, filled in with your idea,
+# language and length. Open the finished run: the prompt is in a grey box with a COPY button (top-right corner).
+name: "Get a script prompt"
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Your video idea (one or two sentences) - leave empty to fill it in later in the AI chat"
+        required: false
+        default: ""
+      video_type:
+        description: "Type of video"
+        type: choice
+        options:
+          - "Story (drama, comedy, mystery, fantasy)"
+          - "Story series episode (fill in the series name below)"
+          - "Book / life lesson told through a story"
+          - "History & biography"
+          - "Explainer & facts (science, how things work, top lists)"
+          - "Kids story & animal fable"
+      duration:
+        description: "Length in seconds"
+        type: choice
+        options: ["30", "45", "60", "90", "120", "180", "300", "600"]
+        default: "60"
+      video_format:
+        description: "Shape of the video"
+        type: choice
+        options:
+          - "Vertical 9:16 (Shorts / Reels / TikTok)"
+          - "Landscape 16:9 (YouTube)"
+      language:
+        description: "Language of the video (Bangla, English, Hindi ...)"
+        required: true
+        default: "Bangla"
+      series_name:
+        description: "Series name and what happened last time (optional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  prompt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      STORY_TOPIC: ${{ inputs.topic }}
+      VIDEO_TYPE: ${{ inputs.video_type }}
+      DURATION_SECONDS: ${{ inputs.duration }}
+      VIDEO_FORMAT: ${{ inputs.video_format }}
+      LANGUAGE: ${{ inputs.language }}
+      SERIES_NAME: ${{ inputs.series_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Write the prompt (open the run's Summary - the grey box has a copy button)
+        run: python tools/get_prompt.py
+      - name: Keep the prompt as a file too
+        uses: actions/upload-artifact@v4
+        with:
+          name: script-prompt
+          path: build/prompt.txt

@@ -1,0 +1,208 @@
+name: "Make a video"
+
+# Actions tab -> "Make a video" -> Run workflow -> fill in the form -> green button. That's it.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "What is the video about? (one or two specific sentences)"
+        required: true
+        default: "How a Roman legionary lived, trained and fought - told through one young soldier"
+      video_type:
+        description: "Type of video"
+        type: choice
+        options:
+          - "Story (drama, comedy, mystery, fantasy)"
+          - "Story series episode (fill in the series name below)"
+          - "Book / life lesson told through a story"
+          - "History & biography"
+          - "Explainer & facts (science, how things work, top lists)"
+          - "Kids story & animal fable"
+      duration:
+        description: "Length in seconds"
+        type: choice
+        options: ["30", "45", "60", "90", "120", "180", "300", "600"]
+        default: "60"
+      video_format:
+        description: "Shape of the video"
+        type: choice
+        options:
+          - "Vertical 9:16 (Shorts / Reels / TikTok)"
+          - "Landscape 16:9 (YouTube)"
+      language:
+        description: "Language (English, Bangla, Hindi, Urdu, Spanish, Arabic, French ...)"
+        required: true
+        default: "English"
+      script_source:
+        description: "Who writes the script?"
+        type: choice
+        options:
+          - "AI writes it from my topic"
+          - "Use my script from the box below"
+          - "Use my script file (scripts/my_script.json or .txt)"
+      custom_script:
+        description: "Your own script or the AI's JSON plan (optional). Need a prompt? Actions > 'Get a script prompt' (copy button) or prompts/COPY_PROMPTS.md. Plain scripts: lines separated by ' / ', 'Name: line' = that person speaks"
+        required: false
+        default: ""
+      script_mode:
+        description: "What to do with your script"
+        type: choice
+        options:
+          - "Polish it (keep story and meaning, improve flow)"
+          - "Keep my exact words (only split, punctuate and add visuals)"
+          - "Rewrite fully (use it as source material)"
+          - "It is a finished plan from the prompt kit - use it as it is"
+      series_name:
+        description: "Series name (optional). Same name = next episode, the studio remembers the story so far"
+        required: false
+        default: ""
+      music:
+        description: "Background music"
+        type: choice
+        options: ["Built-in composer", "My music folder (assets/music)", "None"]
+      subtitles:
+        description: "Subtitle file (.srt) - captions are always shown in the picture"
+        type: choice
+        options: [".srt file too", "No .srt file"]
+      youtube_upload:
+        description: "Upload to YouTube automatically? (needs the YouTube secrets)"
+        type: choice
+        options: ["Off - just give me the files", "Upload as Private", "Upload as Unlisted", "Upload as Public"]
+      extra_instructions:
+        description: "Optional extra wishes (tone, ending, characters, audience, must-have scenes ...)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # publish the video as a Release and save the memory
+
+concurrency:
+  group: make-video   # one video at a time, so the memory never gets mixed up
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      # free AI writers - add at least GEMINI_API_KEY (see docs/AI_KEYS.md); the others are optional backups
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+      GEMINI_LIVE_MODEL: ${{ vars.GEMINI_LIVE_MODEL }}
+      STORY_ENGINE: ${{ vars.STORY_ENGINE }}
+      GEMINI_FLASH_NAMES: ${{ vars.GEMINI_FLASH_NAMES }}
+      # optional extra voices (see docs/AI_KEYS.md "More voices"): used only when Gemini cannot voice the whole video
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_NARRATOR_VOICE: ${{ vars.ELEVENLABS_NARRATOR_VOICE }}
+      SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      LOCAL_VOICES: ${{ vars.LOCAL_VOICES }}
+      FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      # form values are passed as environment variables (safe against code injection)
+      STORY_TOPIC: ${{ inputs.topic }}
+      VIDEO_TYPE: ${{ inputs.video_type }}
+      DURATION_SECONDS: ${{ inputs.duration }}
+      VIDEO_FORMAT: ${{ inputs.video_format }}
+      LANGUAGE: ${{ inputs.language }}
+      SCRIPT_SOURCE: ${{ inputs.script_source }}
+      CUSTOM_SCRIPT: ${{ inputs.custom_script }}
+      SCRIPT_MODE: ${{ inputs.script_mode }}
+      SERIES_NAME: ${{ inputs.series_name }}
+      MUSIC_SOURCE: ${{ inputs.music }}
+      SUBTITLES: ${{ inputs.subtitles }}
+      YOUTUBE_UPLOAD: ${{ inputs.youtube_upload }}
+      EXTRA_INSTRUCTIONS: ${{ inputs.extra_instructions }}
+      RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Get the project files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install free tools (FFmpeg, voices, fonts, drawing browser)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji > /dev/null
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium > /dev/null
+
+      - name: Get the lip-sync tool (Rhubarb Lip Sync - free, kept in the cache)
+        id: rhubarb
+        uses: actions/cache@v4
+        with:
+          path: ~/rhubarb
+          key: rhubarb-1.13.0-linux
+
+      - name: Download Rhubarb Lip Sync (first run only)
+        if: steps.rhubarb.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/rh.zip" https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.13.0/Rhubarb-Lip-Sync-1.13.0-Linux.zip
+          unzip -q "$RUNNER_TEMP/rh.zip" -d "$RUNNER_TEMP/rh"
+          mv "$RUNNER_TEMP/rh/Rhubarb-Lip-Sync-1.13.0-Linux" ~/rhubarb
+
+      - name: Remember recorded voice lines (free cache - the same line is never recorded twice)
+        uses: actions/cache@v4
+        with:
+          path: .voice_cache
+          key: voices-${{ github.run_id }}
+          restore-keys: voices-
+
+      - name: Install the free local voice models (only when LOCAL_VOICES is true)
+        if: env.LOCAL_VOICES == 'true'
+        continue-on-error: true
+        run: |
+          if [ "$LANGUAGE" = "English" ]; then
+            pip install -q "kokoro>=0.9.4" soundfile
+          else
+            pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+            pip install -q git+https://github.com/huggingface/parler-tts.git soundfile
+          fi
+
+      - name: "Step 1 - Director writes and plans every beat"
+        run: |
+          if [ -z "$GEMINI_API_KEY$GROQ_API_KEY$OPENROUTER_API_KEY$CEREBRAS_API_KEY$MISTRAL_API_KEY" ]; then
+            echo "::error title=No AI key::No AI key found, so only the simple offline planner can write this video. Add the free GEMINI_API_KEY secret - see docs/AI_KEYS.md"
+          fi
+          python src/director.py
+
+      - name: "Step 2 - Voice actors record the lines (Gemini voices; then Gemini Live, ElevenLabs, Sarvam, local, Microsoft)"
+        run: python src/tts_gen.py
+
+      - name: "Step 2b - Lip-sync (mouth shapes for every frame)"
+        run: python src/lipsync.py
+
+      - name: "Step 3 - Draw, animate, add sound and edit"
+        run: python src/render.py
+
+      - name: "Step 4 - Publish (Release page, YouTube, memory)"
+        run: python src/publish.py
+
+      - name: Keep the video and the plan (also on the Release page)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ github.run_id }}
+          path: |
+            output/
+            build/bundle/manifest.json
+            build/script_raw.json
+            build/screenplay.json
+            build/writer_log.json
+          retention-days: 30
+          if-no-files-found: ignore
