@@ -1,3 +1,16 @@
+# Flat Studio v7 — Professional 2D Animation Studio
+
+> **New in v7:**
+> - **28-Beat High-Retention Life Lesson / Book Explainer Formula:** Strict `Looping Hook + Concrete Cost -> Flashback Mistake -> Book Reveal -> Smart Contrast -> Looping Payoff -> Comment CTA` structure (`src/story_engine.py`, `src/prompt_kit.py`, `prompts/genres/lesson.md`).
+> - **Automated Script Validator & Originality Guard (`src/script_validator.py`, `src/blacklist.json`):** Blocks recycled clichés/names, converts raw Bangla digits to spoken words, enforces `highlight` keywords and shot variety, and exports a readable Bangla/English production script (`build/readable_script.md`).
+> - **Storyboarding Engine (`src/storyboarder.py`):** Generates `build/storyboard.json` and `build/storyboard.md` with 5-act lighting/color scripts, floor/seat anchors, foreground occluders, and 3-tier actor blocking (`FOCAL_SPEAKER`, `FOCAL_LISTENER`, `BACKGROUND_NPC`).
+> - **Story-Accurate 3-Layer Asset Factory (`src/asset_factory.py`, `assets/library/`):** Builds and caches reusable 3-layer (`bg_far`, `bg_mid`, `fg_occluder`) scenes for 12 cultural archetypes (fish bazaar, tailor shop, tea stall, coaching classroom, corporate office, bank, pharmacy, home, village courtyard, Dhaka street, grocery shop, bookshop) + optional Imagen backplate support (`ASSET_IMAGE_GEN=1`).
+> - **Deterministic 8-Layer Renderer & Calm NPC Engine (`flat/flat.js`):** 2.5D parallax far/mid backgrounds, foreground counter/desk occluders, desaturated/blurred far-plane NPCs with focal head-clearance, and act-matched color grading.
+> - **Upgraded Characters, Bangladeshi Wardrobe, Rigs & Cut-Out Puppet Loader (`flat/anatomy.js`, `flat/motion.js`, `flat/front.js`, `flat/custom.js`):** Analytical 2-bone IK + damped spring overshoot + anticipation frames, articulated Panjabi/Saree/Salwar-Dupatta/Office-ID clothing with secondary cloth sway, and a hybrid PNG/SVG cut-out puppet loader (`assets/library/puppets/`).
+> - **High-CTR Thumbnail Studio & Pre-Vis Contact Sheet (`src/thumbnail_studio.py`, `src/render.py --previs`):** Semantic shock/cost Bangla word highlighting, exaggerated `thumbnail_mode` rigs, 3-point rim lighting, YouTube bottom-right safe-zone guards, 9:16 Shorts cover output, and HTML visual QA boards.
+
+---
+
 # 🎬 Flat Studio — a free 2D animation video factory
 
 Type one sentence (or paste your own script) → get a **finished, upload-ready animated video**: script, voices,

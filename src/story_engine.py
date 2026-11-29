@@ -36,14 +36,30 @@ GENRES = {
                        ("TURN", 0.14, "a decision or a twist the viewer did not expect (set up earlier, paid off now)"),
                        ("PAYOFF", 0.16, "the result with feeling: who won/lost, a callback to the first detail, a final image"),
                        ("END", 0.08, "a one-line meaning + a question to the audience; a final card")]},
-    "lesson": {"label": "Book / life lesson told through a story", "narration": "40-60%", "music": "calm",
-               "acts": [("HOOK", 0.06, "a headline with a number or a question that the story will answer"),
-                        ("STORY", 0.44, "a full mini-story with 2-4 named people from the viewer's own world (family, shop, office, "
-                                        "bazar, village): want -> obstacle -> two incidents -> a twist -> a result with numbers"),
-                        ("BOOK", 0.06, "title_card graphic: author, book, the law / chapter number; the narrator names the idea"),
-                        ("MEANING", 0.2, "the idea explained in 2-3 short points, each tied back to a moment of the story (graphics)"),
-                        ("ACTION", 0.14, "a steps graphic: 3 things to do from tomorrow, each in very simple words"),
-                        ("END", 0.1, "a question to the viewer about their own life + follow (lesson_card)")]},
+    "lesson": {"label": "Life lesson / book explainer", "narration": "60%", "music": "calm",
+               "exact_28": [
+                   ("LOOPING HOOK & CONCRETE COST", 2,
+                    "Beat 1: Drop the viewer into the PRESENT with a bizarre, funny, or intriguing habit/consequence (zoom_punch or close shot). "
+                    "Beat 2: Immediately state the exact, painful price paid to learn this (exact taka, years, or lost trust/opportunity)."),
+                   ("FLASHBACK & THE MISTAKE", 12,
+                    "Jump back in time using 'tag' (e.g., 'তিন বছর আগে' / 'দুই বছর আগে'). Show 2-4 NAMED characters from the viewer's own culture "
+                    "(authentic Bangladeshi middle-class family, bazaar, small business, tuition, or office; fresh names like Tariq, Farhana, Shafiq chacha, Nabila, Rubel, Mahbub). "
+                    "Crisp dialogue (5-12 words per line). Show the character breaking the rule out of innocence, pride, or carelessness and paying a painful emotional price."),
+                   ("TURNING POINT & BOOK REVEAL", 2,
+                    "First beat: rock bottom and realizing the root mistake. Second beat: title_card graphic (kicker=author, title=book, number=e.g. LAW 4, subtitle=rule in plain spoken words); narrator states the rule clearly."),
+                   ("SMART APPLICATION & BEFORE/AFTER CONTRAST", 8,
+                    "Show the character applying the rule in a clever real-world test. Include 1-2 visual graphics (vs, compare, steps, or counter) showing the clear Before vs. After shift in money, respect, or peace of mind. Every graphic item is spoken aloud."),
+                   ("LOOPING PAYOFF", 2,
+                    "Circle back to the PRESENT ('গত মাসে' / 'আজও') and reveal the exact reason behind the strange habit shown in Beat 1, giving an 'Aha!' moment."),
+                   ("PUNCHLINE & COMMENT HOOK", 2,
+                    "Penultimate beat: lesson_card with a razor-sharp, rhythmic one-line contrast takeaway. Final beat: direct personal question inviting viewers to comment."),
+               ],
+               "acts": [("LOOPING HOOK & CONCRETE COST", 2 / 28, "Present-day weird/intriguing habit (Beat 1) + exact painful money/time/trust cost paid to learn it (Beat 2)"),
+                        ("FLASHBACK & THE MISTAKE", 12 / 28, "Time-jump 'tag' flashback with 2-4 culturally authentic named characters (fresh names only), crisp 5-12 word dialogue, breaking the rule and paying an emotional price"),
+                        ("TURNING POINT & BOOK REVEAL", 2 / 28, "Rock-bottom realization + title_card graphic (kicker=author, title=book, number=LAW X, subtitle=plain rule)"),
+                        ("SMART APPLICATION & BEFORE/AFTER CONTRAST", 8 / 28, "Applying the rule in a clever real-life test + 1-2 Before/After graphics (vs, compare, steps, counter) spoken aloud"),
+                        ("LOOPING PAYOFF", 2 / 28, "Return to PRESENT revealing why the character does the Beat 1 habit ('Aha!' moment)"),
+                        ("PUNCHLINE & COMMENT HOOK", 2 / 28, "lesson_card with a 1-line contrast takeaway + direct relatable comment question")]},
     "history": {"label": "History & biography (true stories, empires, wars, famous lives, myths)", "narration": "60-80%", "music": "epic",
                 "acts": [("HOOK", 0.07, "the most dramatic moment, with its year (headline)"),
                          ("WORLD", 0.15, "the place and the time: what life looked like, who ruled, what people wore and did"),
@@ -73,14 +89,21 @@ def genre_of(vtype: str) -> str:
 
 
 def beat_plan(genre: str, beats: int) -> str:
-    acts = GENRES[genre]["acts"]
+    g = GENRES[genre]
+    if genre == "lesson" and beats == 28 and g.get("exact_28"):
+        out, n = [], 1
+        for name, c, what in g["exact_28"]:
+            out.append(f"  beats {n}-{n + c - 1} ({c}) {name}:\n- {what}")
+            n += c
+        return "\n".join(out)
+    acts = g["acts"]
     tot = sum(a[1] for a in acts)
     counts = [max(1, round(beats * a[1] / tot)) for a in acts]
     counts[-1] += beats - sum(counts)
     out, n = [], 1
     for (name, _, what), c in zip(acts, counts):
         c = max(1, c)
-        out.append(f"  beats {n}-{n + c - 1}: {name} - {what}")
+        out.append(f"  beats {n}-{n + c - 1} ({c}) {name}: {what}")
         n += c
     return "\n".join(out)
 
@@ -159,7 +182,8 @@ def story_system(s: dict, genre: str, target: int, era: str) -> str:
         "You write gripping, specific, emotional stories with real dialogue.",
         f"VIDEO KIND: {g['label']}. Narration share about {g['narration']}.",
         f"LENGTH: exactly {target} beats ({s['duration_seconds']} seconds). Format: {fmt}. Language of every line: {s['language']}.",
-        "BEAT PLAN:\n" + beat_plan(genre, target),
+        K.ORIGINALITY_RULE,
+        "BEAT PLAN (follow it strictly):\n" + beat_plan(genre, target),
         STORY_RULES, K.lang_rules(s["language"]), STORY_FORMAT,
         f"PLACE names you can use for \"set\": {places}",
         f"ERA names: {', '.join(C.ERAS)}" + (f" (this video: {era})" if era else ""),
@@ -245,6 +269,11 @@ def check_story(o, target: int, language: str):
         latin = sum(1 for b in beats if len(re.findall(r"[A-Za-z]{3,}", str(b.get("line") or ""))) > 1)
         if latin > max(2, len(beats) // 5):
             probs.append(f"{latin} lines are not written in Bangla script")
+    try:
+        import script_validator as SV
+        probs.extend(SV.check_originality(o))
+    except Exception:
+        pass
     return True if not probs else "; ".join(probs)
 
 

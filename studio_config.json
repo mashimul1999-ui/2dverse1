@@ -23,5 +23,11 @@
   "voice_engine_backups": "auto",
   "gemini_narrator_voice": "",
   "narrator_delivery": "",
-  "voice_overrides": {}
+  "voice_overrides": {},
+  "studio_version": "7.0",
+  "story_backgrounds": true,
+  "previs_board": true,
+  "shorts_thumbnail": true,
+  "strict_28_beat_lesson": true,
+  "npc_desaturate_blur": true
 }

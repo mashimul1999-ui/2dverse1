@@ -188,14 +188,21 @@ def schema_example() -> str:
 # ===========================================================================
 # Structure of each video type: (act name, share of the beats, what happens). Shares are turned into beat counts.
 STRUCTURES = {
-    "lesson": [("HOOK", 0.07, "drop the viewer into a tense or funny moment of the story; a question or a shock"),
-               ("STORY", 0.45, "a relatable story with 2-4 NAMED characters from the viewer's own culture (for Bangla: a Bangladeshi family, "
-                               "office, bazaar or village; names like Rafi, Mizan, Nasrin, Rabeya, Kamal chacha). Real dialogue. Someone breaks "
-                               "the book's rule and pays for it (or follows it and wins)"),
-               ("REVEAL", 0.05, "a title_card graphic (kicker = author, title = book, number = e.g. LAW 4); the narrator states the rule"),
-               ("WHY", 0.25, "explain the idea in 3-6 simple points, each linked back to the story; use graphics (list, vs, quote) and short scenes"),
-               ("EXAMPLE", 0.1, "optional: the book's historical example in its real era, short"),
-               ("ENDING", 0.08, "a lesson_card with the one-line takeaway, then a question for the comments")],
+    "lesson": [("LOOPING HOOK & CONCRETE COST", 2 / 28,
+                "Beat 1: Drop the viewer into the PRESENT with a bizarre, funny, or intriguing habit/consequence (zoom_punch or close shot). "
+                "Beat 2: Immediately state the exact, painful price paid to learn this (exact money, years, or lost trust/opportunity)."),
+               ("FLASHBACK & THE MISTAKE", 12 / 28,
+                "Jump back in time using 'tag' (e.g. 'তিন বছর আগে'). Show 2-4 NAMED characters from the viewer's own culture "
+                "(authentic Bangladeshi middle-class family, bazaar, small business, tuition, or office; fresh names like Tariq, Farhana, Shafiq chacha, Nabila, Rubel, Mahbub). "
+                "Crisp dialogue (5-12 words per line). Show the character breaking the rule out of innocence, pride, or carelessness and paying a painful emotional price."),
+               ("TURNING POINT & BOOK REVEAL", 2 / 28,
+                "Rock bottom realization + title_card graphic (kicker=author, title=book, number=e.g. LAW 4, subtitle=the rule in plain spoken words); narrator states the rule clearly."),
+               ("SMART APPLICATION & BEFORE/AFTER CONTRAST", 8 / 28,
+                "Show the character applying the rule in a clever real-world test + 1-2 visual graphics (vs, compare, steps, counter) showing the clear Before vs. After shift; every graphic item spoken aloud."),
+               ("LOOPING PAYOFF", 2 / 28,
+                "Circle back to the PRESENT ('গত মাসে' / 'আজও') and reveal the exact reason behind the strange habit shown in Beat 1 ('Aha!' moment)."),
+               ("PUNCHLINE & COMMENT HOOK", 2 / 28,
+                "lesson_card with a razor-sharp one-line contrast takeaway + direct personal question inviting viewers to comment.")],
     "story": [("HOOK", 0.08, "start in the middle of a moment that makes people ask 'what happens next?'"),
               ("SETUP", 0.2, "who wants what, where, and what stands in the way"),
               ("RISING", 0.42, "the problem gets worse; real dialogue; every beat moves the story"),
@@ -249,15 +256,19 @@ def beat_plan(vtype: str, beats: int, series_ep: int = 0) -> str:
     return "\n".join(lines)
 
 
+ORIGINALITY_RULE = """ORIGINALITY RULE (CRITICAL):
+- Create a 100% ORIGINAL story, new characters, and fresh everyday scenarios.
+- NEVER reuse or copy plots, props, character names, or cliches from previous examples (NO fried eggs/ডিম ভাজি for scattered focus, NO serving tea at the gate/গেটে চেয়ার for false honesty, NO leaking land plot numbers/জমির দাগ নম্বর, NO late catering, NO friend hiding a layoff at a tea stall; NO recycled names like রাফি, মিজান, রঞ্জু চাচা, পার্থ, অর্ণব, সৌরভ). Invent completely new professions, family/office stakes, and clever twists."""
+
 LANG_RULES = {
     "bangla": "BANGLA RULES (the voice actors read your text exactly, so write it to be SPOKEN):\n"
               "- Every line, caption, title, label and on-screen text in standard, natural spoken Bangla (চলিত ভাষা), Bangla script only.\n"
-              "- No English letters inside Bangla lines. Write needed English words in Bangla script (অফিস, মোবাইল, বস).\n"
-              "- Write numbers, years and money as words the way people say them (পাঁচশো টাকা, উনিশশো একাত্তর সালে, দুই হাজার পঁচিশ).\n"
+              "- No English letters inside Bangla lines. Write needed English words in Bangla script (অফিস, মোবাইল, বস, কোর্স, লোন).\n"
+              "- Write numbers, years and money as words the way people say them (পাঁচশো টাকা, চার লক্ষ টাকা, তিন বছর, উনিশশো একাত্তর সালে).\n"
               "- Use । for full stops, commas for short breaths. Avoid long chains of ... ; one '—' at most per line.\n"
-              "- Short, natural sentences that sound like real people talking, with the right respect words (আপনি / তুমি / তুই).",
+              "- Short, punchy, conversational sentences that sound like real Bangladeshi people talking, with accurate honorifics (আপনি / তুমি / তুই).",
     "english": "ENGLISH RULES: natural spoken English with contractions (I'm, don't), short sentences, numbers as people say them "
-               "(five hundred, nineteen seventy-one). No abbreviations the voice could misread.",
+               "(five hundred, four hundred thousand, nineteen seventy-one). No abbreviations the voice could misread.",
 }
 
 
@@ -335,6 +346,7 @@ SCREENPLAY_RULES = """WRITING RULES
 6b. WORDS ON SCREEN ARE SPOKEN: a graphic beat's "line" must say every title and item the graphic shows, in the same order, and
    explain it in a few words ("Talk a lot, and you seem ordinary. Say little, and you seem powerful."). Keep items short (2-5 words).
    Never put words on screen that the narrator does not say - viewers listen more than they read.
+6c. HIGHLIGHT KEYWORDS: In every beat, put the 1-2 most emotional, numeric, or shocking words (e.g. "চার লক্ষ টাকা", "চুপ রইল", "সাত গুণ") into "highlight" so the engine colors them on screen.
 
 DIRECTING RULES
 7. VIEW: "three_quarter" when people talk to each other (default); "front" for one person speaking to us or a reaction close-up;
@@ -368,38 +380,38 @@ DIRECTING RULES
 
 
 EXAMPLE = {
-    "title": "He Talked Too Much... and Lost Everything", "description": "Mizan could not stop bragging. Law 4 of The 48 Laws of Power, told as a story.",
+    "title": "He Talked Too Much... and Lost Everything", "description": "Tariq could not stop bragging. Law 4 of The 48 Laws of Power, told as a story.",
     "tags": ["48 laws of power", "law 4", "say less"], "hashtags": ["#48Laws", "#LifeLessons"],
-    "thumbnail_text": "He Talked Too Much", "thumbnail_face": {"id": "mizan", "expression": "shocked"},
+    "thumbnail_text": "He Talked Too Much", "thumbnail_face": {"id": "tariq", "expression": "shocked"},
     "music_mood": "tense", "palette": "warm_paper", "era": "modern",
-    "cast": [{"id": "mizan", "name": "Mizan", "gender": "male", "age_group": "adult", "role": "office worker who loves to talk",
+    "cast": [{"id": "tariq", "name": "Tariq", "gender": "male", "age_group": "adult", "role": "office worker who loves to talk",
               "voice_style": "fast, excited", "look": {"skin": "brown", "hair": "side_part", "hair_color": "black", "beard": "none", "glasses": False,
                                                        "costume": "shirt", "top_color": "sky", "headwear": "none", "accessory": "none"}},
-             {"id": "nasrin", "name": "Nasrin Apa", "gender": "female", "age_group": "adult", "role": "the boss", "voice_style": "calm, firm",
+             {"id": "farhana", "name": "Farhana Apa", "gender": "female", "age_group": "adult", "role": "the boss", "voice_style": "calm, firm",
               "look": {"skin": "medium", "hair": "bun", "costume": "blazer", "top_color": "maroon", "headwear": "beige hijab"}}],
     "beats": [
-        {"speaker": "mizan", "line": "Sir, I closed the biggest deal in company history!", "acting": "loud, bursting with pride", "emotion": "excited",
+        {"speaker": "tariq", "line": "Sir, I closed the biggest deal in company history!", "acting": "loud, bursting with pride", "emotion": "excited",
          "highlight": ["biggest deal"], "place": "office", "tag": "Monday", "time": "day",
-         "who": [{"id": "mizan", "view": "front", "pose": "stand", "action": "celebrate", "expression": "excited", "hold": "signed contract", "slot": "center"}],
-         "props": ["office desk with computer"], "shot": "medium", "focus": "mizan", "move": "zoom_punch", "graphic": None, "sfx": ["pop"]},
+         "who": [{"id": "tariq", "view": "front", "pose": "stand", "action": "celebrate", "expression": "excited", "hold": "signed contract", "slot": "center"}],
+         "props": ["office desk with computer"], "shot": "medium", "focus": "tariq", "move": "zoom_punch", "graphic": None, "sfx": ["pop"]},
         {"speaker": "narrator", "line": "And he told everyone. Every single day.", "acting": "dry, a little amused", "emotion": "serious",
          "highlight": ["Every single day."], "place": "office", "time": "day",
-         "who": [{"id": "mizan", "view": "three_quarter", "pose": "stand", "action": "explain", "expression": "smug", "slot": "left"},
-                 {"id": "nasrin", "view": "three_quarter", "pose": "stand", "action": "cross_arms", "expression": "annoyed", "slot": "right"}],
-         "shot": "wide", "focus": "mizan", "move": "push_in", "graphic": None},
-        {"speaker": "nasrin", "line": "Mizan, we heard your deal. Nobody heard you listen.", "acting": "calm, cold, slow", "emotion": "serious",
+         "who": [{"id": "tariq", "view": "three_quarter", "pose": "stand", "action": "explain", "expression": "smug", "slot": "left"},
+                 {"id": "farhana", "view": "three_quarter", "pose": "stand", "action": "cross_arms", "expression": "annoyed", "slot": "right"}],
+         "shot": "wide", "focus": "tariq", "move": "push_in", "graphic": None},
+        {"speaker": "farhana", "line": "Tariq, we heard your deal. Nobody heard you listen.", "acting": "calm, cold, slow", "emotion": "serious",
          "highlight": ["listen."], "place": "office",
-         "who": [{"id": "nasrin", "view": "front", "pose": "stand", "action": "talk", "expression": "determined", "slot": "center"}],
-         "shot": "close", "focus": "nasrin", "move": "push_in", "graphic": None},
+         "who": [{"id": "farhana", "view": "front", "pose": "stand", "action": "talk", "expression": "determined", "slot": "center"}],
+         "shot": "close", "focus": "farhana", "move": "push_in", "graphic": None},
         {"speaker": "narrator", "line": "Robert Greene called it Law 4: always say less than necessary.", "acting": "serious, clear", "emotion": "serious",
          "highlight": ["say less"], "place": "office",
-         "who": [{"id": "mizan", "view": "front", "pose": "stand", "action": "idle", "expression": "sad", "slot": "center"}],
-         "shot": "medium", "focus": "mizan", "move": "drift",
+         "who": [{"id": "tariq", "view": "front", "pose": "stand", "action": "idle", "expression": "sad", "slot": "center"}],
+         "shot": "medium", "focus": "tariq", "move": "drift",
          "graphic": {"template": "title_card", "kicker": "Robert Greene", "title": "The 48 Laws of Power", "number": "LAW 4", "subtitle": "Always say less than necessary"}},
         {"speaker": "narrator", "line": "Have you ever lost something by talking too much? Tell us below.", "acting": "warm, inviting", "emotion": "hopeful",
          "highlight": ["talking too much?"], "place": "office",
-         "who": [{"id": "mizan", "view": "front", "pose": "stand", "action": "think", "expression": "thinking", "slot": "center"}],
-         "shot": "medium", "focus": "mizan", "move": "pull_out",
+         "who": [{"id": "tariq", "view": "front", "pose": "stand", "action": "think", "expression": "thinking", "slot": "center"}],
+         "shot": "medium", "focus": "tariq", "move": "pull_out",
          "graphic": {"template": "lesson_card", "text": "Say less. Let your work talk.", "subtitle": "Law 4"}}]}
 
 
@@ -410,8 +422,8 @@ EXAMPLE["places"] = [{"id": "office", "set": "office", "time": "day",
                       "extras": [{"who": "office workers", "count": 3, "doing": "typing and talking on the phone", "where": "background"}]}]
 EXAMPLE["cast"][0]["outfit"] = "light blue shirt with thin stripes, grey trousers, office ID card"
 EXAMPLE["cast"][1]["outfit"] = "maroon blazer over a cream salwar, beige hijab"
-EXAMPLE["beats"][0]["shows"] = "Mizan jumping with joy at his desk holding the signed contract, colleagues turning to look"
-EXAMPLE["beats"][1]["shows"] = "Mizan bragging to Nasrin Apa by the water cooler while colleagues roll their eyes in the background"
+EXAMPLE["beats"][0]["shows"] = "Tariq jumping with joy at his desk holding the signed contract, colleagues turning to look"
+EXAMPLE["beats"][1]["shows"] = "Tariq bragging to Farhana Apa by the water cooler while colleagues roll their eyes in the background"
 
 
 def engine_names(era: str = "") -> str:
@@ -433,6 +445,7 @@ def engine_names(era: str = "") -> str:
 
 CHECKLIST = """FINAL CHECK before you answer (fix anything that fails):
 [ ] exactly the number of beats in the BEAT PLAN, following its acts in order
+[ ] 100% original story — zero recycled plots, cliches, or banned names from reference videos
 [ ] every line is short, spoken, in the video's language, with an "acting" note
 [ ] every character speaker appears in that beat's "who"; every scene has at least one person
 [ ] views, shots and actions follow the DIRECTING RULES; no two identical shots 4 times in a row
@@ -455,7 +468,8 @@ def screenplay_system(s: dict, extra: str = "", era: str = "") -> str:
         "story and book-explainer channels). You write gripping, specific, emotional scripts with real dialogue and plan every shot.",
         genre_guide(vt),
         f"VIDEO: about {s['duration_seconds']} seconds = EXACTLY {beats} beats. Format: {fmt}. Language: {s['language']}.",
-        "BEAT PLAN (follow it):\n" + beat_plan(vt, beats, ep),
+        ORIGINALITY_RULE,
+        "BEAT PLAN (follow it strictly):\n" + beat_plan(vt, beats, ep),
         lang_rules(s["language"]), SCREENPLAY_RULES, SCREENPLAY_FORMAT,
         "COMPLETE EXAMPLE (a short English one - yours must have the full number of beats and use the video's language):\n" +
         json.dumps(EXAMPLE, ensure_ascii=False),
@@ -488,7 +502,7 @@ def human_prompt(vtype: str | None = None, topic: str = "", language: str = "", 
           f"- Length: {secs_s} seconds = EXACTLY {beats_s} beats\n- Shape: {shape}\n"
           "- Characters I want (optional): [names, who they are, how they look]\n" + series_line)
     return "\n\n".join([
-        head, my, genre_guide(vt), "BEAT PLAN (follow it):\n" + plan, rules_lang, SCREENPLAY_RULES, SCREENPLAY_FORMAT,
+        head, my, genre_guide(vt), ORIGINALITY_RULE, "BEAT PLAN (follow it strictly):\n" + plan, rules_lang, SCREENPLAY_RULES, SCREENPLAY_FORMAT,
         "COMPLETE EXAMPLE (short, in English - yours must have the full number of beats and use my language):\n" + json.dumps(EXAMPLE, ensure_ascii=False, indent=1),
         engine_names(), CHECKLIST, "Now write my screenplay. Answer with the JSON object only."])
 
@@ -500,8 +514,13 @@ def studio_data() -> dict:
             "lang_rules": LANG_RULES}
 
 
-def validate_screenplay(sp, target: int, language: str = ""):
+def validate_screenplay(sp, target: int, language: str = "", video_type: str = "story", strict_lesson: bool = False):
     """True, or a short list of problems (sent back to the model so it can fix them)."""
+    try:
+        import script_validator as SV
+        return SV.validate_screenplay_v7(sp, target, language=language, video_type=video_type, strict_lesson=strict_lesson)
+    except Exception:
+        pass
     if not isinstance(sp, dict):
         return "the answer was not a JSON object"
     probs = []

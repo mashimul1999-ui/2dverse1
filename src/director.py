@@ -24,6 +24,9 @@ import catalog as C  # noqa: E402
 import items as ITEMS  # noqa: E402
 import memory  # noqa: E402
 import screenwriter  # noqa: E402
+import script_validator  # noqa: E402
+import storyboarder  # noqa: E402
+import asset_factory  # noqa: E402
 from resolver import GENERIC_NAMES, Resolver  # noqa: E402
 from common import BUILD, BUNDLE, ROOT, env, load_config, load_json, log, save_json, warn  # noqa: E402
 
@@ -1065,10 +1068,13 @@ def main() -> None:
         fixed = split_script(script) if script and mode == "exact" else []
         sp = screenwriter.write(s, writer, extra, facts, script, mode, era, fixed)
         if sp:
+            sp, _repair_notes = script_validator.auto_repair_screenplay(sp, language=s["language"], video_type=s["video_type"])
             era = pick(sp.get("era"), list(C.ERAS), era)
             RES.era = era
             story = screenwriter.to_story(sp, s, RES, era)
             save_json(BUILD / "screenplay.json", sp)
+            script_validator.export_readable_script(sp, BUILD / "readable_script.md", language=s["language"])
+            script_validator.record_episode_history(sp)
         writer_name = " -> ".join(dict.fromkeys(writer.used))
     final, issues = None, []
     if story:
@@ -1093,6 +1099,42 @@ def main() -> None:
         final, issues = normalize(screenwriter.to_story(sp, s, RES, era), s, channel, lines if mode == "exact" else [], mem)
     issues = RES.design_pending() + issues
     final["assets"] = RES.assets_for_engine()
+    # v7 Storyboarding + Story-Accurate Layered Asset Factory
+    sb = storyboarder.build_storyboard(final, story, s, writer=writer)
+    save_json(BUILD / "storyboard.json", sb)
+    storyboarder.export_storyboard_md(sb, BUILD / "storyboard.md")
+    try:
+        script_validator.export_readable_script(
+            {"title": final.get("title"), "thumbnail_text": final.get("thumbnail_text"), "music_mood": final.get("music_mood"),
+             "cast": final.get("cast"), "beats": [{"speaker": b["speaker"], "line": b["dialogue"], "emotion": b.get("emotion"),
+                                                   "place": (b["flat"].get("set") or {}).get("name"), "shot": (b["flat"].get("camera") or {}).get("shot"),
+                                                   "move": (b["flat"].get("camera") or {}).get("move"), "who": b["flat"].get("actors") or [],
+                                                   "highlight": (b["flat"].get("caption") or {}).get("highlight") or [],
+                                                   "graphic": b["flat"].get("graphic"), "tag": b["flat"].get("tag"), "sfx": b["flat"].get("sfx")}
+                                                  for b in final.get("scenes") or []]},
+            BUILD / "readable_script.md",
+            language=s["language"],
+        )
+    except Exception:
+        pass
+    factory_assets = asset_factory.resolve_storyboard_assets(sb)
+    final["assets"].update(factory_assets)
+    final["storyboard"] = {"version": sb["version"], "story_arc": sb["story_arc"], "culture": sb["culture"]}
+    for sc, sh in zip(final.get("scenes") or [], sb.get("shots") or []):
+        fl = sc["flat"]
+        fl["bg_asset_id"] = sh["bg_asset_id"]
+        fl["lighting_mood"] = sh["lighting_mood"]
+        fl["vignette_strength"] = sh["vignette"]
+        fl["foreground_occluders"] = sh["foreground_occluders"]
+        fl["npc_rules"] = sh["background_npcs"]
+        tier_map = {a["id"]: a for a in sh.get("actors") or []}
+        for a in fl.get("actors") or []:
+            info = tier_map.get(a.get("id"))
+            if info:
+                a["tier"] = info["tier"]
+                a["gaze_target"] = info["gaze_target"]
+                if info["tier"] == "FOCAL_LISTENER" and a.get("action") != info["action"]:
+                    a["action"] = info["action"]
     final["writer_note"] = {"your plan": "Your finished plan was used.", "test-fixture": "A test plan was used."}.get(writer_name) or writer.explain()
     final["offline"] = writer_name == "offline-planner"
     if series:
@@ -1101,7 +1143,7 @@ def main() -> None:
     final["cast"] = [c for c in final["cast"] if c["id"] in used]
     if series and series.get("palette") and not plan:
         final["palette"] = series["palette"]
-    manifest = {"run_id": run_id, "version": 5, "engine": "flat", "created": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+    manifest = {"run_id": run_id, "version": 7, "engine": "flat", "created": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
                 "writer": writer_name, "settings": s, "sources": sources, "review_findings": issues, "channel": channel,
                 "custom_script": bool(script), "script_mode": ("plan" if plan else mode) if script else "",
                 "series": {"name": series["name"], "slug": series["slug"], "episode": len(series["episodes"]) + 1} if series else {}, **final}

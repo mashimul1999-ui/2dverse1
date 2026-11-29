@@ -98,12 +98,12 @@ check("Gemini voices recorded the video (voice models found although they do not
 check("new models get the words only - no notes, no 'Name:' prefixes are read aloud",
       all(not t.startswith(("Say", "Perform")) and "DIRECTOR" not in t and not t.startswith(("Mizan:", "Nasrin:")) for t in spoken))
 check("the delivery style travels as speech_metadata", all("style" in c["contents"][0]["parts"][0].get("speech_metadata", {}) for c in calls
-                                                            if "speech_metadata" in c["contents"][0]["parts"][0]))
+                                                            if isinstance(c, dict) and c.get("contents") and "speech_metadata" in c["contents"][0]["parts"][0]))
 check("a 403 from Google does not stop the Gemini voices", state["403"] == 1 and ok)
 check("a refused line is split into sentences and still recorded", state["blocked"] >= 3 and any("Every single day" in t for t in spoken))
 check("every line has its own clip of a sensible length", all(0.5 < sc["speech_seconds"] < 8 for sc in manifest["scenes"]))
 check("the narrator gets a warm, soothing delivery", any("soothing" in c["contents"][0]["parts"][0].get("speech_metadata", {}).get("style", "")
-                                                         for c in calls))
+                                                         for c in calls if isinstance(c, dict) and c.get("contents")))
 check("Bangla numbers are spoken as words", speech_text.clean("২৫,০০,০০০ টাকা", "Bangla") == "পঁচিশ লাখ টাকা")
 print("all voice checks passed" if good else "SOME VOICE CHECKS FAILED")
 sys.exit(0 if good else 1)

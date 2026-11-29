@@ -22,20 +22,24 @@ VIDEO TYPE: Explainer & facts
   Sound: calm music, pops and dings when facts appear.
   Narration share: 70%. Default palette warm_paper, music calm.
 
-BEAT PLAN (follow it):
-  beats 1-2: HOOK - a surprising question or number
-  beats 3-8: STORY - a relatable person meets the problem in daily life (a short scene)
-  beats 9-21: EXPLAIN - step by step: each step is one idea + one picture or graphic (counter, bars, vs, steps, map)
-  beats 22-25: USE - back to the person: they use what we learned; the result
-  beats 26-28: END - one-line summary + a question to the viewer
+ORIGINALITY RULE (CRITICAL):
+- Create a 100% ORIGINAL story, new characters, and fresh everyday scenarios.
+- NEVER reuse or copy plots, props, character names, or cliches from previous examples (NO fried eggs/ডিম ভাজি for scattered focus, NO serving tea at the gate/গেটে চেয়ার for false honesty, NO leaking land plot numbers/জমির দাগ নম্বর, NO late catering, NO friend hiding a layoff at a tea stall; NO recycled names like রাফি, মিজান, রঞ্জু চাচা, পার্থ, অর্ণব, সৌরভ). Invent completely new professions, family/office stakes, and clever twists.
+
+BEAT PLAN (follow it strictly):
+  beats 1-2 (2) HOOK: a surprising question or number
+  beats 3-8 (6) STORY: a relatable person meets the problem in daily life (a short scene)
+  beats 9-21 (13) EXPLAIN: step by step: each step is one idea + one picture or graphic (counter, bars, vs, steps, map)
+  beats 22-25 (4) USE: back to the person: they use what we learned; the result
+  beats 26-28 (3) END: one-line summary + a question to the viewer
 
 BANGLA RULES (the voice actors read your text exactly, so write it to be SPOKEN):
 - Every line, caption, title, label and on-screen text in standard, natural spoken Bangla (চলিত ভাষা), Bangla script only.
-- No English letters inside Bangla lines. Write needed English words in Bangla script (অফিস, মোবাইল, বস).
-- Write numbers, years and money as words the way people say them (পাঁচশো টাকা, উনিশশো একাত্তর সালে, দুই হাজার পঁচিশ).
+- No English letters inside Bangla lines. Write needed English words in Bangla script (অফিস, মোবাইল, বস, কোর্স, লোন).
+- Write numbers, years and money as words the way people say them (পাঁচশো টাকা, চার লক্ষ টাকা, তিন বছর, উনিশশো একাত্তর সালে).
 - Use । for full stops, commas for short breaths. Avoid long chains of ... ; one '—' at most per line.
-- Short, natural sentences that sound like real people talking, with the right respect words (আপনি / তুমি / তুই).
-ENGLISH RULES: natural spoken English with contractions (I'm, don't), short sentences, numbers as people say them (five hundred, nineteen seventy-one). No abbreviations the voice could misread.
+- Short, punchy, conversational sentences that sound like real Bangladeshi people talking, with accurate honorifics (আপনি / তুমি / তুই).
+ENGLISH RULES: natural spoken English with contractions (I'm, don't), short sentences, numbers as people say them (five hundred, four hundred thousand, nineteen seventy-one). No abbreviations the voice could misread.
 
 WRITING RULES
 1. Write EXACTLY the number of beats given in the BEAT PLAN. One beat = ONE short spoken sentence (4-16 words, about 3 seconds).
@@ -50,6 +54,7 @@ WRITING RULES
 6b. WORDS ON SCREEN ARE SPOKEN: a graphic beat's "line" must say every title and item the graphic shows, in the same order, and
    explain it in a few words ("Talk a lot, and you seem ordinary. Say little, and you seem powerful."). Keep items short (2-5 words).
    Never put words on screen that the narrator does not say - viewers listen more than they read.
+6c. HIGHLIGHT KEYWORDS: In every beat, put the 1-2 most emotional, numeric, or shocking words (e.g. "চার লক্ষ টাকা", "চুপ রইল", "সাত গুণ") into "highlight" so the engine colors them on screen.
 
 DIRECTING RULES
 7. VIEW: "three_quarter" when people talk to each other (default); "front" for one person speaking to us or a reaction close-up;
@@ -134,7 +139,7 @@ A GRAPHIC beat shows an infographic over the story's place (still give "place" a
 COMPLETE EXAMPLE (short, in English - yours must have the full number of beats and use my language):
 {
  "title": "He Talked Too Much... and Lost Everything",
- "description": "Mizan could not stop bragging. Law 4 of The 48 Laws of Power, told as a story.",
+ "description": "Tariq could not stop bragging. Law 4 of The 48 Laws of Power, told as a story.",
  "tags": [
   "48 laws of power",
   "law 4",
@@ -146,7 +151,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
  ],
  "thumbnail_text": "He Talked Too Much",
  "thumbnail_face": {
-  "id": "mizan",
+  "id": "tariq",
   "expression": "shocked"
  },
  "music_mood": "tense",
@@ -154,8 +159,8 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
  "era": "modern",
  "cast": [
   {
-   "id": "mizan",
-   "name": "Mizan",
+   "id": "tariq",
+   "name": "Tariq",
    "gender": "male",
    "age_group": "adult",
    "role": "office worker who loves to talk",
@@ -174,8 +179,8 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
    "outfit": "light blue shirt with thin stripes, grey trousers, office ID card"
   },
   {
-   "id": "nasrin",
-   "name": "Nasrin Apa",
+   "id": "farhana",
+   "name": "Farhana Apa",
    "gender": "female",
    "age_group": "adult",
    "role": "the boss",
@@ -192,7 +197,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
  ],
  "beats": [
   {
-   "speaker": "mizan",
+   "speaker": "tariq",
    "line": "Sir, I closed the biggest deal in company history!",
    "acting": "loud, bursting with pride",
    "emotion": "excited",
@@ -204,7 +209,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
    "time": "day",
    "who": [
     {
-     "id": "mizan",
+     "id": "tariq",
      "view": "front",
      "pose": "stand",
      "action": "celebrate",
@@ -217,13 +222,13 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
     "office desk with computer"
    ],
    "shot": "medium",
-   "focus": "mizan",
+   "focus": "tariq",
    "move": "zoom_punch",
    "graphic": null,
    "sfx": [
     "pop"
    ],
-   "shows": "Mizan jumping with joy at his desk holding the signed contract, colleagues turning to look"
+   "shows": "Tariq jumping with joy at his desk holding the signed contract, colleagues turning to look"
   },
   {
    "speaker": "narrator",
@@ -237,7 +242,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
    "time": "day",
    "who": [
     {
-     "id": "mizan",
+     "id": "tariq",
      "view": "three_quarter",
      "pose": "stand",
      "action": "explain",
@@ -245,7 +250,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
      "slot": "left"
     },
     {
-     "id": "nasrin",
+     "id": "farhana",
      "view": "three_quarter",
      "pose": "stand",
      "action": "cross_arms",
@@ -254,14 +259,14 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
     }
    ],
    "shot": "wide",
-   "focus": "mizan",
+   "focus": "tariq",
    "move": "push_in",
    "graphic": null,
-   "shows": "Mizan bragging to Nasrin Apa by the water cooler while colleagues roll their eyes in the background"
+   "shows": "Tariq bragging to Farhana Apa by the water cooler while colleagues roll their eyes in the background"
   },
   {
-   "speaker": "nasrin",
-   "line": "Mizan, we heard your deal. Nobody heard you listen.",
+   "speaker": "farhana",
+   "line": "Tariq, we heard your deal. Nobody heard you listen.",
    "acting": "calm, cold, slow",
    "emotion": "serious",
    "highlight": [
@@ -270,7 +275,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
    "place": "office",
    "who": [
     {
-     "id": "nasrin",
+     "id": "farhana",
      "view": "front",
      "pose": "stand",
      "action": "talk",
@@ -279,7 +284,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
     }
    ],
    "shot": "close",
-   "focus": "nasrin",
+   "focus": "farhana",
    "move": "push_in",
    "graphic": null
   },
@@ -294,7 +299,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
    "place": "office",
    "who": [
     {
-     "id": "mizan",
+     "id": "tariq",
      "view": "front",
      "pose": "stand",
      "action": "idle",
@@ -303,7 +308,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
     }
    ],
    "shot": "medium",
-   "focus": "mizan",
+   "focus": "tariq",
    "move": "drift",
    "graphic": {
     "template": "title_card",
@@ -324,7 +329,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
    "place": "office",
    "who": [
     {
-     "id": "mizan",
+     "id": "tariq",
      "view": "front",
      "pose": "stand",
      "action": "think",
@@ -333,7 +338,7 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
     }
    ],
    "shot": "medium",
-   "focus": "mizan",
+   "focus": "tariq",
    "move": "pull_out",
    "graphic": {
     "template": "lesson_card",
@@ -368,22 +373,23 @@ COMPLETE EXAMPLE (short, in English - yours must have the full number of beats a
 ENGINE NAMES (use them when they fit; anything else may be written in plain words and will be drawn for you)
 PLACES: tea_stall, kitchen, event_hall, living_room, study_night, office, classroom, shop, street, park, bedroom, village, restaurant, clinic, rooftop, paper, dark, maroon, night_plain, roman_forum, colosseum, ancient_greece, olympus, egypt_desert, egypt_temple, ancient_china, army_camp, battlefield, throne_room, castle, medieval_village, palace_hall, pirate_ship, beach, underwater, jungle, forest, desert, snow_mountains, cave, farm, riverside, prehistoric, space, spaceship, alien_planet, future_city, cyber_street, lab, courtroom, library, bazaar, wild_west, stage, news_studio, sports_field, trenches, versailles_hall, renaissance_city, cathedral, ottoman_palace, steppe, mughal_fort, city_1920s, chinese_court, war_council, bank_vault, bank_hall, cult_hall, shopping_mall, supermarket, police_station, prison_cell, hospital_ward, mosque_interior, train_station, jewelry_shop, warehouse, night_alley, dining_room, village_home, museum, market_street, composed
 ERAS: prehistoric, ancient_egypt, ancient_greece, ancient_rome, ancient_china, ancient_india, medieval, viking, islamic_golden_age, mughal, samurai_japan, age_of_sail, wild_west, victorian, colonial_bengal, world_war, liberation_1971, modern, near_future, space_age, fantasy, mythology_greek, mythology_norse, renaissance_italy, baroque_france, tudor_england, napoleonic, imperial_china, ottoman_empire, mongol_empire, persian_empire, bengal_nawabs, russian_empire, roaring_twenties
-READY-MADE CHARACTERS: office_worker, businessman, businesswoman, student_boy, student_girl, little_boy, little_girl, grandmother, grandfather, teacher, doctor, nurse, scientist, chef, waiter, police_officer, firefighter, builder, farmer, news_anchor, vlogger, athlete, delivery_rider, detective, bengali_village_man, bengali_woman, rickshaw_puller, mughal_emperor, mughal_empress, nawab, sepoy_1857, caveman, cavewoman, egyptian_pharaoh, egyptian_queen, egyptian_worker, egyptian_priest, roman_soldier, roman_centurion, roman_senator, roman_emperor, roman_citizen, gladiator, greek_philosopher, greek_hoplite, spartan, greek_god, greek_goddess, chinese_emperor, samurai, ninja, medieval_king, medieval_queen, knight, knight_no_helmet, peasant, monk, viking, pirate_captain, pirate, cowboy, sheriff, victorian_gentleman, victorian_lady, explorer, ww2_soldier, army_general, freedom_fighter, french_king, french_courtier, french_lady, cardinal, pope, napoleon_general, french_soldier, british_redcoat, east_india_officer, mughal_soldier, rajput_warrior, chinese_minister, chinese_general, chinese_soldier, ottoman_sultan, janissary, mongol_warrior, mongol_khan, persian_king, persian_immortal, renaissance_noble, renaissance_lady, tudor_king, tudor_queen, tsar, gangster_1920s, con_man, gandhi_like, astronaut, astronaut_no_helmet, space_pilot, cyborg, robot, alien, ghost, zombie, superhero, villain, wizard, witch, fairy, angel_like, elf, dwarf, santa_like, fox_detective, bear_chef, cat_student, owl_teacher, rabbit_kid, lion_king, vendor, shopkeeper, shopper_man, shopper_woman, security_guard, burglar, thief, cult_member, cult_leader, bank_teller, banker, worshipper, traveler, tea_seller, prisoner, biker
+READY-MADE CHARACTERS: office_worker, businessman, businesswoman, student_boy, student_girl, little_boy, little_girl, grandmother, grandfather, teacher, doctor, nurse, scientist, chef, waiter, police_officer, firefighter, builder, farmer, news_anchor, vlogger, athlete, delivery_rider, detective, bengali_village_man, bengali_woman, rickshaw_puller, mughal_emperor, mughal_empress, nawab, sepoy_1857, caveman, cavewoman, egyptian_pharaoh, egyptian_queen, egyptian_worker, egyptian_priest, roman_soldier, roman_centurion, roman_senator, roman_emperor, roman_citizen, gladiator, greek_philosopher, greek_hoplite, spartan, greek_god, greek_goddess, chinese_emperor, samurai, ninja, medieval_king, medieval_queen, knight, knight_no_helmet, peasant, monk, viking, pirate_captain, pirate, cowboy, sheriff, victorian_gentleman, victorian_lady, explorer, ww2_soldier, army_general, freedom_fighter, french_king, french_courtier, french_lady, cardinal, pope, napoleon_general, french_soldier, british_redcoat, east_india_officer, mughal_soldier, rajput_warrior, chinese_minister, chinese_general, chinese_soldier, ottoman_sultan, janissary, mongol_warrior, mongol_khan, persian_king, persian_immortal, renaissance_noble, renaissance_lady, tudor_king, tudor_queen, tsar, gangster_1920s, con_man, gandhi_like, astronaut, astronaut_no_helmet, space_pilot, cyborg, robot, alien, ghost, zombie, superhero, villain, wizard, witch, fairy, angel_like, elf, dwarf, santa_like, fox_detective, bear_chef, cat_student, owl_teacher, rabbit_kid, lion_king, vendor, shopkeeper, butcher, tea_seller_old, shopper_man, shopper_woman, security_guard, burglar, thief, cult_member, cult_leader, bank_teller, banker, worshipper, traveler, tea_seller, prisoner, biker
 CLOTHES: sweater, shirt, tshirt, polo, hoodie, suit, uniform, kurta, panjabi, saree, salwar, dress, abaya, apron, coat, school_uniform, jersey, overalls, vest, toga, tunic, roman_armor, greek_armor, chiton, himation, shendyt, egyptian_dress, caveman, peasant, robe, wizard_robe, monk_robe, royal_robe, knight_armor, chainmail, samurai_armor, kimono, viking, pirate, cowboy, victorian_suit, ballgown, victorian_dress, sherwani, jama, lungi, military, general, lab_coat, doctor, scrubs, police, firefighter, chef, business, blazer, fatua, astronaut, spacesuit, cyber, superhero, ninja, robot_body, fairy, court_coat, ermine_robe, doublet, tudor_gown, cardinal_robe, redcoat, napoleon_coat, mughal_armor, lamellar_armor, deel, kaftan, pinstripe_suit, persian_robe, dhoti, burglar, security_guard, cult_robe, leader_robe, vendor, leather_jacket, track_jacket, sweater_vest, shopkeeper_vest
 HEADWEAR: roman_helmet, greek_helmet, laurel, crown, tiara, nemes, turban, fez, conical_helmet, knight_helmet, kabuto, pirate_hat, cowboy_hat, top_hat, bowler, wizard_hat, witch_hat, chef_hat, cap, beanie, hard_hat, police_cap, military_cap, army_helmet, astronaut_helmet, space_visor, halo, horns, headband, ninja_mask, hood, graduation_cap, bandana, santa_hat, tupi, headscarf, flower_crown, bicorne, tricorn, fedora, periwig, ottoman_turban, official_hat, mongol_hat, shako, spiked_helmet, zucchetto, mitre, persian_cap, chinese_helmet, beret, gandhi_cap, hijab
 HAIR: short, buzz, side_part, curly, spiky, bald, long, long_male, wavy, bob, bun, ponytail, braids, afro, mohawk, topknot, hijab
 SKIN: light, fair, medium, tan, brown, deep, dark, pale, green, blue, grey, gold, purple, red, zombie
 COLOURS: teal, orange, brown, blue, slate, mustard, maroon, olive, cream, white, green, red, navy, charcoal, grey, pink, purple, yellow, black, beige, sky, rust, khaki, lilac, gold, silver, crimson, royal_blue, emerald, saffron
-IN HANDS: phone, cup, mug, pot, handi, book, box, sweet_box, gift, letter, newspaper, bag, flowers, tray, plate, pizza, umbrella, cane, pen, money, laptop, microphone, sign, sword, gladius, spear, pilum, trident, lightning, staff, wand, bow, torch, scroll, quill, scepter, lantern, rifle, ray_gun, energy_sword, magnifier, map, tablet, guitar, broom, basket, fishing_rod, hammer, pickaxe, axe, club, banner, flag, crystal, potion, briefcase, camera, wallet, passport, document, katana, dagger, musket, goblet, flashlight, crowbar, lockpick, keys, cash_bundle, money_bag, duffel_bag, shopping_bags, grocery_bag, clipboard, baton, walkie_talkie, handcuffs, envelope, ticket, notebook, magic_drink, bottle, water_bottle, candle, prayer_beads, syringe, stethoscope, ladle, spatula, kitchen_knife, wrench, screwdriver, shovel, rake, sickle, bucket, water_jug, football, cricket_bat, megaphone, placard, baby, ice_cream, kite, necklace, diamond, gold_bar, remote, umbrella_open, shield, shield_round, shield_roman, shield_greek, shield_knight, torch, lantern, book, scroll, bag, flowers, basket
+IN HANDS: phone, cup, mug, pot, handi, book, box, sweet_box, gift, letter, newspaper, bag, flowers, tray, plate, pizza, umbrella, cane, pen, money, laptop, microphone, sign, sword, gladius, spear, pilum, trident, lightning, staff, wand, bow, torch, scroll, quill, scepter, lantern, rifle, ray_gun, energy_sword, magnifier, map, tablet, guitar, broom, basket, fishing_rod, hammer, pickaxe, axe, club, banner, flag, crystal, potion, briefcase, camera, wallet, passport, document, katana, dagger, musket, goblet, flashlight, crowbar, lockpick, keys, coin, cash_bundle, money_bag, duffel_bag, shopping_bags, grocery_bag, clipboard, baton, walkie_talkie, handcuffs, envelope, ticket, notebook, magic_drink, bottle, water_bottle, candle, prayer_beads, syringe, stethoscope, ladle, spatula, kitchen_knife, wrench, screwdriver, shovel, rake, sickle, bucket, water_jug, football, cricket_bat, megaphone, placard, baby, ice_cream, kite, necklace, diamond, gold_bar, remote, umbrella_open, shield, shield_round, shield_roman, shield_greek, shield_knight, torch, lantern, book, scroll, bag, flowers, basket
 PROPS: tea_glass, cup, mug, kettle, sweet_box, gift, pot, handi, plate_food, bowl, book, books, laptop, phone, wallet, passport, document, letter, plant, lamp, desk_lamp, balloons, cake, flowers, money, coins, trophy, bag, suitcase, box, boxes, bottle, pizza, newspaper, tv, clock_wall, calendar_wall, frame, door, candle, sign, chair, stool, table, umbrella, cane, fan, scooter, rickshaw, column, broken_column, statue, amphora, throne, chariot, treasure_chest, cannon, barrel, anchor, ship_wheel, boat, longship, sailboat, campfire, tent, cart, well, haystack, fence, signpost, cactus, palm, pine, tree, bush, rock, crystal, cauldron, potion, magic_book, globe, telescope, hourglass, lantern, torch_wall, banner_standard, flag, hologram, drone, flying_car, rocket, ufo, car, bicycle, computer, podium, microphone_stand, easel, obelisk, pyramid_small, scroll, map_table, sword_rack, chandelier, candelabra, chessboard, goblet, mask, war_drum, yurt, crown_cushion, painting, safe, safe_small, vault_door, gold_bars, cash_stack, money_bag, duffel_bag, jewelry_case, diamond_pedestal, cctv, alarm_bell, keypad, laser_grid, wanted_poster, police_tape, jail_bars, police_car, handcuffs, evidence_board, police_desk, crowbar_floor, lockpick_set, ladder, rope_coil, altar, candles_group, candle_stand, ritual_circle, eye_banner, incense, crystal_ball, drink_crate, magic_drink, donation_box, gong, prayer_mat, leader_chair, skull_candle, rehal, fruit_stall, vegetable_crates, spice_sacks, rice_sacks, fish_stall, clothes_rack, fabric_rolls, hanging_lanterns, weighing_scale, shop_counter, goods_shelf, sweets_display, pottery_stack, flower_basket, banana_bunch, coconut_pile, handcart, tea_kettle_stove, price_board, shop_sign, cash_box, store_front, mannequin, shopping_bags, escalator, potted_palm, fountain, atm, bank_counter, queue_posts, supermarket_shelf, shopping_cart, checkout, piggy_bank, coin_stack, filing_cabinet, water_cooler, whiteboard, blackboard, student_desk, bench, bookshelf, printer, office_chair, monitor_desk, projector_screen, conference_table, coat_rack, school_bag, alphabet_chart, bed, sofa, wardrobe, fridge, stove, sink, dining_table, rug, cradle, mirror, curtain_window, ceiling_fan, pressure_cooker, water_filter, floor_cushion, tv_stand, family_photo, hospital_bed, iv_drip, heart_monitor, wheelchair, medicine_cabinet, pill_bottles, xray_board, stretcher, first_aid, street_lamp, electric_pole, traffic_light, bus, truck, ambulance, cng_rickshaw, motorbike, van, bus_stop, road_sign, dustbin, fire_hydrant, billboard, phone_booth, mailbox, brick_wall, graffiti, garbage_bags, manhole, crates_stack, pallet_boxes, forklift, hanging_bulb, oil_drum, train, platform_edge, departure_board, suitcase_trolley, clock_tower, ticket_counter, flower_bed, grass_tuft, bamboo, banana_tree, paddy_field, pond, log, mushrooms, scarecrow, hay_cart, village_hut, tube_well, clay_pot_water, bird_flock, arch_window, lantern_hanging, minbar_steps, burger, fruit_bowl, water_bottle, soda_bottles, biryani_pot, samosa_plate, jalebi_plate, tea_cups_tray, fish_platter, birthday_cake, toolbox, sack, chains, padlock, notice_board, poster, loudspeaker, stage_spotlight, trophy_shelf, globe_stand, wall_clock_big, calendar_big, stack_papers, fire_barrel, thumb_medallion, thumb_circle, tent_stall
 ANIMALS (cast members with look.species): cat, kitten, dog, puppy, wolf, fox, lion, tiger, leopard, bear, panda, horse, zebra, unicorn, donkey, cow, goat, sheep, pig, deer, camel, elephant, giraffe, rabbit, mouse, monkey, crocodile, turtle, dragon, dinosaur, trex, parrot, owl, crow, eagle, chicken, rooster, duck, pigeon, penguin, fish, shark, whale, snake, butterfly, bee
-ACTIONS: idle, talk, explain, phone, phone_look, hold, give, point, wave, think, shrug, facepalm, celebrate, cheer, drink, cross_arms, write, type, read, cry, cook, serve, clap, hands_up, sleep, nod, shake, walk, run, march, attack, block, salute, bow, present, cast, throw, dig, eat, dance, lift, greet, fly, sword_raise, pray, pull, push, fish, scared_hide, jump
+ACTIONS: idle, talk, show, explain, phone, phone_look, hold, give, point, wave, think, shrug, facepalm, celebrate, cheer, drink, cross_arms, write, type, read, cry, cook, serve, clap, hands_up, sleep, nod, shake, walk, run, march, attack, block, salute, bow, present, cast, throw, dig, eat, dance, lift, greet, fly, sword_raise, pray, pull, push, fish, scared_hide, jump
 EXPRESSIONS: neutral, happy, smile, laugh, excited, proud, sad, crying, worried, nervous, scared, surprised, shocked, angry, annoyed, thinking, confused, smug, embarrassed, tired, determined, calm, disgusted, sleeping, love
 EMOTIONS: neutral, happy, excited, amused, laughing, sad, crying, angry, furious, scared, terrified, surprised, shocked, confused, serious, sarcastic, whispering, worried, confident, tender, proud, disgusted, bored, nervous, hopeful, shouting, mysterious
 SOUND EFFECTS: whoosh, swoosh_down, glass_break, impact, knock, footsteps, thud, pop, ding, chime, riser, typing, shutter, click, heartbeat, boing, record_scratch, beep, glitch, buzz, tick, applause
 
 FINAL CHECK before you answer (fix anything that fails):
 [ ] exactly the number of beats in the BEAT PLAN, following its acts in order
+[ ] 100% original story — zero recycled plots, cliches, or banned names from reference videos
 [ ] every line is short, spoken, in the video's language, with an "acting" note
 [ ] every character speaker appears in that beat's "who"; every scene has at least one person
 [ ] views, shots and actions follow the DIRECTING RULES; no two identical shots 4 times in a row

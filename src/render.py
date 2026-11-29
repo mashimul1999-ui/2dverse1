@@ -124,8 +124,9 @@ def build_specs(manifest: dict, W: int, H: int) -> list[dict]:
                 "assets": manifest.get("assets", {})}
         if nxt is None:
             spec["fade_color"] = "#140d0e"
-        for k in ("tag", "headline", "bubble", "graphic", "stamp", "props", "crowd", "crowds", "battle", "time", "weather"):
-            if f.get(k):
+        for k in ("tag", "headline", "bubble", "graphic", "stamp", "props", "crowd", "crowds", "battle", "time", "weather",
+                  "bg_asset_id", "lighting_mood", "vignette_strength", "foreground_occluders", "npc_rules"):
+            if f.get(k) not in (None, ""):
                 spec[k] = f[k] if k != "tag" else {"text": f[k]}
         if f.get("caption"):
             spec["caption"] = dict(f["caption"])
@@ -441,16 +442,8 @@ def C_ERAS() -> dict:
 
 
 def make_thumbs(manifest: dict, specs: list[dict], portrait: bool) -> list[Path]:
-    """Three click-worthy thumbnails (1280x720). What works on YouTube: ONE big expressive face, 2-4 huge outlined words
-    with one key word in yellow, strong contrast (bright subject on a dark or bold background), at most one arrow, nothing
-    important in the bottom-right corner (the video length covers it)."""
-    text = (manifest.get("thumbnail_text") or manifest["title"]).strip()
-    words = text.split()
-    if len(words) > 5:
-        text = " ".join(words[:5])
-        words = words[:5]
-    hl = [max(words, key=len)] if words else []
-    face = manifest.get("thumbnail_face") or {}
+    """v7 High-CTR Thumbnail Studio: 3 x 1280x720 A/B/C variants + optional 1080x1920 Shorts cover."""
+    import thumbnail_studio as TS
     scene_specs = [sp for sp in specs if sp.get("actors")]
     count: dict[str, int] = {}
     for sc in manifest.get("scenes", []):
@@ -458,96 +451,69 @@ def make_thumbs(manifest: dict, specs: list[dict], portrait: bool) -> list[Path]
             count[sc["speaker"]] = count.get(sc["speaker"], 0) + 2
         for cid in sc.get("characters", []):
             count[cid] = count.get(cid, 0) + 1
+    face = manifest.get("thumbnail_face") or {}
     main_id = face.get("id") if face.get("id") in count else (max(count, key=count.get) if count else None)
-    expr = face.get("expression") or "shocked"
-    home = next((sp for sp in scene_specs if any(a["id"] == main_id for a in sp["actors"])), scene_specs[0] if scene_specs else specs[0])
-    base = {k: v for k, v in home.items() if k in ("palette", "set", "time", "weather", "assets")}
-    base["no_front"] = True  # no tables or counters in front of the faces
-    me = next((a for a in home.get("actors", []) if a["id"] == main_id), None)
-    held = next((a.get("hold") for sp in scene_specs for a in sp["actors"] if a["id"] == main_id and a.get("hold")), "")
-    others = [a for sp in scene_specs for a in sp["actors"] if a["id"] != main_id]
-    other = others[0] if others else None
-    title_card = next((sp["graphic"] for sp in specs if (sp.get("graphic") or {}).get("template") == "title_card"), None)
-    badge = (title_card or {}).get("number") or (f"EP {manifest['series']['episode']}" if manifest.get("series", {}).get("episode") else "")
-    tw, th = 1280, 720
-    bg = THUMB_BG[sum(map(ord, manifest.get("title", "x"))) % len(THUMB_BG)]
-    bg2 = THUMB_BG[(THUMB_BG.index(bg) + 3) % len(THUMB_BG)]
     hist_id, hist_spec, year = _historical(manifest, specs, main_id)
     key = _key_object(manifest, specs, main_id)
-    variants = []
-    if me:
-        hero = dict(me, view="front", expression=expr, action="idle" if expr in ("shocked", "surprised", "scared") else me.get("action", "idle"),
-                    talk=False, emote="", label="", slot="center", x=1000, pose="stand", seat=None, at_table=False)
-        hero.pop("walk_to", None)
-        # A: SHOCK + OBJECT - a huge shocked face, the key object of the story circled in red, huge words, an arrow
-        props_a = []
-        if key:
-            big = key in _BIG_ITEMS
-            props_a = [{"kind": key, "x": 760, "y": 1175 if big else 1110, "scale": 0.95 if big else 1.8, "layer": "front", "force_front": True},
-                       {"kind": "thumb_circle", "x": 760, "y": 1075 if big else 1165, "w": 190 if big else 125, "h": 150 if big else 115, "layer": "front", "force_front": True}]
-        variants.append(dict(base, W=tw, H=th, duration=3, actors=[hero], dof=16, bg_dim=0.38, glow="#ffd98a", sticker=7, props=props_a,
-                             camera={"shot": "close", "focus": hero["id"], "move": "static", "offset": -0.22},
-                             thumb={"style": "pop", "text": text, "highlight": hl, "side": "left", "badge": badge, "width": 0.46, "size": 150,
-                                    "mark": "!" if not key else "", "mark_x": 0.42, "mark_y": 0.18}))
-        # B: VERSUS - the hero against the historical figure (or the rival), split colours, medallions, VS badge, a year tag
-        rival = None
-        if hist_spec:
-            rival = dict(hist_spec, view="three_quarter", expression="smug", talk=False, emote="", label="", slot="right", x=1215, pose="stand",
-                         seat=None, at_table=False, action="point", hold2="")
-        elif others:
-            rival = dict(others[0], view="three_quarter", expression="angry" if expr != "angry" else "shocked", talk=False, emote="", label="", slot="right",
-                         x=1215, pose="stand", seat=None, at_table=False, action="point", hold="", hold2="")
-        if rival:
-            rival.pop("walk_to", None)
-            h2 = dict(hero, view="three_quarter", slot="left", x=785, action="idle")
-            tags = [{"text": year, "x": 0.71, "y": 0.78, "color": "#e23b2e"}, {"text": "TODAY" if not re.search(r"[ঀ-৿]", text) else "আজ", "x": 0.29, "y": 0.78, "color": "#111", "rot": 4}] if year else []
-            variants.append({"W": tw, "H": th, "duration": 3, "palette": base.get("palette"), "set": {"name": "paper"}, "bg_color": bg, "split_color": bg2, "split_dx": 0.0,
-                             "actors": [h2, rival], "sticker": 7, "no_front": True,
-                             "props": [{"kind": "thumb_medallion", "x": 785, "y": 1110, "r": 200, "color": shade_hex(bg, 0.12), "layer": "behind"},
-                                       {"kind": "thumb_medallion", "x": 1215, "y": 1110, "r": 200, "color": shade_hex(bg2, 0.12), "layer": "behind"}],
-                             "camera": {"shot": "close", "focus_x": 1000, "move": "static", "zoom": 1.18},
-                             "thumb": {"style": "pop", "text": text, "highlight": hl, "side": "left", "width": 0.36, "size": 110, "vs": True, "vs_y": 0.56, "tags": tags}})
-        # C: HISTORY HOOK - the historical figure big on a medallion, a "?" sticker, the hero shocked at the side
-        if hist_spec:
-            hb = dict(hist_spec, view="front", expression="smug", talk=False, emote="", label="", slot="center", x=1080, pose="stand", seat=None, at_table=False,
-                      action="present" if hist_spec.get("hold") else "idle")
-            hb.pop("walk_to", None)
-            hs = next((sp for sp in scene_specs if any(a["id"] == hist_id for a in sp["actors"])), home)
-            variants.append(dict({k: v for k, v in hs.items() if k in ("palette", "set", "time", "weather", "assets")}, no_front=True, W=tw, H=th, duration=3,
-                                 actors=[hb], dof=16, bg_dim=0.42, glow="#ffcf6a", sticker=7,
-                                 props=[{"kind": "thumb_medallion", "x": 1080, "y": 1230, "r": 300, "color": bg, "layer": "behind"}],
-                                 camera={"shot": "close", "focus": hb["id"], "move": "static", "offset": -0.16, "zoom": 1.1},
-                                 thumb={"style": "pop", "text": text, "highlight": hl, "side": "left", "width": 0.44, "size": 140, "mark": "?", "mark_x": 0.8, "mark_y": 0.06,
-                                        "mark_size": 260, "tags": [{"text": year, "x": 0.5, "y": 0.6, "color": "#e23b2e", "size": 70}] if year else []}))
-        elif others:
-            o = dict(others[0], view="three_quarter", expression="angry" if expr != "angry" else "shocked", talk=False, emote="", label="", slot="right",
-                     x=1165, pose="stand", seat=None, at_table=False, action="point", hold="", hold2="")
-            h3 = dict(hero, view="three_quarter", slot="left", x=835)
-            variants.append(dict(base, W=tw, H=th, duration=3, actors=[h3, o], dof=12, bg_dim=0.4, glow="#ff8a5a", sticker=6,
-                                 camera={"shot": "close", "focus_x": 1000, "move": "static", "offset": -0.2, "zoom": 0.95},
-                                 thumb={"style": "pop", "text": text, "highlight": hl, "side": "left", "width": 0.4, "size": 140}))
-    if len(variants) < 3 and title_card:
-        variants.append({"W": tw, "H": th, "duration": 3, "palette": home.get("palette"), "set": {"name": "maroon"},
-                         "graphic": dict(title_card, lead="")})
-    while len(variants) < 3:
-        variants.append({"W": tw, "H": th, "duration": 3, "palette": home.get("palette"), "set": {"name": "paper"}, "bg_color": bg,
-                         "thumb": {"style": "pop", "text": text, "highlight": hl, "side": "left", "width": 0.9, "badge": badge}})
-    pw, browser, page = _open_page(tw, th)
+    variants = TS.build_thumbnail_variants(manifest, specs, portrait=portrait, key_object=key, hist_id=hist_id, hist_spec=hist_spec, year=year)
+    pw, browser, page = _open_page(1280, 720)
     out = []
     try:
-        for name, v in zip(["thumbnail.jpg", "thumbnail_B.jpg", "thumbnail_C.jpg"], variants):
-            page.set_viewport_size({"width": tw, "height": th})
+        for name, v in variants:
+            page.set_viewport_size({"width": int(v["W"]), "height": int(v["H"])})
             _build(page, v)
             page.evaluate("FS.seek(2.6)")
             png = WORK / (name + ".png")
             page.screenshot(path=str(png), type="png")
             from PIL import Image
-            Image.open(png).convert("RGB").save(OUTPUT / name, quality=92, optimize=True)
+            Image.open(png).convert("RGB").save(OUTPUT / name, quality=93, optimize=True)
             out.append(OUTPUT / name)
     finally:
         browser.close()
         pw.stop()
     return out
+
+
+def generate_previs_html(manifest: dict, specs: list[dict], out_path: Path, thumbs_map: dict[str, str] | None = None) -> Path:
+    """Build a visual Pre-Vis QA contact sheet HTML showing every beat's framing, asset, actor tiers, and caption."""
+    import html as _html
+    thumbs_map = thumbs_map or {}
+    cards = []
+    for sc, sp in zip(manifest.get("scenes") or [], specs):
+        sid = sc.get("scene_id", sp.get("_beat", ""))
+        bg_id = sp.get("bg_asset_id") or (sp.get("set") or {}).get("name", "-")
+        cam = sp.get("camera") or {}
+        actors = ", ".join(f"{a['id']}[{a.get('tier', 'FOCAL').replace('FOCAL_', '')}:{a.get('action', 'idle')}]" for a in (sp.get("actors") or []))
+        g = (sp.get("graphic") or {}).get("template") or ""
+        img_html = f'<img src="{_html.escape(thumbs_map[sid])}" alt="{_html.escape(sid)}"/>' if sid in thumbs_map else (
+            f'<div class="ph"><b>{_html.escape(bg_id)}</b><br/>{_html.escape(cam.get("shot", "medium"))} / {_html.escape(cam.get("move", "push_in"))}</div>'
+        )
+        cards.append(
+            f'<div class="card">{img_html}<div class="meta"><span class="id">{_html.escape(sid)}</span>'
+            f'<span class="dur">{sp.get("_D", 0):.1f}s</span>'
+            f'{f"<span class=badge>{_html.escape(g)}</span>" if g else ""}</div>'
+            f'<div class="line">{_html.escape(sc.get("dialogue", ""))}</div>'
+            f'<div class="sub">BG: {_html.escape(bg_id)} · Mood: {_html.escape(str(sp.get("lighting_mood", "default")))}</div>'
+            f'<div class="sub">Cast: {_html.escape(actors or "-")}</div></div>'
+        )
+    doc = (
+        "<!doctype html><html><head><meta charset='utf-8'><title>Pre-Vis Board - " + _html.escape(manifest.get("title", "")) + "</title>"
+        "<style>body{font-family:system-ui,sans-serif;background:#161413;color:#f2ece0;margin:24px}"
+        "h1{margin:0 0 8px}p.sub{color:#b9b2a6;margin:0 0 20px}"
+        ".grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}"
+        ".card{background:#23201e;border:1px solid #3a3430;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}"
+        ".card img{width:100%;border-radius:6px;display:block}"
+        ".ph{height:130px;border-radius:6px;background:#2e2926;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d8a54a;text-align:center;font-size:13px}"
+        ".meta{display:flex;gap:8px;align-items:center;font-size:12px}.id{font-weight:700;color:#ffd400}.dur{color:#aaa}"
+        ".badge{background:#c94a20;color:#fff;padding:1px 6px;border-radius:4px;font-size:11px}"
+        ".line{font-size:14px;line-height:1.35}.sub{font-size:11px;color:#b5aca0}</style></head><body>"
+        f"<h1>Pre-Vis Contact Sheet — {_html.escape(manifest.get('title', 'Flat Studio v7'))}</h1>"
+        f"<p class='sub'>{len(specs)} beats · Format: {_html.escape(manifest.get('settings', {}).get('format', 'shorts'))} · Culture: {_html.escape(manifest.get('storyboard', {}).get('culture', '-'))}</p>"
+        "<div class='grid'>" + "".join(cards) + "</div></body></html>"
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(doc, encoding="utf-8")
+    return out_path
 
 
 # ---------------------------------------------------------------------------
@@ -568,6 +534,25 @@ def main() -> None:
     log(f"Flat 2D: {len(specs)} beats, {total:.1f}s, {W}x{H}")
     plan_cameras(specs, W, H)
     save_json(WORK / "specs.json", specs)
+    if "--previs" in sys.argv or cfg.get("previs_board", True):
+        thumbs_map = {}
+        if "--previs" in sys.argv:
+            pw, browser, page = _open_page(W, H)
+            try:
+                (OUTPUT / "previs_frames").mkdir(parents=True, exist_ok=True)
+                for sp in specs:
+                    _build(page, sp)
+                    page.evaluate(f"FS.seek({sp['_D'] * 0.5:.3f})")
+                    fn = f"previs_frames/{sp['_beat']}.jpg"
+                    page.screenshot(path=str(OUTPUT / fn), type="jpeg", quality=82)
+                    thumbs_map[sp["_beat"]] = fn
+            finally:
+                browser.close()
+                pw.stop()
+            generate_previs_html(manifest, specs, OUTPUT / "previs_board.html", thumbs_map)
+            log(f"Pre-Vis contact sheet ready: {OUTPUT / 'previs_board.html'}")
+            return
+        generate_previs_html(manifest, specs, OUTPUT / "previs_board.html")
 
     # ---- draw all beats (in parallel)
     credits: list[str] = []

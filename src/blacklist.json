@@ -1,0 +1,92 @@
+{
+  "_description": "Originality & cliche guard list for Flat-Studio v7. Never reuse plots, props, or character names from reference examples.",
+  "forbidden_names": [
+    "রাফি",
+    "মিজান",
+    "রঞ্জু চাচা",
+    "রঞ্জু",
+    "পার্থ",
+    "অর্ণব",
+    "সৌরভ",
+    "rafi",
+    "mizan",
+    "ranju",
+    "partha",
+    "arnab",
+    "sourav"
+  ],
+  "forbidden_motifs": [
+    "ডিম ভাজি",
+    "ডিমভাজি",
+    "fried egg",
+    "frying egg",
+    "গেটে চা",
+    "গেটে চেয়ার",
+    "tea at the gate",
+    "chair at the gate",
+    "জমির দাগ নম্বর",
+    "দাগ নম্বর",
+    "land plot number",
+    "plot number leak",
+    "ক্যাটারিংয়ে দেরি",
+    "late catering",
+    "catering late",
+    "চায়ের দোকানে বন্ধুর চাকরি",
+    "friend hiding a layoff",
+    "hiding a layoff at a tea stall"
+  ],
+  "fresh_bangla_names": {
+    "male": [
+      "তারিক",
+      "শফিক চাচা",
+      "রুবেল",
+      "মাহবুব",
+      "হাসিব",
+      "ইমরান",
+      "নাঈম",
+      "জাহিদ",
+      "কামরুল",
+      "আরিফ",
+      "সাজ্জাদ",
+      "তানজিল"
+    ],
+    "female": [
+      "ফারহানা",
+      "নাবিলা",
+      "সাদিয়া",
+      "তাহমিনা",
+      "তাসনিমা",
+      "মালিহা",
+      "শিরিন আপা",
+      "রুমানা",
+      "মেহজাবিন",
+      "লামিয়া"
+    ],
+    "male_latin": [
+      "Tariq",
+      "Shafiq chacha",
+      "Rubel",
+      "Mahbub",
+      "Hasib",
+      "Imran",
+      "Nayeem",
+      "Zahid",
+      "Kamrul",
+      "Arif",
+      "Sajjad",
+      "Tanzil"
+    ],
+    "female_latin": [
+      "Farhana",
+      "Nabila",
+      "Sadia",
+      "Tahmina",
+      "Tasnima",
+      "Maliha",
+      "Shirin Apa",
+      "Rumana",
+      "Mehjabin",
+      "Lamia"
+    ]
+  }
+}

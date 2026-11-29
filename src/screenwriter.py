@@ -61,7 +61,7 @@ def write(s: dict, writer, extra: str, facts: str, script: str, mode: str, era: 
         base += f"\n{how}\nTHE CREATOR'S SCRIPT:\n<<<\n{script[:12000]}\n>>>\n"
     if target <= 45:
         out = writer.ask(system, base + f"\nWrite the complete screenplay now: ONE JSON object with exactly {target} beats.", schema=True,
-                         max_out=20000, validate=lambda o: prompt_kit.validate_screenplay(o, target, lang))
+                         max_out=20000, validate=lambda o: prompt_kit.validate_screenplay(o, target, lang, video_type=s.get("video_type", "story"), strict_lesson=(s.get("video_type") == "lesson" and target == 28)))
         return out if isinstance(out, dict) and out.get("beats") else None
     # long videos: write in parts so every answer stays small and complete
     parts = (target + 39) // 40
@@ -96,7 +96,7 @@ def write(s: dict, writer, extra: str, facts: str, script: str, mode: str, era: 
 STOP_CAPS = {"the", "a", "an", "and", "but", "or", "he", "she", "it", "they", "we", "i", "you", "his", "her", "their", "this", "that",
              "law", "laws", "power", "book", "chapter", "always", "never", "when", "then", "after", "before", "in", "on", "at", "of",
              "ancient", "roman", "greek", "egyptian", "medieval", "modern", "english", "bangla", "today", "one", "two", "three"}
-NAMES = {"bangla": {"male": ["Rafi", "Mizan", "Kamal", "Tanvir", "Sabbir"], "female": ["Nasrin", "Rabeya", "Mitu", "Sumi", "Farzana"]},
+NAMES = {"bangla": {"male": ["Tariq", "Rubel", "Mahbub", "Hasib", "Imran"], "female": ["Farhana", "Nabila", "Sadia", "Tahmina", "Tasnima"]},
          "default": {"male": ["Sam", "Leo", "Omar", "Daniel", "Arjun"], "female": ["Maya", "Sara", "Lina", "Nora", "Priya"]}}
 KEY_EXPR = [(r"brag|boast|arrogan|proud|glory|victor|won|win", "smug", "explain"), (r"angry|furious|rage|hate|fight|attack", "angry", "point"),
             (r"lost|loss|banish|exile|fail|died|death|sad|alone|unpopular|cry", "sad", "idle"), (r"shock|sudden|surpris|discover", "shocked", "idle"),

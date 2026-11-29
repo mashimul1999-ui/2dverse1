@@ -41,9 +41,16 @@ VIDEO_TYPES = {
                "sound": "boing, record_scratch, pop, thud at every gag; light comedic music.",
                "palette": "vivid", "music": "comedic", "narration": "0-20%"},
     "lesson": {"label": "Life lesson / book explainer",
-               "guide": "A relatable everyday mini-story that teaches one idea from a book or principle: HOOK -> STORY with a time jump or flashback -> REVEAL title card (book, author, rule) -> 2-4 practical takeaways with simple infographics -> one memorable last line + follow invite.",
-               "camera": "calm push-ins, wide then close on the speaker; infographics on plain paper.",
-               "sound": "soft music bed, pops when things appear, ticks for clocks, a stamp thud.",
+               "guide": (
+                   "A high-retention, relatable everyday mini-story built on the 'Looping Hook + Concrete Cost + Before/After Contrast' formula: "
+                   "1) PRESENT HOOK (weird/intriguing habit or shocking outcome) + CONCRETE COST (exact money, years, or relationship lost to learn this) -> "
+                   "2) FLASHBACK MISTAKE (relatable cultural scenario where naive trust, scattered focus, oversharing, or a repeated flaw causes a painful loss) -> "
+                   "3) BOOK REVEAL title_card (book, author, rule) -> "
+                   "4) SMART COUNTER-ACTION & CONTRAST (applying the rule in a clever real-life moment + Before vs. After turnaround) -> "
+                   "5) LOOPING ENDING (revealing why the character does the weird habit from Beat 1) + sharp 1-line contrast punchline + relatable comment question."
+               ),
+               "camera": "dynamic push-ins, zoom_punch on shocks/costs, wide then close on the speaker; crisp infographics over dimmed scenes.",
+               "sound": "soft tension-to-uplifting music bed, pops when things appear, ticks for time jumps, thud/impact on losses.",
                "palette": "warm_paper", "music": "calm", "narration": "60%"},
     "explainer": {"label": "Explainer / education",
                   "guide": "A clear lesson: a question hook, then one idea per beat with a host or characters showing the idea in a real setting, plus infographics (steps, counters, bars, comparisons), and a short recap.",
