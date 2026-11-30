@@ -74,6 +74,14 @@
       case "fish": return { near: [40, -10], far: [10, 20], np: "grip", fp: "grip" };
       case "sleep": return { tilt: 14 };
       case "nod": return { nod: 1 };
+      // v8 Cinema Drama expressive poses (Bangladeshi TV-drama acting kit)
+      case "plead_hands": return { near: [-54, 42 + 2.5 * sn(0, 3.6)], far: [-54, 42 + 2.5 * sn(0, 3.6)], np: "plead", fp: "plead", nd: -92, fd: -88, tilt: 7, fs: 0.25 };
+      case "sip_teacup": { const c = (T % 4.4), k = c < 0.7 ? prog(c, 0, 0.7, "io") : c < 1.8 ? 1 : 1 - prog(c, 1.8, 0.7, "io"); return { near: [lerp(-28, -56, k), lerp(82, -26, k)], far: [-42, 92], np: "teacup", fp: "offer", nd: -65, fs: 0.2 }; }
+      case "finger_lecture": return { near: [26, -12 + 12 * sn(0, 2.2)], far: [-52, 88], np: "lecture", fp: "relaxed", nd: -86, tilt: -4, fs: 0.12 };
+      case "lap_clasp": return { near: [-46, 112], far: [-46, 114], np: "relaxed", fp: "relaxed", tilt: 2 };
+      case "hand_on_chest": return { near: [-58, 34], far: [14, 140], np: "chest_press", fp: "relaxed", nd: -155, tilt: 5, fs: 0.25 };
+      case "phone_ear": return { near: [4, -44], far: [16, 138], np: "grip", fp: "relaxed", nd: -102, tilt: -5, nod: 0.35, fs: 0.14 };
+      case "over_shoulder_study": return { near: [-42 + 4 * sn(0, 4.5), 108], far: [-42 + 4 * sn(1.5, 4.8), 112], np: "grip", fp: "grip", lookDown: 1, tilt: 6 };
       default: return null;
     }
   }
@@ -100,7 +108,7 @@
     };
     const ev = [];
     if (a.talk && !["phone", "read", "write", "type", "cook", "drink", "eat", "pray", "salute", "cross_arms", "think", "celebrate", "cheer",
-                    "clap", "dance", "attack", "walk", "run", "march", "hold", "carry", "present", "serve", "point", "wave", "shrug", "facepalm"].includes(a.action)) {
+                    "clap", "dance", "attack", "walk", "run", "march", "hold", "carry", "present", "serve", "point", "wave", "shrug", "facepalm", "plead_hands", "sip_teacup", "finger_lecture", "lap_clasp", "hand_on_chest", "phone_ear", "over_shoulder_study"].includes(a.action)) {
       // calm, natural gesturing: hands move only on a few IMPORTANT words (long or highlighted ones), never on every word;
       // short lines often get no hand gesture at all (just the head and brows)
       const span = Math.max(0.5, lastWord - (words[0] ? words[0][0] : 0));
@@ -237,7 +245,10 @@
       out.nod += 3 * Math.max(0, 1 - Math.abs(t - e.t0 - 0.15) / 0.25);
     }
     for (const n of g.nods) out.nod += 4 * Math.max(0, Math.sin(clamp((t - n) / 0.6) * Math.PI));
-    if (talking) out.tilt += env * 1.6 * Math.sin(T * 2.3);
+    if (talking) {
+      out.tilt += env * 1.6 * Math.sin(T * 2.3);
+      out.brow = Math.max(out.brow, env * 2.4);
+    }
     return out;
   };
 

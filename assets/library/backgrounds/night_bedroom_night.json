@@ -1,0 +1,18 @@
+{
+  "asset_id": "night_bedroom_night",
+  "archetype": "night_bedroom",
+  "base_set": "bedroom",
+  "category": "indoor",
+  "culture": "bangladesh_middle_class",
+  "time": "night",
+  "story_context": "Moonlit quiet Bangladeshi night bedroom",
+  "generation_prompt": "Lineless 2D moonlit night bedroom",
+  "anchor_points": {},
+  "layers": {
+    "bg_far": "<rect x=\"-600\" y=\"0\" width=\"3200\" height=\"1300\" fill=\"#232b42\"/><rect x=\"-600\" y=\"1065\" width=\"3200\" height=\"235\" fill=\"#1a2135\"/><rect x=\"1320\" y=\"530\" width=\"340\" height=\"320\" rx=\"6\" fill=\"#141b2e\" stroke=\"#454e6b\" stroke-width=\"10\"/><circle cx=\"1555\" cy=\"615\" r=\"34\" fill=\"#f7ecc4\" opacity=\"0.86\"/><polygon points=\"1325,850 1655,850 1420,1300 980,1300\" fill=\"#c7d8ff\" opacity=\"0.08\"/>",
+    "bg_mid": "<rect x=\"-600\" y=\"1300\" width=\"3200\" height=\"750\" fill=\"#262c3e\"/><rect x=\"340\" y=\"1020\" width=\"760\" height=\"280\" rx=\"14\" fill=\"#5c3e2b\"/><rect x=\"365\" y=\"1140\" width=\"710\" height=\"120\" rx=\"14\" fill=\"#3a526e\"/><rect x=\"395\" y=\"1095\" width=\"190\" height=\"62\" rx=\"18\" fill=\"#d9e0e8\"/>",
+    "fg_occluder": "<rect x=\"1160\" y=\"1150\" width=\"210\" height=\"160\" rx=\"8\" fill=\"#4c3323\"/>"
+  },
+  "image_file": "",
+  "created": "2026-11-29"
+}

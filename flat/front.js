@@ -21,7 +21,7 @@
   // the edges of the skull stay where they are - like a ball turning.
   const warp = (ox) => (x) => (Math.abs(x) >= 54 ? x : x + ox * (1 - (x / 54) * (x / 54)));
   const pathW = (pts, W) => pts.map((c) => (typeof c === "string" ? c : `${f(W(c[0]))},${f(c[1])}`)).join(" ");
-  const hairLine = (c) => ({ stroke: shade(c, -0.38), "stroke-width": 2.2, "stroke-linejoin": "round" });
+  const hairLine = (c) => (FS.STYLE_MODE === "lineless" ? { stroke: "none" } : { stroke: shade(c, -0.38), "stroke-width": 2.2, "stroke-linejoin": "round" });
   const strands = (d, c, w = 1.8, o = 0.5) => S.path(d, "none", { stroke: shade(c, -0.24), "stroke-width": w, "stroke-linecap": "round", opacity: o });
   const shine = (d, c, w = 4.5) => S.path(d, "none", { stroke: shade(c, 0.24), "stroke-width": w, "stroke-linecap": "round", opacity: 0.5 });
   function hairBack(R, ox) {
@@ -220,7 +220,8 @@
     // face: temples, cheekbones, a soft jaw and a rounded chin; in three-quarter the chin and jaw move with the turn
     const faceD = P(["M", [-45, -30], "C", [-47, -6], [-46, 16], [-41, 30], "C", [-36, 44], [-20, 58], [0, 61], "C", [20, 58], [36, 44], [41, 30],
                      "C", [46, 16], [47, -6], [45, -30], "C", [40, -66], [-40, -66], [-45, -30], "Z"]);
-    s += S.path(faceD, skin, { stroke: line, "stroke-width": 2.2, "stroke-linejoin": "round" });
+    const linelessFace = FS.STYLE_MODE === "lineless";
+    s += S.path(faceD, skin, linelessFace ? { stroke: shade(skin, -0.16), "stroke-width": 0.9, "stroke-linejoin": "round" } : { stroke: line, "stroke-width": 2.2, "stroke-linejoin": "round" });
     const fid = `fc${a._seed}`;
     let shadeIn = "";
     // soft shading: down the far side, under the cheekbone, under the lower lip; a warm glow on the near cheek
@@ -279,7 +280,16 @@
     const by = -26 - braise - brow;
     s += An.brow(eyes[0][0] + 10 * eyes[0][1], eyes[0][0] - 13 * eyes[0][1], by, bt2, 0, bcol, female ? 4.6 : 6.4);
     s += An.brow(eyes[1][0] - 10 * eyes[1][1], eyes[1][0] + 13 * eyes[1][1], by, bt2, 0, bcol, female ? 4.6 : 6.4);
-    if (E.tears) { const k = (T * 0.8) % 1; s += S.path(`M${f(eyes[0][0] - 2)},${f(8 + k * 30)} q4,8 0,12 q-4,-4 0,-12 Z`, "#8fc3e6", { opacity: 1 - k }); }
+    if (L.age_group === "elder") {
+      // Subtle editorial age craft: gentle under-eye bags, temple grey tint & smile creases
+      s += S.path(`M${f(eyes[0][0] - 9)},6 Q${f(eyes[0][0])},12 ${f(eyes[0][0] + 9)},6 M${f(eyes[1][0] - 9)},6 Q${f(eyes[1][0])},12 ${f(eyes[1][0] + 9)},6`, "none", { stroke: skinDD, "stroke-width": 1.4, opacity: 0.42, "stroke-linecap": "round" });
+      s += S.path(`M${f(W(-16))},-38 Q${f(W(0))},-42 ${f(W(16))},-38`, "none", { stroke: skinDD, "stroke-width": 1.2, opacity: 0.35, "stroke-linecap": "round" });
+    }
+    if (E.tears || a.tears) {
+      const k1 = (T * 0.65) % 1, k2 = (T * 0.65 + 0.45) % 1;
+      s += S.path(`M${f(eyes[0][0] - 2)},${f(6 + k1 * 34)} q4,8 0,13 q-4,-5 0,-13 Z`, "#9ed4f5", { opacity: (1 - k1) * 0.9 });
+      s += S.path(`M${f(eyes[1][0] + 2)},${f(6 + k2 * 34)} q4,8 0,13 q-4,-5 0,-13 Z`, "#9ed4f5", { opacity: (1 - k2) * 0.85 });
+    }
     if (!hides) s += hairFront(R, ox);
     if (!scarf && tt >= 0.35 && (!hides || partial) && !['long', 'wavy', 'bob', 'braids', 'long_male', 'afro'].includes(L.hair)) s += ear(-43, -1);
     else if (partial && !scarf && hw !== "astronaut_helmet") s += hairFront(Object.assign({}, R, { L: Object.assign({}, L, { hair: L.hair === "bald" ? "bald" : "buzz" }) }), ox);
@@ -484,7 +494,14 @@
     if (pose === "fly") pose = "float";
     const fc = a._facing || 1, G = FS.GROUND;
     const back = view === "back";
-    const turn = view === "three_quarter" ? 0.45 : 0, tt = turn / 0.45;
+    const baseTurn = view === "three_quarter" ? 0.45 : 0;
+    // v9 Smooth mid-beat head turn interpolation (turn_from -> turn_to)
+    let turn = baseTurn;
+    if (a.turn_from != null && a.turn_to != null) {
+      const tk = prog(t, a.turn_at || 0.35, a.turn_dur || 0.55, "io");
+      turn = lerp(a.turn_from, a.turn_to, tk);
+    }
+    const tt = clamp(Math.abs(turn) / 0.45);
     const sit = pose === "sit";
     const mo = FS.motion.front(a, ctx, talking, env);
     let hipY = -(sit ? (a._seatY || 172) : 200);
@@ -557,7 +574,8 @@
     const torso = `M-15,${shY - 9} Q${-sw * 0.62},${shY - 6} ${-sw - 4},${shY + 6} Q${-sw - 12},${shY + 14} ${-sw - 10},${shY + 40} ` +
       `Q${-waist - 2},${(shY + hipY) / 2 + 10} ${-waist},${hipY - 12} L${-hw * fl},${wb} Q0,${wb + 6} ${hw * fl},${wb} L${waist},${hipY - 12} ` +
       `Q${waist + 2},${(shY + hipY) / 2 + 10} ${sw + 10},${shY + 40} Q${sw + 12},${shY + 14} ${sw + 4},${shY + 6} Q${sw * 0.62},${shY - 6} 15,${shY - 9} Z`;
-    u += S.path(torso, tw, { stroke: outl(tw), "stroke-width": 2.4, "stroke-linejoin": "round" });
+    const linelessBody = FS.STYLE_MODE === "lineless";
+    u += S.path(torso, tw, linelessBody ? { stroke: shade(tw, -0.18), "stroke-width": 0.8, "stroke-linejoin": "round" } : { stroke: outl(tw), "stroke-width": 2.4, "stroke-linejoin": "round" });
     if (L.top_pattern && !C.skinTorso) u += FS.wardrobe.patternFill(torso, L.top_pattern, tw, L.pattern_color, a._seed);
     if (C.skinTorso && hem > 10) u += S.path(`M${-waist},${hipY - 6} L${waist},${hipY - 6} L${waist * 1.18},${tb} L${-waist * 1.18},${tb} Z`, R.top, { stroke: outl(R.top), "stroke-width": 2 });
     if (!back) {
@@ -588,6 +606,12 @@
       if (L.accessory === "apron") u += S.path(`M${-hw * 0.7},${shY + 34} L${hw * 0.7},${shY + 34} L${hw * 0.85},${c.tb - 8} L${-hw * 0.85},${c.tb - 8} Z`, X.col(L.apron_color, "#f4efe6"), { stroke: "#cfc7ba", "stroke-width": 2 }) +
         S.path(`M${-hw * 0.6},${shY + 34} Q0,${shY - 30} ${hw * 0.6},${shY + 34}`, "none", { stroke: "#cfc7ba", "stroke-width": 4 });
       if (L.accessory === "scarf") u += S.path(`M-30,${shY - 6} Q0,${shY + 18} 30,${shY - 6} L24,${shY + 70} L12,${shY + 66} L14,${shY + 12} Z`, X.col(L.scarf_color, "#c9a24a"));
+      if (L.accessory === "shawl") {
+        const sc = X.col(L.scarf_color || L.trim_color, "#6e5a4f"), sd = shade(sc, -0.22), lag = FS.anat && FS.anat.clothLag ? FS.anat.clothLag(T, a._seed, 1.3, 3.2) : 0;
+        u += S.path(`M${-hw - 6},${shY + 2} Q0,${shY - 12} ${hw + 6},${shY + 2} L${hw + 10},${hipY - 24} Q0,${hipY + 8} ${-hw - 10},${hipY - 18} Z`, sc, { stroke: sd, "stroke-width": 1.2 });
+        u += S.path(`M${-hw + 2},${shY + 16} Q0,${shY + 46} ${hw - 2},${shY + 16}`, "none", { stroke: sd, "stroke-width": 2, opacity: 0.55 });
+        u += S.path(`M${hw - 16},${shY + 18} Q${hw + 6 + lag},${hipY} ${hw + 2 + lag * 1.4},${hipY + 62}`, "none", { stroke: sc, "stroke-width": 24, "stroke-linecap": "round" });
+      }
       if (L.accessory === "dupatta" || L.accessory === "orna") u += FD.salwar(Object.assign({}, c, { trim: X.col(L.scarf_color || L.trim_color, R.trim) }));
       if (L.accessory === "necklace") u += S.path(`M-22,${shY - 4} Q0,${shY + 30} 22,${shY - 4}`, "none", { stroke: GOLD, "stroke-width": 4 }) + S.circ(0, shY + 24, 6, "#b8302a");
       if (L.accessory === "medals") u += [0, 1, 2].map((i) => S.circ(-hw * 0.5 + i * 13, shY + 50, 6, GOLD) + S.rect(-hw * 0.5 + i * 13 - 4, shY + 34, 8, 12, ["#b8402e", "#2f6f9f", "#3f8f5a"][i])).join("");
@@ -710,7 +734,20 @@
     const emo = em ? FS.props.emote(em, 20, hy - 50 * hk, ctx, a) : "";
     let s = "";
     if (!a._noShadow) s += S.ell(x, G + 2, 74 * k, 12 * k, "rgba(60,40,20,0.16)");
-    let g = S.g(b, { transform: `translate(${f(x)},${f(G + hop)}) scale(${f(fc * k)},${f(k)})` });
+    let gAttr = { transform: `translate(${f(x)},${f(G + hop)}) scale(${f(fc * k)},${f(k)})` };
+    let effBlur = a.blur_px || 0;
+    if (a.rack_blur_from != null && a.rack_blur_to != null) {
+      effBlur = lerp(a.rack_blur_from, a.rack_blur_to, prog(t, a.rack_at || (D * 0.45), 0.5, "io"));
+    }
+    if (effBlur > 0.15) {
+      a._effBlur = effBlur;
+      const bid = `ab_${a._seed}_${Math.round(effBlur * 10)}`;
+      s += `<defs><filter id="${bid}" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="${f(effBlur)}"/></filter></defs>`;
+      gAttr.filter = `url(#${bid})`;
+    } else if (FS.STYLE_MODE === "lineless" && !a._isNPC) {
+      gAttr.filter = "url(#v8_papercut)";
+    }
+    let g = S.g(b, gAttr);
     if (L.aura === "hologram") g = S.g(g, { opacity: f(0.72 + 0.12 * Math.sin(T * 13)) });
     s += g;
     if (emo) s += S.g(emo, { transform: `translate(${f(x)},${f(G + hop)}) scale(${f(fc * k)},${f(k)})` });

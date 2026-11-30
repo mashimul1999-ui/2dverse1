@@ -300,7 +300,7 @@ Left hand: `shield`, `shield_round`, `shield_roman`, `shield_greek`, `shield_kni
 
 Poses: stand, sit, walk, kneel, sit_ground, lie, float, fly, ride
 
-Actions: idle, talk, show, explain, phone, phone_look, hold, give, point, wave, think, shrug, facepalm, celebrate, cheer, drink, cross_arms, write, type, read, cry, cook, serve, clap, hands_up, sleep, nod, shake, walk, run, march, attack, block, salute, bow, present, cast, throw, dig, eat, dance, lift, greet, fly, sword_raise, pray, pull, push, fish, scared_hide, jump
+Actions: idle, talk, show, explain, phone, phone_look, hold, give, point, wave, think, shrug, facepalm, plead_hands, sip_teacup, finger_lecture, lap_clasp, hand_on_chest, phone_ear, over_shoulder_study, celebrate, cheer, drink, cross_arms, write, type, read, cry, cook, serve, clap, hands_up, sleep, nod, shake, walk, run, march, attack, block, salute, bow, present, cast, throw, dig, eat, dance, lift, greet, fly, sword_raise, pray, pull, push, fish, scared_hide, jump
 
 Animal actions: idle, walk, run, sit, lie, sleep, eat, roar, attack, fire, talk, fly
 
@@ -333,6 +333,7 @@ Emotes: sweat, heart, question, exclaim, idea, anger, zzz, sparkle, music, think
 | `vs` | two columns side by side: left_label, right_label, left_icon, right_icon, items (points, alternating left/right) |
 | `quote` | quote card: text, subtitle (author) |
 | `title_card` | maroon title / chapter / book card: kicker (author or series), title, number (e.g. LAW 05 / EPISODE 3), subtitle, label (small lead line) |
+| `outro_credit` | {kicker, title, subtitle} (subtle editorial book/bias attribution at the end) |
 | `lesson_card` | maroon final card: text (the one-line lesson or ending), subtitle (small line), label (follow invite) |
 | `map` | animated historical map: title, year, items (highlighted countries/empires of that year) |
 
@@ -342,4 +343,4 @@ Shots: wide, medium, close, extreme, establishing. Moves: push_in, pull_out, pan
 
 ## Sound effects
 
-whoosh, swoosh_down, glass_break, impact, knock, footsteps, thud, pop, ding, chime, riser, typing, shutter, click, heartbeat, boing, record_scratch, beep, glitch, buzz, tick, applause - plus your own files in `assets/sfx/` (matched by file name).
+whoosh, swoosh_down, glass_break, impact, knock, footsteps, thud, sub_thud, paper_slide, pen_scribble, teacup_clink, red_mark, door_creak, pop, ding, chime, riser, typing, shutter, click, heartbeat, boing, record_scratch, beep, glitch, buzz, tick, applause - plus your own files in `assets/sfx/` (matched by file name).

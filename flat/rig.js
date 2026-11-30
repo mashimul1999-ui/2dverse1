@@ -40,7 +40,11 @@
     const age = L.age_group;
     const C = FS.wardrobe.costume(L.species === "robot" && !L.costume ? "robot_body" : costumeName);
     const scale = (a.scale || 1) * (L.height || 1) * ({ child: 0.6, teen: 0.88, adult: 1, elder: 0.97 }[age] || 1);
-    const headK = ({ child: 1.32, teen: 1.08, adult: 1, elder: 1 }[age] || 1) * (L.species === "alien" ? 1.25 : 1);
+    const lineless = FS.STYLE_MODE === "lineless";
+    const headBase = lineless
+      ? ({ child: 1.12, teen: 0.94, adult: 0.87, elder: 0.86 }[age] || 0.87)
+      : ({ child: 1.32, teen: 1.08, adult: 1, elder: 1 }[age] || 1);
+    const headK = headBase * (L.species === "alien" ? 1.25 : 1);
     const build = ({ slim: 0.86, average: 1, heavy: 1.24, muscular: 1.16 }[L.build] || 1) * (C.bulky || 1);
     const main = col(L.top_color, C.main);
     return {
@@ -135,6 +139,13 @@
         break;
       }
       case "cross_arms": near = [48, 62]; far = [56, 58]; break;
+      case "plead_hands": near = [66, 22 + 3 * sn(0, 3.2)]; far = [60, 22 + 3 * sn(0, 3.2)]; headTilt = 7; break;
+      case "sip_teacup": { const c = (T + ph) % 4.0, k2 = c < 0.7 ? prog(c, 0, 0.7, "io") : c < 1.8 ? 1 : 1 - prog(c, 1.8, 0.7, "io"); near = [lerp(88, 46, k2), lerp(68, -54, k2)]; far = [68, 76]; break; }
+      case "finger_lecture": near = [132, -16 + 10 * sn(0, 2.2)]; far = [32, 86]; headTilt = -3; break;
+      case "lap_clasp": near = [62, 104]; far = [54, 106]; headTilt = 2; break;
+      case "hand_on_chest": near = [34, 24]; far = [18, 126]; headTilt = 4; break;
+      case "phone_ear": near = [12, -62]; far = [24, 120]; headTilt = -4; break;
+      case "over_shoulder_study": near = [108 + 5 * sn(0, 4.5), 72]; far = [96 + 4 * sn(2, 4.8), 76]; lookDown = 1; headTilt = 10; break;
       case "write": near = [104 + 6 * sn(0, 3), 68 + 3 * sn(1, 5)]; lookDown = 1; headTilt = 10; break;
       case "type": near = [112 + 4 * sn(0, 6), 66]; far = [100 + 4 * sn(2, 6.5), 70]; lookDown = 0.7; headTilt = 6; break;
       case "read": near = [84, 10]; far = [74, 16]; lookDown = 1; headTilt = 8; break;

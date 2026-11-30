@@ -73,6 +73,60 @@
       "file": "backgrounds/tailor_shop_day.json",
       "image_file": "",
       "created": "2026-11-29"
+    },
+    "bangla_living_room_day": {
+      "asset_id": "bangla_living_room_day",
+      "archetype": "bangla_living_room",
+      "culture": "bangladesh_middle_class",
+      "time": "day",
+      "file": "backgrounds/bangla_living_room_day.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "bangla_living_room_night": {
+      "asset_id": "bangla_living_room_night",
+      "archetype": "bangla_living_room",
+      "culture": "bangladesh_middle_class",
+      "time": "night",
+      "file": "backgrounds/bangla_living_room_night.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "relative_veranda_day": {
+      "asset_id": "relative_veranda_day",
+      "archetype": "relative_veranda",
+      "culture": "bangladesh_middle_class",
+      "time": "day",
+      "file": "backgrounds/relative_veranda_day.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "night_study_desk_night": {
+      "asset_id": "night_study_desk_night",
+      "archetype": "night_study_desk",
+      "culture": "bangladesh_middle_class",
+      "time": "night",
+      "file": "backgrounds/night_study_desk_night.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "collapsible_gate_day": {
+      "asset_id": "collapsible_gate_day",
+      "archetype": "collapsible_gate",
+      "culture": "bangladesh_middle_class",
+      "time": "day",
+      "file": "backgrounds/collapsible_gate_day.json",
+      "image_file": "",
+      "created": "2026-11-29"
+    },
+    "night_bedroom_night": {
+      "asset_id": "night_bedroom_night",
+      "archetype": "night_bedroom",
+      "culture": "bangladesh_middle_class",
+      "time": "night",
+      "file": "backgrounds/night_bedroom_night.json",
+      "image_file": "",
+      "created": "2026-11-29"
     }
   },
   "props": {

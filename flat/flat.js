@@ -14,6 +14,7 @@
   const FS = (window.FS = {});
   FS.GROUND = 1300;
   FS.FPS = 30;
+  FS.STYLE_MODE = "lineless"; // v8 default: lineless editorial paper-cut style ("classic" for thick outlines)
 
   // ------------------------------------------------------------------ palettes
   const BASE = {
@@ -115,8 +116,8 @@
   /** Frame size in world units for a shot type, by aspect ratio */
   function shotWidth(shot) {
     const tbl = portrait
-      ? { wide: 840, establishing: 1150, medium: 660, close: 500, extreme: 300, full: 840 }
-      : { wide: 1500, establishing: 1950, medium: 1100, close: 800, extreme: 480, full: 1500 };
+      ? { wide: 840, establishing: 1150, medium: 660, close: 500, ots: 520, extreme: 300, full: 840 }
+      : { wide: 1500, establishing: 1950, medium: 1100, close: 800, ots: 820, extreme: 480, full: 1500 };
     return tbl[shot] || tbl.wide;
   }
   function actorById(id) { return (spec.actors || []).find((a) => a.id === id); }
@@ -235,18 +236,78 @@
         background: dark ? "rgba(255,255,255,0.06)" : "rgba(241,236,226,0.72)" });
       ui.appendChild(h);
     }
-    // time / place tag pill "• today"
+    // v8 Dark-Emerald Bookmark Ribbon for time jumps (e.g., "◀◀ ৪ দিন আগে", "▶▶ এক মাস পর")
     if (spec.tag && spec.tag.text) {
       const g = document.createElement("div");
       g.className = "a sans";
       g.id = "tag";
-      const icon = spec.tag.icon ? FS.icon(spec.tag.icon, px(24), inkTop) : `<span style="display:inline-block;width:${px(11)}px;height:${px(11)}px;border-radius:50%;background:${P.accent};opacity:.75;vertical-align:middle"></span>`;
-      g.innerHTML = `${icon}<span style="margin-left:${px(10)}px;vertical-align:middle">${esc(spec.tag.text)}</span>`;
-      Object.assign(g.style, { left: "50%", top: px(portrait ? 150 : 96) + "px", transform: "translateX(-50%)", color: inkTop,
-        fontSize: px(27) + "px", fontWeight: 500, padding: `${px(6)}px ${px(26)}px`, borderRadius: px(40) + "px",
-        border: `${px(2)}px solid ${dark ? "rgba(255,255,255,.18)" : "rgba(42,36,33,.12)"}`, whiteSpace: "nowrap",
-        background: dark ? "rgba(255,255,255,0.05)" : "rgba(241,236,226,0.75)" });
+      const txt = String(spec.tag.text);
+      const isJump = /আগে|পর|ago|later|বছর|দিন|মাস|ঘণ্টা/i.test(txt);
+      const prefix = isJump && !/^[◀▶]/.test(txt) ? (/আগে|ago/i.test(txt) ? "◀◀ " : "▶▶ ") : "";
+      g.innerHTML = `<span style="vertical-align:middle">${esc(prefix + txt)}</span>`;
+      Object.assign(g.style, {
+        left: portrait ? px(38) + "px" : px(46) + "px", top: px(portrait ? 118 : 54) + "px",
+        color: "#f4f1ea", fontSize: px(27) + "px", fontWeight: 700,
+        padding: `${px(8)}px ${px(24)}px`, borderRadius: px(10) + "px",
+        borderLeft: `${px(6)}px solid #ffd466`, whiteSpace: "nowrap",
+        background: "rgba(22, 68, 58, 0.94)", boxShadow: `0 ${px(6)}px ${px(18)}px rgba(0,0,0,.28)`
+      });
       ui.appendChild(g);
+    }
+    // v8 Live Ticking Deadline / Stakes Pill (top-right, e.g., "⏳ আর ৩ ঘণ্টা" or "✅ ফর্ম জমা ✓")
+    if (spec.deadline && (spec.deadline.text || typeof spec.deadline === "string")) {
+      const dlText = typeof spec.deadline === "string" ? spec.deadline : spec.deadline.text;
+      const done = /✓|জমা|done|complete|won/i.test(dlText);
+      const dl = document.createElement("div");
+      dl.className = "a sans";
+      dl.id = "deadline";
+      dl.textContent = dlText;
+      Object.assign(dl.style, {
+        right: portrait ? px(36) + "px" : px(46) + "px", top: px(portrait ? 118 : 54) + "px",
+        background: done ? "rgba(24, 118, 76, 0.95)" : "rgba(184, 42, 34, 0.94)",
+        color: "#ffffff", fontSize: px(25) + "px", fontWeight: 700,
+        padding: `${px(8)}px ${px(22)}px`, borderRadius: px(32) + "px",
+        border: `${px(2)}px solid rgba(255,255,255,0.28)`, whiteSpace: "nowrap",
+        boxShadow: `0 ${px(6)}px ${px(18)}px rgba(0,0,0,.32)`
+      });
+      ui.appendChild(dl);
+    }
+    // v8 Beats 1-3 Cold-Open Hook Banner + Dual Stat Pills
+    if (spec.hook_banner) {
+      const hb = document.createElement("div");
+      hb.className = "a sans";
+      hb.id = "hook_banner";
+      hb.innerHTML = highlight(String(spec.hook_banner), (spec.caption && spec.caption.highlight) || []);
+      Object.assign(hb.style, {
+        left: "50%", top: px(portrait ? 196 : 112) + "px", transform: "translateX(-50%)",
+        maxWidth: (W * 0.88) + "px", textAlign: "center",
+        background: "rgba(22, 26, 25, 0.86)", color: "#ffffff",
+        fontSize: px(36) + "px", fontWeight: 700, lineHeight: 1.24,
+        padding: `${px(12)}px ${px(30)}px`, borderRadius: px(16) + "px",
+        borderBottom: `${px(4)}px solid #ffd466`, boxShadow: `0 ${px(8)}px ${px(24)}px rgba(0,0,0,.35)`
+      });
+      ui.appendChild(hb);
+    }
+    if (Array.isArray(spec.stat_pills) && spec.stat_pills.length) {
+      const spw = document.createElement("div");
+      spw.className = "a sans";
+      spw.id = "stat_pills";
+      Object.assign(spw.style, {
+        left: "50%", top: (H * (portrait ? 0.69 : 0.72)) + "px", transform: "translateX(-50%)",
+        display: "flex", gap: px(14) + "px", justifyContent: "center", flexWrap: "nowrap"
+      });
+      spec.stat_pills.slice(0, 2).forEach((st, idx) => {
+        const pill = document.createElement("div");
+        pill.textContent = st;
+        Object.assign(pill.style, {
+          background: idx === 0 ? "rgba(22, 68, 58, 0.92)" : "rgba(184, 42, 34, 0.92)",
+          color: "#ffffff", fontSize: px(24) + "px", fontWeight: 700, whiteSpace: "nowrap",
+          padding: `${px(8)}px ${px(20)}px`, borderRadius: px(28) + "px",
+          boxShadow: `0 ${px(4)}px ${px(14)}px rgba(0,0,0,.28)`
+        });
+        spw.appendChild(pill);
+      });
+      ui.appendChild(spw);
     }
     // headline text at the top of the scene ("3 months." with icons popping in)
     if (spec.headline && spec.headline.text) {
@@ -270,13 +331,36 @@
       const sp = spec.caption.speaker ? `<div style="font-size:${px(24)}px;font-weight:600;color:${P.accent};opacity:.9;margin-bottom:${px(2)}px;line-height:1.2">• ${esc(spec.caption.speaker)}</div>` : "";
       const q = spec.caption.speaker || spec.caption.quote;
       if (q) spec.caption.text = String(spec.caption.text).trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, "");
-      c.innerHTML = sp + `<div class="ct">${q ? "“" : ""}${highlight(spec.caption.text, spec.caption.highlight)}${q ? "”" : ""}</div>`;
-      const style = spec.caption_style || "card";
-      Object.assign(c.style, { left: "50%", transform: "translateX(-50%)", maxWidth: (W * (portrait ? 0.86 : 0.7)) + "px",
-        textAlign: "center", color: cardInk, fontWeight: 600, lineHeight: 1.38, padding: `${px(20)}px ${px(36)}px`,
-        borderRadius: px(22) + "px", background: P.card, boxShadow: `0 ${px(6)}px ${px(24)}px rgba(60,40,20,.13)`,
-        top: (H * (portrait ? 0.775 : 0.82)) + "px", width: "max-content" });
-      if (style === "plain") Object.assign(c.style, { background: "transparent", boxShadow: "none" });
+      const hasWordTiming = Array.isArray(spec.words) && spec.words.length > 0 && spec.kinetic_words !== false;
+      const capHtml = hasWordTiming
+        ? String(spec.caption.text).split(/(\s+)/).map((tok) => {
+            if (!tok.trim()) return tok;
+            const isHl = (spec.caption.highlight || []).some((h) => h && tok.includes(h.split(/\s+/)[0]));
+            return `<span class="kw${isHl ? " hl" : ""}" style="display:inline-block;transition:none">${esc(tok)}</span>`;
+          }).join("")
+        : highlight(spec.caption.text, spec.caption.highlight);
+      c.innerHTML = sp + `<div class="ct">${q ? "“" : ""}${capHtml}${q ? "”" : ""}</div>`;
+      const style = spec.caption_style || "pill";
+      if (style === "pill") {
+        // v8 Cinema Drama compact floating charcoal pill (gold accent highlights, crisp legibility over any scene)
+        ui.style.setProperty("--accent", "#ffd466");
+        Object.assign(c.style, {
+          left: "50%", transform: "translateX(-50%)", maxWidth: (W * (portrait ? 0.86 : 0.68)) + "px",
+          textAlign: "center", color: "#f9f6ef", fontWeight: 700, lineHeight: 1.32,
+          padding: `${px(15)}px ${px(30)}px`, borderRadius: px(28) + "px",
+          background: "rgba(20, 24, 22, 0.88)", border: `${px(2)}px solid rgba(255,255,255,0.12)`,
+          boxShadow: `0 ${px(8)}px ${px(26)}px rgba(0,0,0,.36)`,
+          top: (H * (portrait ? 0.79 : 0.83)) + "px", width: "max-content"
+        });
+      } else {
+        Object.assign(c.style, {
+          left: "50%", transform: "translateX(-50%)", maxWidth: (W * (portrait ? 0.86 : 0.7)) + "px",
+          textAlign: "center", color: cardInk, fontWeight: 600, lineHeight: 1.38, padding: `${px(20)}px ${px(36)}px`,
+          borderRadius: px(22) + "px", background: P.card, boxShadow: `0 ${px(6)}px ${px(24)}px rgba(60,40,20,.13)`,
+          top: (H * (portrait ? 0.775 : 0.82)) + "px", width: "max-content"
+        });
+        if (style === "plain") Object.assign(c.style, { background: "transparent", boxShadow: "none" });
+      }
       ui.appendChild(c);
       const ct = c.querySelector(".ct");
       ct.style.maxWidth = (W * (portrait ? 0.74 : 0.6)) + "px";
@@ -430,6 +514,20 @@
       const k = prog(t, st, 0.3);
       cap.style.opacity = k * fadeOut;
       cap.style.transform = `translateX(-50%) translateY(${f((1 - k) * px(18))}px)`;
+      if (Array.isArray(spec.words) && spec.words.length) {
+        const kws = cap.querySelectorAll(".kw");
+        if (kws.length) {
+          let activeIdx = -1;
+          for (let wi = 0; wi < spec.words.length; wi++) {
+            if (t >= spec.words[wi][0] - 0.04 && t <= spec.words[wi][1] + 0.08) { activeIdx = wi; break; }
+          }
+          kws.forEach((el, idx) => {
+            const on = idx === activeIdx;
+            el.style.transform = on ? "scale(1.08)" : "scale(1)";
+            if (!el.classList.contains("hl")) el.style.color = on ? "#ffe28a" : "";
+          });
+        }
+      }
     }
     const b = $("bubble");
     if (b) {
@@ -535,6 +633,7 @@
     P = FS.palette(s.palette || "warm_paper");
     if (s.colors) Object.assign(P, s.colors);
     FS.P = P;
+    FS.STYLE_MODE = s.style_mode || "lineless";
     FS.ASSETS = s.assets || {};
     FS.W = W; FS.H = H; FS.portrait = portrait;
     s.duration = Math.max(0.2, s.duration || 3);
@@ -691,6 +790,22 @@
     Object.assign(grade.style, { width: W + "px", height: H + "px", left: 0, top: 0, pointerEvents: "none" });
     const fade = $("fade");
     Object.assign(fade.style, { width: W + "px", height: H + "px", left: 0, top: 0, background: s.fade_color || P.bg, opacity: 0 });
+    // v9 Persistent SVG DOM scaffolding (avoids re-parsing static story backgrounds 30x/sec)
+    const worldEl = $("world");
+    worldEl.innerHTML = `<defs><filter id="v8_papercut" x="-12%" y="-12%" width="124%" height="124%"><feDropShadow dx="2" dy="4" stdDeviation="3.5" flood-color="#1e140e" flood-opacity="0.16"/></filter></defs><g id="fs-bg-far"></g><g id="fs-bg-mid"></g><g id="fs-dyn"></g>`;
+    const sBgMap = (FS.ASSETS && FS.ASSETS.story_backgrounds) || {};
+    const sBg = (!s.bg_color && s.bg_asset_id && sBgMap[s.bg_asset_id]) ? sBgMap[s.bg_asset_id] : null;
+    spec._cachedStoryBg = false;
+    if (sBg && !s.insert && !s.backdrop && !(typeof s.dof === "number" && s.dof > 0)) {
+      const farNode = $("fs-bg-far"), midNode = $("fs-bg-mid");
+      if (farNode && midNode) {
+        farNode.innerHTML = sBg.image_uri
+          ? `<image href="${esc(sBg.image_uri)}" x="-200" y="150" width="2400" height="1350" preserveAspectRatio="xMidYMid slice"/>`
+          : (sBg.layers && sBg.layers.bg_far) || "";
+        midNode.innerHTML = (sBg.layers && sBg.layers.bg_mid) || "";
+        spec._cachedStoryBg = true;
+      }
+    }
     buildUI();
     FS.seek(0);
   };
@@ -746,6 +861,32 @@
     const world = $("world");
     world.setAttribute("viewBox", `${f(cam.cx - cam.w / 2)} ${f(cam.cy - cam.h / 2)} ${f(cam.w)} ${f(cam.h)}`);
     const ctx = { t, T, P, cam, spec: s, frame: Math.round(t * FS.FPS) };
+    const papercutDefs = `<defs><filter id="v8_papercut" x="-12%" y="-12%" width="124%" height="124%"><feDropShadow dx="2" dy="4" stdDeviation="3.5" flood-color="#1e140e" flood-opacity="0.16"/></filter></defs>`;
+    // v8 Macro POV / Top-Down Story Insert Shot (takes full frame with subtle push-in)
+    if (s.insert && s.insert.kind && FS.inserts && FS.inserts.draw) {
+      const iCamW = portrait ? 1020 : 1780;
+      const iCamH = (iCamW * H) / W;
+      const zoomK = lerp(1.04, 0.96, prog(t, 0, s.duration, "sine"));
+      const rw = iCamW * zoomK, rh = iCamH * zoomK;
+      world.setAttribute("viewBox", `${f(1000 - rw / 2)} ${f(1000 - rh / 2)} ${f(rw)} ${f(rh)}`);
+      let iOut = papercutDefs + FS.inserts.draw(s.insert, ctx);
+      if (s.backdrop) {
+        iOut = `<defs><filter id="bdb" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${f((3.2 * rw) / W)}"/></filter></defs><g filter="url(#bdb)">${iOut}</g>` +
+          S.rect(0, 0, 2000, 2000, s.bg_dim_color || "#141012", { opacity: s.bg_dim || 0.42 });
+      }
+      world.innerHTML = iOut;
+      const grade = $("grade");
+      const vigA = typeof s.vignette_strength === "number" ? clamp(s.vignette_strength, 0.08, 0.38) : 0.16;
+      grade.style.background = `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 56%, rgba(30,20,14,${f(vigA)}) 100%), url(${noiseURL})`;
+      world.style.filter = s.flashback ? "sepia(0.18) saturate(0.88) brightness(0.96)" : "none";
+      uiAt(t, cam);
+      const fade = $("fade");
+      let fo = 0;
+      if (s.fade_in) fo = Math.max(fo, 1 - prog(t, 0, 0.6, "io"));
+      if (s.fade_out) fo = Math.max(fo, prog(t, s.duration - 0.6, 0.6, "io"));
+      fade.style.opacity = fo;
+      return;
+    }
     const set = s.set || { name: "paper" };
     const storyBgMap = (FS.ASSETS && FS.ASSETS.story_backgrounds) || {};
     const storyBg = (!s.bg_color && s.bg_asset_id && storyBgMap[s.bg_asset_id]) ? storyBgMap[s.bg_asset_id] : null;
@@ -757,6 +898,8 @@
       out = thumbBackdrop(s, cam, T);
     } else if (storyBg && storyBg.image_uri) {
       out = `<image href="${esc(storyBg.image_uri)}" x="-200" y="150" width="2400" height="1350" preserveAspectRatio="xMidYMid slice"/>`;
+    } else if (spec._cachedStoryBg) {
+      out = "";
     } else if (storyBg && storyBg.layers && storyBg.layers.bg_far) {
       out = S.g(storyBg.layers.bg_far, { transform: `translate(${f(-camDx * 0.14)},0)` });
     } else {
@@ -781,7 +924,9 @@
     }
     // LAYER 2: Midground Set & Back Architecture (story-accurate layered bg_mid or procedural sets.mid)
     if (!s.bg_color) {
-      if (storyBg && storyBg.layers && storyBg.layers.bg_mid) {
+      if (spec._cachedStoryBg) {
+        // already mounted in persistent #fs-bg-mid
+      } else if (storyBg && storyBg.layers && storyBg.layers.bg_mid) {
         out += S.g(storyBg.layers.bg_mid, { transform: `translate(${f(-camDx * 0.04)},0)` });
       } else {
         out += FS.sets.mid(set, ctx);
@@ -855,8 +1000,22 @@
       out = `<defs><filter id="bdb" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${f((3.5 * cam.w) / W)}"/></filter></defs><g filter="url(#bdb)">${out}</g>`;
       out += S.rect(cam.cx - cam.w, cam.cy - cam.h, cam.w * 2, cam.h * 2, s.bg_dim_color || "#141012", { opacity: s.bg_dim || 0.45 });
     }
+    // v9 Over-the-Shoulder (ots) cinematic foreground blurred shoulder framing
+    if (shot === "ots") {
+      const otsSide = ((s.camera || {}).ots_side === "right") ? 1 : -1;
+      const sx = cam.cx + otsSide * cam.w * 0.44, sy = cam.cy + cam.h * 0.42;
+      out += `<defs><filter id="ots_bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f((14 * cam.w) / W)}"/></filter></defs>` +
+        S.g(S.circ(sx, sy - cam.h * 0.24, cam.w * 0.14, "#1e1a18") + S.ell(sx + otsSide * cam.w * 0.04, sy + cam.h * 0.06, cam.w * 0.28, cam.h * 0.26, "#2b2522"), { filter: "url(#ots_bl)", opacity: 0.92 });
+    }
     if (s.weather) out += weather(s.weather, cam, T);
-    world.innerHTML = out;
+    const dynNode = $("fs-dyn"), farNode = $("fs-bg-far"), midNode = $("fs-bg-mid");
+    if (spec._cachedStoryBg && dynNode && farNode && midNode) {
+      farNode.setAttribute("transform", `translate(${f(-camDx * 0.14)},0)`);
+      midNode.setAttribute("transform", `translate(${f(-camDx * 0.04)},0)`);
+      dynNode.innerHTML = out;
+    } else {
+      world.innerHTML = papercutDefs + out;
+    }
     // colour grade (flashback = faded grey memory + vignette)
     const grade = $("grade");
     if (s.flashback) {

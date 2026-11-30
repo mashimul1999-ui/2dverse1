@@ -28,8 +28,9 @@
    *  small fabric folds at the joint (opt.folds). Never see-through: the shading is clipped to the limb. */
   let LID = 0;
   A.limb = function (p0, p1, p2, r0, r1, r2, fill, opt = {}) {
-    const line = opt.outline || shade(fill, -0.34);
-    const ow = opt.ow != null ? opt.ow : 2.3;
+    const lineless = opt.lineless != null ? opt.lineless : (FS.STYLE_MODE === "lineless");
+    const line = opt.outline || shade(fill, lineless ? -0.24 : -0.34);
+    const ow = opt.ow != null ? opt.ow : (lineless ? 0 : 2.3);
     const d1 = A.capsule(p0, p1, r0, r1), d2 = A.capsule(p1, p2, r1 * 0.98, r2);
     const jd = `M${f(p1[0] - r1 * 0.97)},${f(p1[1])} a${f(r1 * 0.97)},${f(r1 * 0.97)} 0 1 0 ${f(r1 * 1.94)},0 a${f(r1 * 0.97)},${f(r1 * 0.97)} 0 1 0 ${f(-r1 * 1.94)},0 Z`;
     let s = "";
@@ -78,7 +79,11 @@
     thumbs_up: { spread: 0, gap: 0.4, curl: [92, 100, 70], k: [1, 1, 1, 1], tAng: 92, tCurl: [0, 0] },
     chin: { spread: 0, gap: 0.4, curl: [80, 90, 66], k: [0.45, 1, 1, 1], tAng: 24, tCurl: [26, 30] },
     pinch: { spread: 2, gap: 0.7, curl: [34, 42, 28], k: [1.1, 1.3, 1.4, 1.5], tAng: 30, tCurl: [24, 20] },
-    rest_on: { spread: 2, gap: 0.5, curl: [6, 8, 4], k: [1, 1, 1, 1.1], tAng: 30, tCurl: [6, 6] }
+    rest_on: { spread: 2, gap: 0.5, curl: [6, 8, 4], k: [1, 1, 1, 1.1], tAng: 30, tCurl: [6, 6] },
+    plead: { spread: 1, gap: 0.45, curl: [5, 7, 4], k: [1, 1, 1, 1], tAng: 12, tCurl: [4, 4] },
+    teacup: { spread: 4, gap: 0.65, curl: [48, 56, 36], k: [0.65, 0.95, 1.15, 0.4], tAng: 28, tCurl: [14, 12] },
+    lecture: { spread: 0, gap: 0.4, curl: [88, 96, 68], k: [0, 1, 1, 1], tAng: 24, tCurl: [28, 32] },
+    chest_press: { spread: 2, gap: 0.6, curl: [12, 16, 10], k: [0.9, 1, 1.08, 1.15], tAng: 22, tCurl: [8, 8] }
   };
   /** blend two poses (k = 0..1) - poses are just numbers, so hands move smoothly */
   A.mixPose = function (p, q, k) {
@@ -124,7 +129,8 @@
     const col = o.glove || o.skin, line = shade(col, -0.38), dark = shade(col, -0.16), sep = shade(col, -0.26);
     const pl = 21 * k, pw = 22 * k;
     const y = (v) => v * sd;
-    const ow = 2.2 * Math.max(0.75, k);
+    const lineless = FS.STYLE_MODE === "lineless";
+    const ow = (lineless ? 0.8 : 2.2) * Math.max(0.75, k);
     const palm = `M${f(-3 * k)},${f(y(-pw * 0.36))} C${f(pl * 0.3)},${f(y(-pw * 0.56))} ${f(pl * 0.75)},${f(y(-pw * 0.6))} ${f(pl)},${f(y(-pw * 0.5))} ` +
       `C${f(pl + 3 * k)},${f(y(-pw * 0.2))} ${f(pl + 3 * k)},${f(y(pw * 0.25))} ${f(pl)},${f(y(pw * 0.48))} ` +
       `C${f(pl * 0.6)},${f(y(pw * 0.62))} ${f(pl * 0.15)},${f(y(pw * 0.58))} ${f(-3 * k)},${f(y(pw * 0.36))} Z`;

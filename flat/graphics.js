@@ -539,7 +539,26 @@
     };
   };
 
-  gfx.TEMPLATES = Object.keys(T);
+
+  // ---------------------------------------------------------------- outro_credit (v8 subtle book/psychology credit at end)
+  T.outro_credit = (g, box, E) => {
+    const { px } = E;
+    const wrap = div(box.el, {
+      left: "50%", bottom: px(E.portrait ? 260 : 120) + "px", transform: "translateX(-50%)",
+      width: (E.W * (E.portrait ? 0.88 : 0.62)) + "px",
+      background: "rgba(20, 26, 24, 0.90)", border: `${px(2)}px solid rgba(216,165,74,0.55)`,
+      borderRadius: px(18) + "px", padding: `${px(20)}px ${px(30)}px`, textAlign: "center",
+      boxShadow: `0 ${px(10)}px ${px(32)}px rgba(0,0,0,0.42)`, backdropFilter: "blur(6px)"
+    }, "");
+    const kicker = g.kicker ? `<div style="font-size:${px(22)}px;letter-spacing:0.06em;color:#ffd466;font-weight:700;margin-bottom:${px(4)}px">${esc(g.kicker)}</div>` : "";
+    const title = `<div style="font-size:${px(34)}px;color:#ffffff;font-weight:700;line-height:1.25">${esc(g.title || g.text || "")}</div>`;
+    const sub = g.subtitle ? `<div style="font-size:${px(24)}px;color:#d6cfc2;font-weight:500;margin-top:${px(6)}px">${esc(g.subtitle)}</div>` : "";
+    wrap.innerHTML = kicker + title + sub;
+    wrap.dataset.base = "translateX(-50%)";
+    return (t) => { appear(wrap, prog(t, 0.15, 0.55, "out"), 24); };
+  };
+
+    gfx.TEMPLATES = Object.keys(T);
 
   gfx.build = function (spec, ui, E) {
     upd = null;
