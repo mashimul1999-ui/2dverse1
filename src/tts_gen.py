@@ -46,13 +46,13 @@ import voice_engines as VE  # noqa: E402
 # emotion: (rate %, pitch Hz, volume %) - only gentle speed/volume changes for the Microsoft voices: pitch shifting is what made
 # voices sound robotic, so it is no longer used (Gemini voices act emotions for real instead).
 PROSODY = {
-    "neutral": (0, 0, 0), "happy": (3, 0, 0), "excited": (7, 0, 6), "amused": (2, 0, 0), "laughing": (5, 0, 4),
-    "sad": (-8, 0, -6), "crying": (-8, 0, -6), "angry": (4, 0, 10), "furious": (6, 0, 14),
-    "scared": (6, 0, -4), "terrified": (8, 0, 0), "surprised": (4, 0, 4), "shocked": (2, 0, 6),
-    "confused": (-4, 0, 0), "serious": (-4, 0, 0), "sarcastic": (-5, 0, 0), "whispering": (-6, 0, -25),
-    "worried": (-2, 0, -4), "confident": (0, 0, 5), "tender": (-6, 0, -8), "proud": (2, 0, 5),
-    "disgusted": (-4, 0, 0), "bored": (-10, 0, -6), "nervous": (6, 0, -4), "hopeful": (0, 0, 0),
-    "shouting": (4, 0, 18), "mysterious": (-8, 0, -6),
+    "neutral": (-2, 0, 0), "happy": (2, 2, 2), "excited": (6, 3, 6), "amused": (1, 1, 0), "laughing": (4, 2, 4),
+    "sad": (-10, -2, -6), "crying": (-12, -1, -8), "angry": (4, 1, 10), "furious": (6, 2, 14),
+    "scared": (5, 2, -4), "terrified": (7, 3, 0), "surprised": (3, 3, 4), "shocked": (1, 2, 6),
+    "confused": (-5, 1, 0), "serious": (-6, -2, 0), "sarcastic": (-7, -1, 0), "whispering": (-8, -2, -20),
+    "worried": (-5, 0, -4), "confident": (-2, -1, 4), "tender": (-9, -1, -6), "proud": (0, 0, 5),
+    "disgusted": (-5, -2, 0), "bored": (-10, -2, -6), "nervous": (4, 2, -4), "hopeful": (-2, 1, 2),
+    "shouting": (5, 3, 16), "mysterious": (-9, -2, -6),
 }
 PAUSE_AFTER = [("...", 0.38), ("…", 0.38), ("—", 0.18), ("?", 0.22), ("!", 0.2), (".", 0.22), (",", 0.1), (":", 0.15)]
 EFFECTS = {
@@ -219,6 +219,59 @@ def concat_wavs(parts: list[tuple[Path, float]], out: Path) -> None:
     run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listing, "-c:a", "pcm_s16le", out])
 
 
+
+# v9 Ultra-Natural Free Voice Sculpting (makes 100% free Edge Neural & local voices sound warm, distinct & human)
+def split_natural_phrases(text: str, max_words: int = 9) -> list[str]:
+    """Split a long spoken sentence at natural breath boundaries (।, ?, !, —, ..., commas) for lifelike pacing."""
+    t = str(text or "").strip()
+    if not t:
+        return []
+    parts = [p.strip() for p in re.split(r"(?<=[।.!?…])\s+", t) if p.strip()]
+    out: list[str] = []
+    for p in parts:
+        if len(p.split()) > max_words and re.search(r"[,—–;]", p):
+            sub = [s.strip() for s in re.split(r"(?<=[,—–;])\s+", p) if s.strip()]
+            out.extend(sub)
+        else:
+            out.append(p)
+    return out or [t]
+
+
+def character_timbre_af(who: dict | None, is_narrator: bool = False, place: str = "") -> str:
+    """Formant-safe EQ & room-acoustics sculpting so multiple cast members sound genuinely distinct without robotic pitch warp."""
+    filters = [VG.POLISH]
+    if is_narrator or not who:
+        # Deep warm documentary narrator presence
+        filters.append("equalizer=f=135:t=q:w=1.0:g=2.4,equalizer=f=3200:t=q:w=1.4:g=1.2")
+    else:
+        ag = who.get("age_group", "adult")
+        role = f"{who.get('role', '')} {who.get('voice_style', '')} {who.get('name', '')}".lower()
+        if ag == "elder":
+            # Warm aged woodiness + softer top-end
+            filters.append("equalizer=f=140:t=q:w=1.1:g=2.0,equalizer=f=900:t=q:w=1.2:g=1.4,lowpass=f=7600")
+        elif ag in ("teen", "child"):
+            # Brighter youthful clarity
+            filters.append("highpass=f=100,equalizer=f=2400:t=q:w=1.2:g=2.0,equalizer=f=5200:t=q:w=1.4:g=1.2")
+        elif any(w in role for w in ("father", "dad", "abbu", "আব্বু", "boss", "বস", "deep")):
+            filters.append("equalizer=f=125:t=q:w=1.0:g=2.8,equalizer=f=2200:t=q:w=1.5:g=-0.8")
+        elif any(w in role for w in ("mother", "mom", "ammu", "আম্মু", "মা", "tender", "warm")):
+            filters.append("equalizer=f=240:t=q:w=1.2:g=1.6,equalizer=f=3800:t=q:w=1.5:g=-1.0")
+    room = VG.acoustic_filter_for(place)
+    if room:
+        filters.append(room)
+    return ",".join(f for f in filters if f)
+
+
+def drama_tail_seconds(sc: dict) -> float:
+    """Dynamic dramatic pacing: snappy cuts on heated dialogue, emotional breath holds on sad/turning moments."""
+    emo = str(sc.get("emotion") or "neutral").lower()
+    if emo in ("angry", "furious", "shouting", "excited", "nervous"):
+        return 0.16
+    if emo in ("sad", "crying", "tender", "mysterious", "shocked"):
+        return 0.44
+    return 0.28
+
+
 def pause_for(text: str) -> float:
     t = text.rstrip()
     for mark, sec in PAUSE_AFTER:
@@ -234,10 +287,27 @@ async def perform_segment(text: str, emotion: str, voice: str, gender: str, lang
     rate, pitch, vol = r0 + base[0], p0 + base[1], v0 + base[2]
     raw = td / f"seg{idx}.mp3"
     wav = td / f"seg{idx}.wav"
+    cache_sig = f"edge|{voice}|{rate}|{pitch}|{vol}|{text}"
+    cache_key = __import__("hashlib").sha1(cache_sig.encode("utf-8")).hexdigest()[:24]
+    cache_wav = VE.CACHE / f"edge_{cache_key}.wav"
+    cache_wds = VE.CACHE / f"edge_{cache_key}.json"
+    if env("VOICE_CACHE", "on").lower() not in ("off", "0", "false", "no") and cache_wav.exists() and cache_wav.stat().st_size > 2000:
+        shutil.copy(cache_wav, wav)
+        cached_w = []
+        if cache_wds.exists():
+            try:
+                cached_w = [tuple(x) for x in load_json(cache_wds, [])]
+            except Exception:
+                cached_w = []
+        return wav, cached_w, f"edge-tts:{voice}"
     for attempt, v in enumerate(backup_voices(voice, gender, lang)):
         try:
             words = await edge_say(text, v, rate, pitch, vol, raw)
             to_wav(raw, wav, 48000)
+            if env("VOICE_CACHE", "on").lower() not in ("off", "0", "false", "no") and wav.exists():
+                VE.CACHE.mkdir(parents=True, exist_ok=True)
+                shutil.copy(wav, cache_wav)
+                save_json(cache_wds, words)
             return wav, words, f"edge-tts:{v}"
         except Exception as e:
             warn(f"edge-tts {v} failed ({str(e)[:120]})")
@@ -264,8 +334,12 @@ async def voice_scene(sc: dict, who: dict | None, voice: str, lang: str, sem: as
     voice_wav = BUNDLE / f"voice_{sid}.wav"
     words: list[tuple[float, float, str]] = []
     engine, speech = "silent", 0.0
-    segments = [dict(x, text=speech_text.clean(x["text"], lang)) for x in (sc.get("delivery") or [])] or \
+    raw_segs = [dict(x, text=speech_text.clean(x["text"], lang)) for x in (sc.get("delivery") or [])] or \
         ([{"text": sc.get("speak_text") or speech_text.clean(sc["dialogue"], lang), "emotion": sc["emotion"]}] if sc["dialogue"] else [])
+    segments = []
+    for seg in raw_segs:
+        for phr in split_natural_phrases(seg["text"]):
+            segments.append({"text": phr, "emotion": seg.get("emotion", sc["emotion"])})
     if segments:
         who = who or {"gender": "male", "_base_gender": "male", "age_group": "adult", "voice_style": "", "voice_effect": "none"}
         age_af, age_rate = age_filter(who, who.get("_base_gender", who.get("gender", "male")))
@@ -292,7 +366,9 @@ async def voice_scene(sc: dict, who: dict | None, voice: str, lang: str, sem: as
                 if parts:
                     joined = td / "joined.wav"
                     concat_wavs(parts, joined) if len(parts) > 1 else shutil.copy(parts[0][0], joined)
-                    chain = ",".join(x for x in (age_af, fx) if x)
+                    place_hint = (sc.get("flat") or {}).get("bg_asset_id") or ((sc.get("flat") or {}).get("set") or {}).get("name", "")
+                    timbre_af = character_timbre_af(who, is_narrator=(sc.get("speaker") == "narrator"), place=place_hint)
+                    chain = ",".join(x for x in (age_af, timbre_af, fx) if x)
                     to_wav(joined, voice_wav, 48000, LEAD_IN, extra_af=chain)
                     speech = ffprobe_duration(voice_wav) - LEAD_IN
                     engine = engines[0] + (f" (+{len(engines) - 1} more phrase{'s' if len(engines) > 2 else ''})"
@@ -317,7 +393,7 @@ def finish_scene(sc: dict, voice_wav: Path, engine: str, speech: float, words: l
         duration = max(duration, 3.0)
     if sc["route"] == "flat":  # flat 2D beats: tight, natural pacing like a narrated explainer
         tmpl = (sc.get("flat") or {}).get("graphic", {}).get("template", "")
-        duration = (LEAD_IN + speech + 0.3) if engine != "silent" else 2.4
+        duration = (LEAD_IN + speech + drama_tail_seconds(sc)) if engine != "silent" else 2.4
         duration = max(duration, {"title_card": 3.4, "lesson_card": 4.2, "clock": 3.0, "checklist": 3.2,
                                   "phone_chat": 3.2, "bricks": 3.0, "compare": 3.4}.get(tmpl, 1.7))
     chunks = max(1, math.ceil((duration + AUDIO_OFFSET) / S2V_CHUNK_SECONDS))
@@ -377,7 +453,10 @@ def gemini_record(manifest: dict, lang: str) -> bool:
 
     def one(sc: dict) -> bool:
         spk = sc["speaker"] if sc["speaker"] in cast else "narrator"
-        style = VG.style_for(acting_for(sc), spk == "narrator", nar_style)
+        if spk == "narrator":
+            style = VG.style_for(acting_for(sc), True, nar_style)
+        else:
+            style = VG.drama_delivery_style(cast.get(spk), emotion=sc.get("emotion", ""), acting=acting_for(sc), is_narrator=False)
         wav = out_dir / f"{sc['scene_id']}.wav"
         if gv.fatal:
             return False
@@ -409,7 +488,9 @@ def gemini_record(manifest: dict, lang: str) -> bool:
             continue
         who = cast.get(sc["speaker"]) or {}
         fx = EFFECTS.get(who.get("voice_effect", "none"), "") if who.get("voice_effect") not in (None, "none") else ""
-        to_wav(src, voice_wav, 48000, LEAD_IN, extra_af=fx)
+        place_hint = (sc.get("flat") or {}).get("bg_asset_id") or ((sc.get("flat") or {}).get("set") or {}).get("name", "")
+        room_af = VG.acoustic_filter_for(place_hint)
+        to_wav(src, voice_wav, 48000, LEAD_IN, extra_af=",".join(x for x in (room_af, fx) if x))
         speech = ffprobe_duration(voice_wav) - LEAD_IN
         words = VG.voiced_words(src, sc["dialogue"])
         finish_scene(sc, voice_wav, f"gemini:{voices[sc['speaker'] if sc['speaker'] in cast else 'narrator']}", speech, words)
@@ -436,7 +517,10 @@ def engine_record(manifest: dict, lang: str, eng) -> bool:
         if eng.fatal:
             return False
         spk = sc["speaker"] if sc["speaker"] in cast else "narrator"
-        style = VG.style_for(acting_for(sc), spk == "narrator", nar_style)
+        if spk == "narrator":
+            style = VG.style_for(acting_for(sc), True, nar_style)
+        else:
+            style = VG.drama_delivery_style(cast.get(spk), emotion=sc.get("emotion", ""), acting=acting_for(sc), is_narrator=False)
         wav = out_dir / f"{sc['scene_id']}.wav"
         ok = eng.cached_record(sc["speak_text"] or sc["dialogue"], voices.get(spk) or voices["narrator"], style, wav)
         if ok:

@@ -125,7 +125,8 @@ def build_specs(manifest: dict, W: int, H: int) -> list[dict]:
         if nxt is None:
             spec["fade_color"] = "#140d0e"
         for k in ("tag", "headline", "bubble", "graphic", "stamp", "props", "crowd", "crowds", "battle", "time", "weather",
-                  "bg_asset_id", "lighting_mood", "vignette_strength", "foreground_occluders", "npc_rules"):
+                  "bg_asset_id", "lighting_mood", "vignette_strength", "foreground_occluders", "npc_rules",
+                  "insert", "deadline", "hook_banner", "stat_pills", "style_mode", "caption_style"):
             if f.get(k) not in (None, ""):
                 spec[k] = f[k] if k != "tag" else {"text": f[k]}
         if f.get("caption"):
@@ -216,7 +217,18 @@ def render_batch(jobs: list[tuple[dict, str]], W: int, H: int) -> list[str]:
     page.on("pageerror", lambda e: errors.append(str(e)))
     done = []
     try:
+        import hashlib as _hl
+        clip_cache = BUILD / "clip_cache"
+        use_cache = os.environ.get("CLIP_CACHE", "on").lower() not in ("off", "0", "false", "no")
+        if use_cache:
+            clip_cache.mkdir(parents=True, exist_ok=True)
         for spec, out in jobs:
+            cache_key = _hl.sha256(json.dumps({k: v for k, v in spec.items() if not k.startswith("_")}, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:24]
+            cached_mp4 = clip_cache / f"{cache_key}_{W}x{H}.mp4"
+            if use_cache and cached_mp4.is_file() and cached_mp4.stat().st_size > 2000:
+                shutil.copy(cached_mp4, out)
+                done.append(out)
+                continue
             _build(page, spec)
             n = max(2, round(spec["duration"] * FPS))
             proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg",
@@ -228,6 +240,11 @@ def render_batch(jobs: list[tuple[dict, str]], W: int, H: int) -> list[str]:
             proc.stdin.close()
             if proc.wait() != 0:
                 raise RuntimeError(f"ffmpeg failed for {out}")
+            if use_cache and Path(out).is_file():
+                try:
+                    shutil.copy(out, cached_mp4)
+                except OSError:
+                    pass
             done.append(out)
     finally:
         browser.close()
@@ -310,21 +327,53 @@ def auto_cues(spec: dict, start: float) -> list[tuple[float, str, float]]:
             cues.append((start + 0.3, "buzz", -22))
         if a.get("hold") == "phone" and a.get("action") == "phone_look":
             cues.append((start + 0.2, "buzz", -24))
+    # v8 Cinema Drama synchronized Foley cues (macro POV inserts, deadline ticks, zoom_punch sub-thuds)
+    ins = spec.get("insert") or {}
+    ik = ins.get("kind")
+    if ik == "admit_card_or_form":
+        cues.append((start + 0.08, "paper_slide", -17))
+        if ins.get("sign", True):
+            cues.append((start + 0.55, "pen_scribble", -15))
+    elif ik == "exam_sheet":
+        cues += [(start + 0.08, "paper_slide", -17), (start + 0.45, "red_mark", -16), (start + 1.28, "sub_thud", -14)]
+    elif ik == "table_topdown":
+        cues += [(start + 0.25, "paper_slide", -18), (start + 0.7, "teacup_clink", -18)]
+    elif ik == "merit_list":
+        cues += [(start + 0.1, "paper_slide", -18), (start + 0.85, "ding", -17)]
+    elif ik == "pov_hands_emotion":
+        cues.append((start + 0.22, "paper_slide" if ins.get("mode") != "plead_feet" else "sub_thud", -17))
+    if spec.get("deadline"):
+        cues.append((start + 0.12, "tick", -19))
+    if (spec.get("camera") or {}).get("move") == "zoom_punch":
+        cues.append((start + 0.05, "sub_thud", -15))
+    if spec.get("tag"):
+        cues.append((start + 0.04, "whoosh", -22))
     return cues
 
 
 def build_audio(manifest: dict, specs: list[dict], starts: list[float], total: float, cfg: dict) -> tuple[Path, Path, Path | None, dict]:
     import sfx
-    from audio import loop_to, place, read_wav_mono, write_wav_mono
+    from audio import lj_cut_offset, loop_to, place, place_stereo, read_wav_mono, write_wav_mono, write_wav_stereo
     cache = WORK / "sfx"
     n = int(total * SR) + SR
-    voice, fx = np.zeros(n, np.float32), np.zeros(n, np.float32)
+    voice_lr = np.zeros((n, 2), np.float32)
+    fx = np.zeros(n, np.float32)
     beats = manifest["scenes"]
-    for sc, spec, st in zip(beats, specs, starts):
+    use_lj = bool(cfg.get("lj_cuts", True))
+    for bi, (sc, spec, st) in enumerate(zip(beats, specs, starts)):
         w = BUNDLE / sc.get("voice_wav", "")
         if sc.get("voice_wav") and w.is_file():
             v = read_wav_mono(w)[: int((spec["_D"] + spec["_ov"]) * SR)]
-            place(voice, v, st, 1.0)
+            lj = lj_cut_offset(beats[bi - 1] if bi > 0 else None, sc) if use_lj else 0.0
+            # Subtle stereo pan tied to speaking character's screen slot (-0.22 left .. +0.22 right)
+            pan = 0.0
+            if sc.get("speaker") != "narrator":
+                spk_a = next((a for a in (spec.get("actors") or []) if a.get("id") == sc.get("speaker")), None)
+                if spk_a:
+                    sl = spk_a.get("slot", "center")
+                    pan = {"far_left": -0.26, "left": -0.20, "center_left": -0.10, "center": 0.0,
+                           "center_right": 0.10, "right": 0.20, "far_right": 0.26}.get(sl, 0.0)
+            place_stereo(voice_lr, v, max(0.0, st + lj), 1.0, pan=pan)
     used: dict[str, str] = {}
     cues = []
     for i, (sc, spec, st) in enumerate(zip(beats, specs, starts)):
@@ -357,16 +406,26 @@ def build_audio(manifest: dict, specs: list[dict], starts: list[float], total: f
                     used["ambience " + kind] = src
             i = j + 1
     vw, fw = WORK / "voice.wav", WORK / "fx.wav"
-    write_wav_mono(vw, voice[: int(total * SR)])
+    write_wav_stereo(vw, voice_lr[: int(total * SR)])
     write_wav_mono(fw, fx[: int(total * SR)])
     music = None
     src = manifest["settings"].get("music_source", "ai")
     if src != "none" and cfg.get("music", True):
-        from music_gen import make_music
+        from music_gen import compose_drama_score, make_music
         mood = manifest.get("music_mood") or VIDEO_TYPES.get(manifest["settings"]["video_type"], {}).get("music", "calm")
         music = WORK / "music.wav"
-        used["music"] = make_music(mood if mood in ("uplifting", "comedic", "tense", "sad", "mysterious", "calm", "epic") else "calm",
-                                   total + 1, music, manifest["run_id"], prefer_user=(src == "folder"))
+        story_arc = (manifest.get("storyboard") or {}).get("story_arc") or {}
+        if story_arc and cfg.get("act_driven_score", True) and len(starts) == len(specs):
+            acts_tl = []
+            for act_key, info in story_arc.items():
+                bs = [b - 1 for b in (info.get("beats") or []) if 1 <= b <= len(starts)]
+                if bs:
+                    acts_tl.append((starts[min(bs)], starts[max(bs)] + specs[max(bs)]["_D"], act_key))
+            acts_tl.sort(key=lambda x: x[0])
+            used["music"] = compose_drama_score(acts_tl, total + 1, music, manifest["run_id"], prefer_user=(src == "folder"))
+        else:
+            used["music"] = make_music(mood if mood in ("uplifting", "comedic", "tense", "sad", "mysterious", "calm", "epic") else "calm",
+                                       total + 1, music, manifest["run_id"], prefer_user=(src == "folder"))
     return vw, fw, music, used
 
 
@@ -527,6 +586,10 @@ def main() -> None:
     (WORK / "clips").mkdir(parents=True, exist_ok=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     specs = build_specs(manifest, W, H)
+    import visual_qa as VQA
+    qa_fixes = VQA.audit_specs(specs)
+    if qa_fixes:
+        manifest.setdefault("review_findings", []).extend(qa_fixes[:10])
     starts = [sp["t0"] for sp in specs]
     total = starts[-1] + specs[-1]["_D"] + 0.6
     specs[-1]["duration"] = round(specs[-1]["_D"] + 0.6, 3)  # hold the last card a moment
@@ -691,5 +754,26 @@ def main() -> None:
     log(f"DONE: {video_out.name} ({final_len:.1f}s, {video_out.stat().st_size / 1e6:.1f} MB), loudness {measured} LUFS")
 
 
+def main_dual() -> None:
+    if "--both-formats" in sys.argv:
+        manifest_path = BUNDLE / "manifest.json"
+        m = load_json(manifest_path)
+        orig_fmt = m["settings"].get("format", "shorts")
+        for fmt in ("shorts", "landscape"):
+            m["settings"]["format"] = fmt
+            save_json(manifest_path, m)
+            log(f"=== Dual-Format Export: rendering {fmt.upper()} ===")
+            main()
+            # Preserve format-tagged copy
+            slug = slugify(re.sub(r"[^\x00-\x7f]", " ", m["title"])) or f"video-{m['run_id']}"
+            src_mp4 = OUTPUT / f"{slug}.mp4"
+            if src_mp4.is_file():
+                shutil.copy(src_mp4, OUTPUT / f"{slug}_{fmt}.mp4")
+        m["settings"]["format"] = orig_fmt
+        save_json(manifest_path, m)
+    else:
+        main()
+
+
 if __name__ == "__main__":
-    main()
+    main_dual()

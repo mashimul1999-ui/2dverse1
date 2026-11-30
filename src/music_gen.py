@@ -235,6 +235,135 @@ def make_music(mood: str, seconds: float, out: Path, seed_text: str, prefer_user
     return f"original {mood} score (generated)"
 
 
+
+def piano_note(f: float, n: int, decay: float = 2.1) -> np.ndarray:
+    """Warm felt-piano synthesis: soft hammer transient + rich low harmonics + natural sustain decay."""
+    t = np.arange(n) / SR
+    tone = (
+        1.00 * np.sin(2 * np.pi * f * t) * np.exp(-t * decay)
+        + 0.42 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * decay * 1.45)
+        + 0.16 * np.sin(2 * np.pi * f * 3 * t) * np.exp(-t * decay * 2.1)
+        + 0.06 * np.sin(2 * np.pi * f * 4 * t) * np.exp(-t * decay * 2.8)
+    )
+    attack = np.minimum(1.0, t * 140)
+    return lowpass(tone * attack, 2600)
+
+
+def strings_pad(notes: list[int], n: int) -> np.ndarray:
+    """Lush slow-bowed cello/strings ensemble pad for emotional & payoff acts."""
+    out = np.zeros(n)
+    env = env_adsr(n, 0.9, 0.4, 0.82, 0.9)
+    for k, m in enumerate(notes):
+        f = midi_hz(m)
+        det = 1.0025 if k % 2 else 0.9975
+        out += (saw(f * det, n, 7, 0.4 * k) + saw(f / det, n, 7, 1.3 * k)) * 0.18
+    return lowpass(out * env, 1450)
+
+
+def compose_emotional_piano_loop(seed: int, minor: bool = True) -> np.ndarray:
+    """Stripped-back solo felt piano + gentle cello swell (Act 3 night confession / emotional turning point)."""
+    rng = np.random.default_rng(seed + 31)
+    root, scale, bpm = ("D", "minor", 66) if minor else ("G", "major", 74)
+    prog = [1, 6, 3, 7] if minor else [1, 5, 6, 4]
+    beat = 60 / bpm
+    bar_n = int(4 * beat * SR)
+    n = bar_n * len(prog) * 2
+    L, R = np.zeros(n), np.zeros(n)
+    for bar in range(len(prog) * 2):
+        deg = prog[bar % len(prog)]
+        ch = chord(root, scale, deg, 4)
+        s0 = bar * bar_n
+        # Warm cello root swell underneath
+        st_sig = strings_pad([ch[0] - 12, ch[2] - 12], bar_n)
+        place(L, st_sig, s0, 0.22)
+        place(R, st_sig, s0 + int(0.015 * SR), 0.22)
+        # Expressive sparse felt-piano arpeggio with gentle human velocity variation
+        arp_seq = [ch[0] - 12, ch[1], ch[2], ch[0] + 12, ch[2], ch[1]]
+        for idx, m in enumerate(arp_seq):
+            pos = s0 + int((idx * 0.65) * beat * SR)
+            vel = 0.20 + 0.06 * rng.random()
+            pn = piano_note(midi_hz(m), int(2.6 * SR), decay=1.8 if minor else 2.2)
+            pan = 0.35 + 0.3 * (idx / max(1, len(arp_seq) - 1))
+            place(L, pn, pos, vel * (1.2 - pan))
+            place(R, pn, pos, vel * (0.2 + pan))
+    L = circular_reverb(L, rng, seconds=2.2, mix=0.36)
+    R = circular_reverb(R, np.random.default_rng(seed + 32), seconds=2.2, mix=0.36)
+    st = np.stack([L, R], axis=1)
+    return st / (np.abs(st).max() + 1e-9) * 0.85
+
+
+def compose_drama_score(
+    acts_timeline: list[tuple[float, float, str]],
+    total_seconds: float,
+    out: Path,
+    seed_text: str,
+    prefer_user: bool = True,
+) -> str:
+    """v8 Act-Driven Dynamic Score: smoothly crossfades musical intensity across story acts
+    (tense hook -> warm story -> stripped emotional piano -> triumphant strings payoff)."""
+    seed = int(hashlib.md5(seed_text.encode()).hexdigest()[:8], 16)
+    # Optional multi-mood user stem check
+    if prefer_user:
+        own = user_track("emotional_piano", seed) or user_track("tense", seed)
+        if own:
+            log(f"Music: using your drama stem {own.name}")
+            run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", own, "-t", f"{total_seconds:.2f}",
+                 "-ac", "2", "-ar", str(SR), "-af", f"afade=t=in:d=1.2,afade=t=out:st={max(0, total_seconds - 2.8):.2f}:d=2.8", out])
+            return f"your drama track: {own.name}"
+
+    log("Music: composing v8 act-driven cinematic drama score (cello tension -> felt piano -> warm strings)")
+    total_n = max(SR, int(total_seconds * SR))
+    cache_loops: dict[str, np.ndarray] = {}
+
+    def get_loop(style: str) -> np.ndarray:
+        if style not in cache_loops:
+            if style == "emotional_piano":
+                cache_loops[style] = compose_emotional_piano_loop(seed, minor=True)
+            elif style == "triumph_piano":
+                cache_loops[style] = compose_emotional_piano_loop(seed + 7, minor=False)
+            else:
+                cache_loops[style] = compose_loop(style if style in MOODS else "calm", seed, full=(style in ("tense", "uplifting", "epic")))
+        return cache_loops[style]
+
+    song = np.zeros((total_n, 2), dtype=np.float64)
+    xf_n = int(1.1 * SR)
+
+    for seg_i, (t_start, t_end, act_key) in enumerate(acts_timeline):
+        a = max(0, int(t_start * SR))
+        b = min(total_n, int((t_end + 1.1) * SR))
+        if b <= a:
+            continue
+        if "hook" in act_key or "conflict" in act_key:
+            style = "tense"
+        elif "bottom" in act_key or "turn" in act_key or "night" in act_key:
+            style = "emotional_piano"
+        elif "payoff" in act_key or "comeback" in act_key:
+            style = "triumph_piano"
+        else:
+            style = "calm"
+        lp = get_loop(style)
+        seg_n = b - a
+        reps = int(np.ceil(seg_n / len(lp)))
+        seg = np.tile(lp, (reps, 1))[:seg_n].copy()
+        # Crossfade edges smoothly
+        fi = min(xf_n if seg_i > 0 else int(0.8 * SR), seg_n // 2)
+        fo = min(xf_n, seg_n // 2)
+        if fi > 1:
+            seg[:fi] *= np.linspace(0, 1, fi)[:, None]
+        if fo > 1:
+            seg[-fo:] *= np.linspace(1, 0, fo)[:, None]
+        song[a:b] += seg
+
+    peak = np.abs(song).max()
+    if peak > 1e-6:
+        song = song / peak * 0.86
+    fade_out = int(min(2.8, total_seconds / 4) * SR)
+    if fade_out > 1:
+        song[-fade_out:] *= np.linspace(1, 0, fade_out)[:, None]
+    write_wav(out, song)
+    return "v8 act-driven cinema score (felt piano + strings + tension)"
+
+
 if __name__ == "__main__":
     m = sys.argv[1] if len(sys.argv) > 1 else "comedic"
     print(make_music(m, float(sys.argv[2]) if len(sys.argv) > 2 else 30, Path(f"music_{m}.wav"), "test"))

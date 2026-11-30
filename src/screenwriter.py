@@ -350,6 +350,9 @@ def to_story(sp: dict, s: dict, R: Resolver, era: str) -> dict:
         cam = b.get("camera") if isinstance(b.get("camera"), dict) else {}
         nb["camera"] = {"shot": b.get("shot") or cam.get("shot") or "", "focus": b.get("focus") or cam.get("focus") or "",
                         "move": b.get("move") or cam.get("move") or ""}
+        for _vk in ("insert", "deadline", "hook_banner", "stat_pills", "style_mode", "caption_style"):
+            if b.get(_vk):
+                nb[_vk] = b[_vk]
         beats.append(nb)
     out = {k: sp.get(k) for k in ("title", "description", "tags", "hashtags", "thumbnail_text", "thumbnail_face", "music_mood", "palette",
                                   "episode_summary", "cliffhanger", "series_premise", "running_jokes") if sp.get(k) is not None}

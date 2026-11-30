@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flat Studio v9 — Visual Director Editor (100% Free Offline)</title>
+<style>
+  :root{--bg:#141517;--panel:#1e2024;--card:#272a30;--ink:#f4f0e8;--soft:#a8a39a;--acc:#ffd466;--teal:#2b7a6b;--red:#d64036;--border:#343840}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hind Siliguri",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border);gap:12px}
+  header h1{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .badge{background:var(--teal);color:#fff;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:700}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  button,label.btn{background:var(--card);color:var(--ink);border:1px solid var(--border);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  button:hover,label.btn:hover{border-color:var(--acc)}
+  button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  button.accent{background:var(--acc);border-color:var(--acc);color:#141517}
+  main{flex:1;display:grid;grid-template-columns:250px 1fr 340px;min-height:0}
+  .pane{border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+  .pane:last-child{border-right:none}
+  .pane-hdr{padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  #beatList{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+  .bitem{background:var(--card);border:1px solid transparent;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:12px}
+  .bitem.active{border-color:var(--acc);background:#2e323a}
+  .bitem .btop{display:flex;justify-content:space-between;color:var(--acc);font-weight:700;margin-bottom:3px}
+  .bitem .bline{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stage-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;background:#0e0f11;position:relative;min-height:0}
+  #previewBox{position:relative;background:#000;border:2px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  #stageFrame{border:0;display:block;transform-origin:0 0}
+  .scrub-bar{width:100%;max-width:680px;display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--panel);padding:8px 14px;border-radius:10px;border:1px solid var(--border)}
+  .scrub-bar input[type=range]{flex:1;accent-color:var(--acc)}
+  #inspector{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .fld{display:flex;flex-direction:column;gap:4px}
+  .fld label{font-size:11px;color:var(--soft);font-weight:600;text-transform:uppercase}
+  .fld input,.fld select,.fld textarea{background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:13px;font-family:inherit}
+  .fld textarea{min-height:66px;resize:vertical}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .actor-box{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+  .actor-box h4{margin:0;font-size:12px;color:var(--acc)}
+  .hint{font-size:11px;color:var(--soft);line-height:1.4}
+</style>
+</head>
+<body>
+<header>
+  <h1>Flat Studio v9 — Visual Director <span class="badge">100% Free Offline</span></h1>
+  <div class="toolbar">
+    <label class="btn">Load specs.json / manifest.json<input id="fileIn" type="file" accept=".json" hidden></label>
+    <button id="demoBtn">Load Demo Scene</button>
+    <button id="fmtBtn">Format: 9:16 Shorts</button>
+    <button id="exportBtn" class="accent">Export Updated JSON</button>
+  </div>
+</header>
+<main>
+  <aside class="pane">
+    <div class="pane-hdr"><span>Beats Timeline</span><span id="beatCount">0 beats</span></div>
+    <div id="beatList"></div>
+  </aside>
+  <section class="stage-wrap">
+    <div id="previewBox"><iframe id="stageFrame" src="../flat/flat.html"></iframe></div>
+    <div class="scrub-bar">
+      <button id="playBtn" class="primary">Play</button>
+      <input id="scrubber" type="range" min="0" max="3.2" step="0.033" value="0.5">
+      <span id="timeLbl" style="font-size:12px;min-width:68px;text-align:right">0.50s</span>
+    </div>
+    <p class="hint">Tip: Open directly from <code>Flat-Studio/tools/studio_editor.html</code> in Chrome/Edge. Edit dialogue, camera, poses, macro POV inserts, and export back to <code>build/flat/specs.json</code> or <code>bundle/manifest.json</code>.</p>
+  </section>
+  <aside class="pane">
+    <div class="pane-hdr"><span>Beat Inspector</span><span id="activeId">-</span></div>
+    <div id="inspector"></div>
+  </aside>
+</main>
+<script>
+let mode = "specs"; // "specs" | "manifest"
+let rootDoc = null;
+let specs = [];
+let curIdx = 0;
+let portrait = true;
+let playing = false;
+let rafId = null;
+let playT0 = 0;
+
+const frame = document.getElementById("stageFrame");
+const previewBox = document.getElementById("previewBox");
+const scrubber = document.getElementById("scrubber");
+const timeLbl = document.getElementById("timeLbl");
+
+function resizePreview() {
+  const W = portrait ? 1080 : 1920, H = portrait ? 1920 : 1080;
+  const maxH = Math.max(320, window.innerHeight - 190);
+  const maxW = Math.max(260, window.innerWidth - 650);
+  const sc = Math.min(maxW / W, maxH / H, 0.55);
+  previewBox.style.width = Math.round(W * sc) + "px";
+  previewBox.style.height = Math.round(H * sc) + "px";
+  frame.style.width = W + "px";
+  frame.style.height = H + "px";
+  frame.style.transform = `scale(${sc})`;
+}
+window.addEventListener("resize", resizePreview);
+resizePreview();
+
+function activeSpec() { return specs[curIdx] || null; }
+
+function renderStage(seekT) {
+  const sp = activeSpec();
+  if (!sp || !frame.contentWindow || !frame.contentWindow.FS) return;
+  const W = portrait ? 1080 : 1920, H = portrait ? 1920 : 1080;
+  const copy = JSON.parse(JSON.stringify(sp));
+  copy.W = W; copy.H = H;
+  frame.contentWindow.FS.build(copy);
+  const t = seekT != null ? seekT : parseFloat(scrubber.value || "0.5");
+  frame.contentWindow.FS.seek(t);
+  timeLbl.textContent = t.toFixed(2) + "s";
+}
+
+function renderList() {
+  const list = document.getElementById("beatList");
+  document.getElementById("beatCount").textContent = specs.length + " beats";
+  list.innerHTML = "";
+  specs.forEach((sp, i) => {
+    const d = document.createElement("div");
+    d.className = "bitem" + (i === curIdx ? " active" : "");
+    const line = (sp.caption && sp.caption.text) || (sp.insert && sp.insert.kind) || (sp.graphic && sp.graphic.template) || "-";
+    d.innerHTML = `<div class="btop"><span>${sp._beat || ("s" + String(i + 1).padStart(2, "0"))}</span><span>${(sp.duration || 3).toFixed(1)}s</span></div><div class="bline">${line}</div>`;
+    d.onclick = () => { curIdx = i; renderList(); renderInspector(); scrubber.max = sp.duration || 3.2; scrubber.value = Math.min(0.6, sp.duration || 3); renderStage(); };
+    list.appendChild(d);
+  });
+}
+
+function renderInspector() {
+  const sp = activeSpec();
+  const box = document.getElementById("inspector");
+  document.getElementById("activeId").textContent = sp ? (sp._beat || ("Beat " + (curIdx + 1))) : "-";
+  if (!sp) { box.innerHTML = "<p class='hint'>Load a JSON file or click Load Demo Scene.</p>"; return; }
+  sp.camera = sp.camera || { shot: "medium", move: "push_in" };
+  sp.caption = sp.caption || { text: "", highlight: [] };
+  const insKind = (sp.insert && sp.insert.kind) || "";
+  box.innerHTML = `
+    <div class="fld"><label>Caption / Spoken Text (Bangla or English)</label><textarea id="fCap">${sp.caption.text || ""}</textarea></div>
+    <div class="row2">
+      <div class="fld"><label>Style Mode</label><select id="fStyle"><option value="lineless" ${sp.style_mode !== "classic" ? "selected" : ""}>Lineless Cinema (v8/v9)</option><option value="classic" ${sp.style_mode === "classic" ? "selected" : ""}>Classic Outlined</option></select></div>
+      <div class="fld"><label>Caption Style</label><select id="fCapSt"><option value="pill" ${sp.caption_style !== "card" ? "selected" : ""}>Charcoal Pill</option><option value="card" ${sp.caption_style === "card" ? "selected" : ""}>Paper Card</option></select></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>Camera Shot</label><select id="fShot">${["wide","medium","close","ots","extreme"].map(x=>`<option value="${x}" ${sp.camera.shot===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="fld"><label>Camera Move</label><select id="fMove">${["push_in","pull_out","pan_left","pan_right","drift","zoom_punch"].map(x=>`<option value="${x}" ${sp.camera.move===x?"selected":""}>${x}</option>`).join("")}</select></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>Time-Jump Ribbon (tag)</label><input id="fTag" value="${(sp.tag && sp.tag.text) || ""}" placeholder="◀◀ ৪ দিন আগে"></div>
+      <div class="fld"><label>Deadline Pill</label><input id="fDl" value="${sp.deadline || ""}" placeholder="⏳ আর ৩ ঘণ্টা"></div>
+    </div>
+    <div class="fld"><label>Macro POV Insert Shot</label><select id="fIns">
+      <option value="">None (Standard Room Scene)</option>
+      ${["table_topdown","admit_card_or_form","exam_sheet","merit_list","pov_hands_emotion"].map(k=>`<option value="${k}" ${insKind===k?"selected":""}>${k}</option>`).join("")}
+    </select></div>
+    <div id="actorsWrap"></div>`;
+
+  const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.oninput = el.onchange = () => { fn(el.value); renderStage(); renderList(); }; };
+  bind("fCap", (v) => { sp.caption.text = v; });
+  bind("fStyle", (v) => { sp.style_mode = v; });
+  bind("fCapSt", (v) => { sp.caption_style = v; });
+  bind("fShot", (v) => { sp.camera.shot = v; });
+  bind("fMove", (v) => { sp.camera.move = v; });
+  bind("fTag", (v) => { sp.tag = v.trim() ? { text: v.trim() } : undefined; });
+  bind("fDl", (v) => { sp.deadline = v.trim() || undefined; });
+  bind("fIns", (v) => { sp.insert = v ? { kind: v, title: "ভর্তি অনুমোদন ফর্ম", sign: true } : undefined; });
+
+  const aw = document.getElementById("actorsWrap");
+  (sp.actors || []).forEach((a, ai) => {
+    const ab = document.createElement("div");
+    ab.className = "actor-box";
+    ab.innerHTML = `<h4>Actor: ${a.id} (${a.tier || "FOCAL"})</h4>
+      <div class="row2">
+        <div class="fld"><label>Action</label><select data-k="action">${["idle","talk","explain","plead_hands","sip_teacup","finger_lecture","lap_clasp","hand_on_chest","phone_ear","over_shoulder_study","point","think","facepalm","shrug","cry"].map(x=>`<option value="${x}" ${a.action===x?"selected":""}>${x}</option>`).join("")}</select></div>
+        <div class="fld"><label>Expression</label><select data-k="expression">${["neutral","happy","smile","sad","crying","worried","nervous","scared","shocked","angry","smug","thinking","determined","calm"].map(x=>`<option value="${x}" ${a.expression===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>View</label><select data-k="view">${["front","three_quarter","side","back"].map(x=>`<option value="${x}" ${a.view===x?"selected":""}>${x}</option>`).join("")}</select></div>
+        <div class="fld"><label>Slot</label><select data-k="slot">${["far_left","left","center","right","far_right"].map(x=>`<option value="${x}" ${a.slot===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      </div>`;
+    ab.querySelectorAll("select").forEach((sel) => {
+      sel.onchange = () => { a[sel.dataset.k] = sel.value; delete a.x; renderStage(); };
+    });
+    aw.appendChild(ab);
+  });
+}
+
+scrubber.oninput = () => {
+  const t = parseFloat(scrubber.value);
+  timeLbl.textContent = t.toFixed(2) + "s";
+  if (frame.contentWindow && frame.contentWindow.FS) frame.contentWindow.FS.seek(t);
+};
+
+document.getElementById("playBtn").onclick = () => {
+  playing = !playing;
+  document.getElementById("playBtn").textContent = playing ? "Pause" : "Play";
+  if (playing) {
+    playT0 = performance.now() - parseFloat(scrubber.value) * 1000;
+    const step = (now) => {
+      if (!playing) return;
+      const sp = activeSpec();
+      const dur = (sp && sp.duration) || 3.2;
+      let t = ((now - playT0) / 1000) % dur;
+      scrubber.value = t;
+      timeLbl.textContent = t.toFixed(2) + "s";
+      if (frame.contentWindow && frame.contentWindow.FS) frame.contentWindow.FS.seek(t);
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+  } else if (rafId) cancelAnimationFrame(rafId);
+};
+
+document.getElementById("fmtBtn").onclick = () => {
+  portrait = !portrait;
+  document.getElementById("fmtBtn").textContent = portrait ? "Format: 9:16 Shorts" : "Format: 16:9 Landscape";
+  resizePreview();
+  renderStage();
+};
+
+document.getElementById("fileIn").onchange = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const data = JSON.parse(r.result);
+    if (Array.isArray(data)) { mode = "specs"; rootDoc = data; specs = data; }
+    else if (data.scenes) {
+      mode = "manifest"; rootDoc = data;
+      const cmap = Object.fromEntries((data.cast || []).map((c) => [c.id, c]));
+      specs = data.scenes.map((sc) => Object.assign({ _beat: sc.scene_id, duration: sc.duration || 3.2, palette: data.palette || "warm_paper", assets: data.assets || {}, style_mode: "lineless", caption_style: "pill" },
+        sc.flat || {}, { actors: ((sc.flat && sc.flat.actors) || []).map((a) => Object.assign({}, a, { look: (cmap[a.id] && cmap[a.id].look) || a.look || {} })) }));
+    }
+    curIdx = 0; renderList(); renderInspector(); renderStage(0.6);
+  };
+  r.readAsText(f);
+};
+
+document.getElementById("demoBtn").onclick = () => {
+  mode = "specs";
+  specs = [
+    { _beat: "s01", duration: 3.5, palette: "warm_paper", style_mode: "lineless", caption_style: "pill",
+      set: { name: "living_room" }, time: "day", tag: { text: "◀◀ ৪ দিন আগে" }, deadline: "⏳ আর ৩ ঘণ্টা",
+      hook_banner: "সিএসইতে চান্স... তবু বাসায় 'না'!",
+      caption: { text: "কাল দুপুর বারোটার মধ্যে ফর্ম জমা না দিলে সিট চলে যাবে!", highlight: ["বারোটার", "সিট"] },
+      actors: [
+        { id: "tariq", slot: "left", view: "three_quarter", pose: "stand", action: "plead_hands", expression: "worried", talk: true, tier: "FOCAL_SPEAKER", look: { gender: "male", age_group: "teen", skin: "tan", hair: "short", costume: "panjabi", top_color: "sky" } },
+        { id: "chacha", slot: "right", view: "three_quarter", pose: "sit", action: "finger_lecture", expression: "smug", talk: false, tier: "FOCAL_LISTENER", look: { gender: "male", age_group: "elder", skin: "medium", hair: "side_part", hair_color: "grey", beard: "mustache", glasses: true, costume: "panjabi", top_color: "cream", accessory: "shawl" } }
+      ],
+      camera: { shot: "medium", move: "push_in", focus: "tariq" } },
+    { _beat: "s02", duration: 3.4, palette: "warm_paper", style_mode: "lineless", caption_style: "pill",
+      set: { name: "living_room" }, deadline: "✅ ফর্ম জমা ✓",
+      insert: { kind: "admit_card_or_form", title: "ভর্তি অনুমোদন ফর্ম", name: "তারিক হাসান", guardian: "শফিকুল ইসলাম", subject: "কম্পিউটার সায়েন্স (সিএসই)", rank: "১৮তম", sign: true, stamp_text: "জমা ✓" },
+      caption: { text: "কোনো কথা না বলে আব্বু কলমটা তুলে নিলেন।", highlight: ["কলমটা"] },
+      actors: [], camera: { shot: "close", move: "push_in" } }
+  ];
+  rootDoc = specs; curIdx = 0; renderList(); renderInspector(); renderStage(0.8);
+};
+
+document.getElementById("exportBtn").onclick = () => {
+  const payload = mode === "specs" ? specs : rootDoc;
+  if (!payload) return;
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = mode === "specs" ? "specs_edited.json" : "manifest_edited.json";
+  a.click();
+};
+
+frame.onload = () => { if (specs.length) renderStage(); };
+</script>
+</body>
+</html>

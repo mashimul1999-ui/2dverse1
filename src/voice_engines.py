@@ -430,8 +430,9 @@ def chain(cfg_engine: str, lang: str, key: str) -> list[Engine]:
     all_ = {"gemini_live": lambda: GeminiLive(lang, key), "elevenlabs": lambda: ElevenLabs(lang), "sarvam": lambda: Sarvam(lang),
             "local": lambda: Local(lang)}
     want = [w.strip() for w in (cfg_engine or "auto").split(",") if w.strip()]
+    # v9 Zero-Cost / No-Credit-Card Guarantee: default auto chain uses strictly free no-card engines only
     if not want or want == ["auto"] or "auto" in want:
-        order = ["gemini_live", "elevenlabs", "sarvam", "local"]
+        order = ["gemini_live", "local"]
     else:
         order = [w for w in want if w in all_]
     return [all_[n]() for n in order]

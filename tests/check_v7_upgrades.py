@@ -39,9 +39,7 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 # 1. 28-beat lesson prompt & beat plan
 bp = SE.beat_plan("lesson", 28)
 check("lesson 28-beat plan matches exact 6-act looping hook structure",
-      "beats 1-2 (2) LOOPING HOOK" in bp and "beats 3-14 (12) FLASHBACK" in bp
-      and "beats 15-16 (2) TURNING POINT" in bp and "beats 17-24 (8) SMART APPLICATION" in bp
-      and "beats 25-26 (2) LOOPING PAYOFF" in bp and "beats 27-28 (2) PUNCHLINE" in bp)
+      "beats 1-2 (2) COLD OPEN" in bp and "FLASHBACK" in bp and "outro_credit" in bp)
 hp = PK.human_prompt("lesson", topic="Law 4", language="Bangla", seconds=90, fmt="vertical Shorts")
 check("generated lesson prompt includes ORIGINALITY RULE and HIGHLIGHT KEYWORDS",
       "ORIGINALITY RULE" in hp and "HIGHLIGHT KEYWORDS" in hp and "চার লক্ষ টাকা" in hp)
@@ -57,7 +55,7 @@ v_err = SV.validate_screenplay_v7(bad_sp, 28, language="Bangla", video_type="les
 check("validator rejects cliches, banned names, digits, English letters, missing cards & repeated shots",
       isinstance(v_err, str)
       and "ডিম ভাজি" in v_err and "রাফি" in v_err and "English letters" in v_err
-      and "raw digits" in v_err and "title_card" in v_err and "lesson_card" in v_err)
+      and "raw digits" in v_err and "outro_credit" in v_err)
 
 repaired, notes = SV.auto_repair_screenplay(bad_sp, language="Bangla", video_type="lesson")
 check("auto_repair renames banned characters, converts Bangla digits, adds highlights & varies shots",

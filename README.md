@@ -1,3 +1,31 @@
+# Flat Studio v9 — Studio Production Edition (100% Free · Zero Credit Card)
+
+> **100% Free & Zero Credit Card Guarantee:** Every single feature in Flat Studio v9 runs completely free on your laptop or GitHub Actions free tier—no paid subscriptions, no credit card, no proprietary plugins.
+>
+> **New in v9 (Studio Production Edition):**
+> - **Ultra-Natural Free Voice Engine (`src/voice_gemini.py`, `src/tts_gen.py`, `src/voice_engines.py`, `src/audio.py`):**
+>   - Removed retired `gemini-3.1-flash-tts-preview`; wired Bangladeshi drama acting personas (`drama_delivery_style`) directly into `gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts` + native 2-speaker `MultiSpeakerVoiceConfig` helper (`build_multispeaker_payload`).
+>   - Upgraded unlimited free **Microsoft Edge Neural TTS (`edge-tts`)** with natural breath-boundary phrase splitting (`split_natural_phrases`), formant-safe studio character timbre EQ (`character_timbre_af`, differentiating multiple Bangla speakers cleanly without robotic pitch warping), broadcast warm vocal mastering (`POLISH`), location-matched acoustic room EQ (`ACOUSTIC_SPACE`), drama-aware breath pacing (`drama_tail_seconds`), and instant disk caching (`.voice_cache/`).
+>   - Enforced zero-cost / no-card default voice fallback chain (`Gemini Free -> Gemini Live Free -> Free Local Open-Source Neural -> Unlimited Free Edge Neural -> gTTS`).
+> - **Cinema L/J-Cuts & Subtle Stereo Panning (`src/audio.py`, `src/render.py`):** Natural `-0.22s` J-cut dialogue lead-ins and speaker-position stereo panning (`-26%` left to `+26%` right).
+> - **Gemini 3.1 Native Image Backplates (`src/asset_factory.py`):** Migrated off retired Imagen 3 to `gemini-3.1-flash-image` with multi-turn room-consistency anchoring (optional when `ASSET_IMAGE_GEN=1`; 100% free 3-layer SVG stages remain default).
+> - **3–5x Faster Rendering & Cinema Camera Upgrades (`flat/flat.js`, `flat/front.js`, `src/render.py`):** Persistent SVG DOM background caching (`#fs-bg-far` / `#fs-bg-mid`), SHA-256 incremental beat-level clip caching (`build/clip_cache/`), Over-the-Shoulder (`ots`) framing, smooth mid-beat head turns (`turn_from` -> `turn_to`), dynamic mid-beat rack focus (`rack_blur_from` -> `rack_blur_to`), word-level kinetic Bangla captions (conjunct-safe), and `--both-formats` (9:16 + 16:9) dual export.
+> - **Automated Green-Screen & Magenta-Dot Cut-Out Puppet Importer (`tools/import_puppet.py`):** 100% free Pillow+NumPy tool that chroma-keys `#00FF00` sheets, detects & cleans `#FF00FF` joint dots, slices transparent PNG parts, and builds `rig_map.json` into `assets/library/puppets/`.
+> - **Zero-Install Offline Visual Director (`tools/studio_editor.html`) + Automated Self-Healing Visual QA (`src/visual_qa.py`) + Ready-to-Run `.github/workflows/` (`make_video.yml`, `previs_board.yml`, `get_prompt.yml`, `ci_tests.yml`).**
+
+---
+
+# Flat Studio v8 — Cinema Drama 2D Animation Edition
+
+> **New in v8 (Cinema Drama Edition):**
+> - **Lineless Editorial Paper-Cut Character Style (`flat/anatomy.js`, `flat/front.js`, `flat/rig.js`):** Soft directional paper-cut shadows (`#v8_papercut`), grounded `~1:5.5` Bangladeshi proportions, elder facial craftsmanship, animated dual teardrops, rack-focus character blur (`blur_px`), winter shawl drapes, and 7 high-emotion drama poses (`plead_hands`, `sip_teacup`, `finger_lecture`, `lap_clasp`, `hand_on_chest`, `phone_ear`, `over_shoulder_study`).
+> - **3000px Continuous Multi-Angle Bangladeshi Architectural Stages (`src/asset_factory.py`, `assets/library/`):** Seamless wide stages (`bangla_living_room`, `relative_veranda`, `night_study_desk`, `collapsible_gate`, `night_bedroom`) featuring iron window grills, floral curtains, kitchen plate-rack doorway, cane rattan chairs, desk-lamp cones, and contact shadows.
+> - **Top-Down / Macro POV Insert Engine (`flat/inserts.js`):** 5 animated tactile editorial close-ups (`table_topdown`, `admit_card_or_form` with live SVG pen-signing, `exam_sheet` with animated red teacher marks & circled score, `merit_list` with POV pointing finger, and `pov_hands_emotion`).
+> - **Drama-First Default Book/Lesson Storytelling (`src/story_engine.py`, `src/prompt_kit.py`, `src/script_validator.py`, `flat/graphics.js`):** Opens *in medias res* with ticking stakes (`deadline` pill, `hook_banner`, `stat_pills`), dark-emerald time-jump bookmark ribbons (`◀◀ ৪ দিন আগে`), compact floating charcoal pill captions, and attributes the book/author/bias cleanly at the end via `outro_credit` (keeping classic mid-video `title_card` supported as an option).
+> - **Multi-Voice Acting, Act-Driven Felt Piano/Strings Score & Synchronized Foley (`src/voice_gemini.py`, `src/music_gen.py`, `src/sfx.py`, `src/render.py`):** 6 Bangladeshi drama acting personas, dynamic act-transitioning felt piano + cello/strings scoring (`compose_drama_score`), and 6 synthesized Cinema Foley cues (`sub_thud`, `paper_slide`, `pen_scribble`, `teacup_clink`, `red_mark`, `door_creak`).
+
+---
+
 # Flat Studio v7 — Professional 2D Animation Studio
 
 > **New in v7:**

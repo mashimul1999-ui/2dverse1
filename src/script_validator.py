@@ -162,16 +162,16 @@ def validate_screenplay_v7(
         if not has_flashback_tag:
             probs.append("beat 3 should include a time-jump 'tag' (e.g. 'তিন বছর আগে') to open the flashback")
 
-        has_title_card = any(
+        has_mid_reveal = any(
             isinstance(b.get("graphic"), dict) and b["graphic"].get("template") == "title_card"
-            for b in beats[14:17]
+            for b in beats[13:18]
         )
-        if not has_title_card:
-            probs.append("beat 16 must include a 'title_card' graphic revealing the book, author, and rule")
-
-        g27 = beats[26].get("graphic")
-        if not (isinstance(g27, dict) and g27.get("template") == "lesson_card"):
-            probs.append("beat 27 must include a 'lesson_card' with the sharp one-line contrast takeaway")
+        has_outro_credit = any(
+            isinstance(b.get("graphic"), dict) and b["graphic"].get("template") in ("outro_credit", "lesson_card")
+            for b in beats[25:28]
+        )
+        if not (has_outro_credit or has_mid_reveal):
+            probs.append("beat 27 must include a subtle 'outro_credit' (book/author/bias attribution) or 'lesson_card'")
 
         line28 = str(beats[27].get("line") or "").strip()
         if "?" not in line28 and "কি" not in line28 and "কী" not in line28:

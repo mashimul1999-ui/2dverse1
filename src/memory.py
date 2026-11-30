@@ -105,7 +105,9 @@ def apply_memory(cast: list[dict], data: dict, language: str) -> list[str]:
             # story deliberately dresses them differently (a costume / preset was given for this video)
             keep = {k: v for k, v in (c.get("look") or {}).items() if k in WARDROBE} if c.get("_wardrobe_given") else {}
             c["look"] = dict(m["look"], **keep)
-        for k in ("gender", "age_group", "voice_style", "voice_effect", "role"):
+            if m.get("puppet_id") and not c["look"].get("puppet_id"):
+                c["look"]["puppet_id"] = m["puppet_id"]
+        for k in ("gender", "age_group", "voice_style", "voice_effect", "role", "drama_persona", "wardrobe_variants"):
             if m.get(k):
                 c[k] = m[k]
         v = (m.get("voices") or {}).get(lk)

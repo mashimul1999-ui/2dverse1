@@ -1127,6 +1127,16 @@ def main() -> None:
         fl["vignette_strength"] = sh["vignette"]
         fl["foreground_occluders"] = sh["foreground_occluders"]
         fl["npc_rules"] = sh["background_npcs"]
+        fl["style_mode"] = cfg.get("style_mode", "lineless")
+        fl["caption_style"] = cfg.get("caption_style", "pill")
+        if sh.get("insert"):
+            fl["insert"] = sh["insert"]
+        if sh.get("deadline"):
+            fl["deadline"] = sh["deadline"]
+        if sh.get("hook_banner"):
+            fl["hook_banner"] = sh["hook_banner"]
+        if sh.get("stat_pills"):
+            fl["stat_pills"] = sh["stat_pills"]
         tier_map = {a["id"]: a for a in sh.get("actors") or []}
         for a in fl.get("actors") or []:
             info = tier_map.get(a.get("id"))
@@ -1143,7 +1153,7 @@ def main() -> None:
     final["cast"] = [c for c in final["cast"] if c["id"] in used]
     if series and series.get("palette") and not plan:
         final["palette"] = series["palette"]
-    manifest = {"run_id": run_id, "version": 7, "engine": "flat", "created": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+    manifest = {"run_id": run_id, "version": 8, "engine": "flat", "created": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
                 "writer": writer_name, "settings": s, "sources": sources, "review_findings": issues, "channel": channel,
                 "custom_script": bool(script), "script_mode": ("plan" if plan else mode) if script else "",
                 "series": {"name": series["name"], "slug": series["slug"], "episode": len(series["episodes"]) + 1} if series else {}, **final}

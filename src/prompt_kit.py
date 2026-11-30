@@ -188,21 +188,19 @@ def schema_example() -> str:
 # ===========================================================================
 # Structure of each video type: (act name, share of the beats, what happens). Shares are turned into beat counts.
 STRUCTURES = {
-    "lesson": [("LOOPING HOOK & CONCRETE COST", 2 / 28,
-                "Beat 1: Drop the viewer into the PRESENT with a bizarre, funny, or intriguing habit/consequence (zoom_punch or close shot). "
-                "Beat 2: Immediately state the exact, painful price paid to learn this (exact money, years, or lost trust/opportunity)."),
-               ("FLASHBACK & THE MISTAKE", 12 / 28,
-                "Jump back in time using 'tag' (e.g. 'তিন বছর আগে'). Show 2-4 NAMED characters from the viewer's own culture "
-                "(authentic Bangladeshi middle-class family, bazaar, small business, tuition, or office; fresh names like Tariq, Farhana, Shafiq chacha, Nabila, Rubel, Mahbub). "
-                "Crisp dialogue (5-12 words per line). Show the character breaking the rule out of innocence, pride, or carelessness and paying a painful emotional price."),
-               ("TURNING POINT & BOOK REVEAL", 2 / 28,
-                "Rock bottom realization + title_card graphic (kicker=author, title=book, number=e.g. LAW 4, subtitle=the rule in plain spoken words); narrator states the rule clearly."),
-               ("SMART APPLICATION & BEFORE/AFTER CONTRAST", 8 / 28,
-                "Show the character applying the rule in a clever real-world test + 1-2 visual graphics (vs, compare, steps, counter) showing the clear Before vs. After shift; every graphic item spoken aloud."),
-               ("LOOPING PAYOFF", 2 / 28,
-                "Circle back to the PRESENT ('গত মাসে' / 'আজও') and reveal the exact reason behind the strange habit shown in Beat 1 ('Aha!' moment)."),
-               ("PUNCHLINE & COMMENT HOOK", 2 / 28,
-                "lesson_card with a razor-sharp one-line contrast takeaway + direct personal question inviting viewers to comment.")],
+    "lesson": [("COLD OPEN & TICKING STAKES", 2 / 28,
+                "Beat 1: Drop straight IN MEDIAS RES into a tense argument/crisis or bizarre habit (zoom_punch/close; optional hook_banner & stat_pills). "
+                "Beat 2: Immediately state the exact cost or ticking deadline (e.g. 'শেষ সময়: কাল দুপুর ১২টা', exact taka/years)."),
+               ("FLASHBACK & ESCALATING CONFLICT", 11 / 28,
+                "Jump back using dark-emerald ribbon 'tag' ('◀◀ ৪ দিন আগে' / '◀◀ তিন বছর আগে'). Show 2-4 authentic Bangladeshi characters (fresh names ONLY: Tariq, Farhana, Shafiq chacha, Nabila, Rubel, Mahbub) with crisp colloquial dialogue (5-12 words) and 2-3 macro POV 'insert' beats (table_topdown, admit_card_or_form, pov_hands_emotion)."),
+               ("NIGHT TURNING POINT & CLEVER COUNTER-TRAP", 3 / 28,
+                "Emotional night realization + clever real-world counter-action applying the book's principle directly in the story (keep drama uninterrupted — no mid-video lecture slide)."),
+               ("REALISTIC SETBACK & EARNED TURNAROUND", 8 / 28,
+                "Realistic stumble ('exam_sheet' insert) -> quiet late-night persistence ('over_shoulder_study' at night_study_desk) -> decisive proof ('merit_list' or signed 'admit_card_or_form')."),
+               ("EMOTIONAL PAYOFF & CALLBACK", 2 / 28,
+                "Return to PRESENT ('▶▶ এক মাস পর' / 'আজও') paying off Beat 1's hook with dignity and an 'Aha!' moment."),
+               ("PUNCHLINE, SUBTLE OUTRO BOOK CREDIT & COMMENT CTA", 2 / 28,
+                "Beat 27: Sharp 1-line contrast takeaway + subtle 'outro_credit' bar attributing book/author/bias cleanly at the end. Beat 28: Direct personal comment question.")],
     "story": [("HOOK", 0.08, "start in the middle of a moment that makes people ask 'what happens next?'"),
               ("SETUP", 0.2, "who wants what, where, and what stands in the way"),
               ("RISING", 0.42, "the problem gets worse; real dialogue; every beat moves the story"),
@@ -323,12 +321,14 @@ SCREENPLAY_FORMAT = """OUTPUT: ONE JSON object, nothing before or after it. Fiel
              "extras": "(optional) extra unnamed people for this shot only, same form as in places",
              "shot": "wide|medium|close|extreme", "focus": "<cast id the camera frames>",
              "move": "push_in|pull_out|pan_left|pan_right|drift|zoom_punch",
+             "deadline": "(optional) ticking stakes pill e.g. ⏳ আর ৩ ঘণ্টা / ✅ ফর্ম জমা ✓",
+             "insert": "(optional) macro POV shot: {kind: table_topdown|admit_card_or_form|exam_sheet|merit_list|pov_hands_emotion, title, rows, score, mode}",
              "graphic": null,
              "sfx": ["(optional) SOUND EFFECT"]} ]
 }
 A GRAPHIC beat shows an infographic over the story's place (still give "place" and "who" so the scene shows behind it):
  "graphic": {"template": "title_card", "kicker": "author", "title": "book or chapter", "number": "LAW 4", "subtitle": "the rule"}
- other templates: lesson_card {text, subtitle} | big_text {text} | quote {text, subtitle} | list {title, items} | steps {title, items} |
+ other templates: outro_credit {kicker, title, subtitle} (default Drama-First subtle book credit at Beat 27) | lesson_card {text, subtitle} | big_text {text} | quote {text, subtitle} | list {title, items} | steps {title, items} |
  vs {left_label, right_label, items} | compare {question, wrong, right} | counter {number, label, prefix, suffix} |
  bars {items, values} | timeline {items, labels} | map {title, year, items}"""
 

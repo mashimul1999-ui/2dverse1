@@ -40,18 +40,18 @@ VIDEO_TYPES = {
                "camera": "quick cuts, zoom_punch on reactions, close-ups on deadpan faces.",
                "sound": "boing, record_scratch, pop, thud at every gag; light comedic music.",
                "palette": "vivid", "music": "comedic", "narration": "0-20%"},
-    "lesson": {"label": "Life lesson / book explainer",
+    "lesson": {"label": "Life lesson / book explainer (Drama-First)",
                "guide": (
-                   "A high-retention, relatable everyday mini-story built on the 'Looping Hook + Concrete Cost + Before/After Contrast' formula: "
-                   "1) PRESENT HOOK (weird/intriguing habit or shocking outcome) + CONCRETE COST (exact money, years, or relationship lost to learn this) -> "
-                   "2) FLASHBACK MISTAKE (relatable cultural scenario where naive trust, scattered focus, oversharing, or a repeated flaw causes a painful loss) -> "
-                   "3) BOOK REVEAL title_card (book, author, rule) -> "
-                   "4) SMART COUNTER-ACTION & CONTRAST (applying the rule in a clever real-life moment + Before vs. After turnaround) -> "
-                   "5) LOOPING ENDING (revealing why the character does the weird habit from Beat 1) + sharp 1-line contrast punchline + relatable comment question."
+                   "A cinematic, Drama-First Bangladeshi short film that teaches one book principle or psychological insight WITHOUT breaking immersion mid-story: "
+                   "1) COLD OPEN & TICKING STAKES (drop straight into a high-tension family/work argument or crisis + concrete deadline/money/seat at stake + hook_banner/stat_pills) -> "
+                   "2) FLASHBACK & ESCALATING CONFLICT (◀◀ time-jump ribbon, authentic middle-class continuous rooms, natural colloquial dialogue, emotional night turning point, tactile top-down POV inserts) -> "
+                   "3) CLEVER REAL-WORLD COUNTER-TRAP (applying the principle in action — e.g. sliding a blank sheet & pen, quiet dignity — without stopping for a lecture slide) -> "
+                   "4) REALISTIC SETBACK & EARNED TURNAROUND (initial stumble e.g. exam_sheet insert -> late-night grit at study desk -> decisive proof/merit_list turnaround) -> "
+                   "5) LOOPING EMOTIONAL PAYOFF + SUBTLE OUTRO BOOK CREDIT (outro_credit bar attributing book/author/bias cleanly at the end + relatable comment question)."
                ),
-               "camera": "dynamic push-ins, zoom_punch on shocks/costs, wide then close on the speaker; crisp infographics over dimmed scenes.",
-               "sound": "soft tension-to-uplifting music bed, pops when things appear, ticks for time jumps, thud/impact on losses.",
-               "palette": "warm_paper", "music": "calm", "narration": "60%"},
+               "camera": "continuous multi-angle room pans, zoom_punch on shocks, rack-focus reactions, and 25-35% macro top-down POV inserts (admit_card_or_form, table_topdown, exam_sheet, merit_list, pov_hands_emotion).",
+               "sound": "act-driven emotional score (tension cello -> warm dialogue bed -> stripped solo felt piano -> triumphant strings), multi-voice acting, synchronized Foley (sub_thud, paper_slide, pen_scribble, teacup_clink, tick).",
+               "palette": "warm_paper", "music": "tense", "narration": "45%"},
     "explainer": {"label": "Explainer / education",
                   "guide": "A clear lesson: a question hook, then one idea per beat with a host or characters showing the idea in a real setting, plus infographics (steps, counters, bars, comparisons), and a short recap.",
                   "camera": "host in news_studio or a fitting set, cut to infographics, back to the host.",
@@ -129,7 +129,7 @@ EMOTIONS = ["neutral", "happy", "excited", "amused", "laughing", "sad", "crying"
 # What characters can do
 # ---------------------------------------------------------------------------
 POSES = ["stand", "sit", "walk", "kneel", "sit_ground", "lie", "float", "fly", "ride"]
-ACTIONS = ["idle", "talk", "show", "explain", "phone", "phone_look", "hold", "give", "point", "wave", "think", "shrug", "facepalm",
+ACTIONS = ["idle", "talk", "show", "explain", "phone", "phone_look", "hold", "give", "point", "wave", "think", "shrug", "facepalm", "plead_hands", "sip_teacup", "finger_lecture", "lap_clasp", "hand_on_chest", "phone_ear", "over_shoulder_study",
            "celebrate", "cheer", "drink", "cross_arms", "write", "type", "read", "cry", "cook", "serve", "clap", "hands_up",
            "sleep", "nod", "shake", "walk", "run", "march", "attack", "block", "salute", "bow", "present", "cast", "throw",
            "dig", "eat", "dance", "lift", "greet", "fly", "sword_raise", "pray", "pull", "push", "fish", "scared_hide", "jump"]
@@ -444,11 +444,12 @@ TEMPLATES = {
     "vs": "two columns side by side: left_label, right_label, left_icon, right_icon, items (points, alternating left/right)",
     "quote": "quote card: text, subtitle (author)",
     "title_card": "maroon title / chapter / book card: kicker (author or series), title, number (e.g. LAW 05 / EPISODE 3), subtitle, label (small lead line)",
+    "outro_credit": "{kicker, title, subtitle} (subtle editorial book/bias attribution at the end)",
     "lesson_card": "maroon final card: text (the one-line lesson or ending), subtitle (small line), label (follow invite)",
     "map": "animated historical map: title, year, items (highlighted countries/empires of that year)",
 }
 
-SFX_NAMES = ["whoosh", "swoosh_down", "glass_break", "impact", "knock", "footsteps", "thud", "pop", "ding", "chime", "riser", "typing",
+SFX_NAMES = ["whoosh", "swoosh_down", "glass_break", "impact", "knock", "footsteps", "thud", "sub_thud", "paper_slide", "pen_scribble", "teacup_clink", "red_mark", "door_creak", "pop", "ding", "chime", "riser", "typing",
              "shutter", "click", "heartbeat", "boing", "record_scratch", "beep", "glitch", "buzz", "tick", "applause"]
 # voice effects by species (people keep their own voice; these colour animals and creatures)
 SPECIES_VOICE = {"robot": "robot", "alien": "alien", "ghost": "ghost", "zombie": "monster", "dragon": "monster", "trex": "monster",

@@ -104,7 +104,57 @@ def person_text(c: dict | None, narrator: bool) -> str:
 
 
 NARRATOR_STYLE = "warm, calm and soothing storyteller; unhurried, natural pace with gentle pauses; sincere and kind"
-DEFAULT_TTS = {"flash": ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"], "lite": ["gemini-3.8-flash-lite-tts"]}
+
+# v8 Cinema Drama acting personas (mapped into speech_metadata.style for richer Bangladeshi TV-drama voice acting)
+DRAMA_ARCHETYPES = {
+    "arrogant_elder": "raspy, condescending elderly uncle; dry scoffing chuckle, deliberate slow stress on warnings",
+    "emotional_mother": "warm, tender Bengali mother; soft voice trembling with care and quiet emotion",
+    "conflicted_father": "firm, grounded middle-aged father; heavy pause before tough decisions, loving underneath",
+    "trembling_youth": "sincere young adult; earnest and slightly hesitant early on, rising to quiet determination",
+    "calm_confident": "composed, crisp and steady; unhurried authority with natural warmth",
+    "cinematic_narrator": "warm, calm and soothing storyteller; intimate documentary cadence with natural breath pauses; sincere and kind",
+}
+
+
+def drama_delivery_style(c: dict | None, emotion: str = "", acting: str = "", is_narrator: bool = False) -> str:
+    """Build a rich acting direction string for Gemini speech_metadata.style."""
+    if is_narrator or not c:
+        base = DRAMA_ARCHETYPES["cinematic_narrator"]
+    else:
+        role = f"{c.get('role', '')} {c.get('voice_style', '')} {c.get('name', '')}".lower()
+        ag = c.get("age_group", "adult")
+        gender = c.get("gender", "male")
+        if ag == "elder" and gender == "male" and any(w in role for w in ("uncle", "chacha", "চাচা", "boss", "strict", "arrogant", "proud")):
+            base = DRAMA_ARCHETYPES["arrogant_elder"]
+        elif gender == "female" and any(w in role for w in ("mother", "mom", "ma", "ammu", "আম্মু", "মা", "khala", "খালা")):
+            base = DRAMA_ARCHETYPES["emotional_mother"]
+        elif gender == "male" and any(w in role for w in ("father", "dad", "abbu", "আব্বু", "বাবা")):
+            base = DRAMA_ARCHETYPES["conflicted_father"]
+        elif ag in ("teen", "child") or any(w in role for w in ("student", "young", "nervous", "eager", "ছাত্র", "তরুণ")):
+            base = DRAMA_ARCHETYPES["trembling_youth"]
+        else:
+            base = DRAMA_ARCHETYPES["calm_confident"]
+    bits = [base]
+    if acting:
+        bits.append(str(acting).strip())
+    cue_map = {
+        "sad": "soft vulnerable exhale before key words, natural slight crack of emotion",
+        "crying": "quiet trembling breath, gentle tearful pause, intimate close-mic delivery",
+        "sarcastic": "slight dry scoffing amusement, unhurried knowing cadence",
+        "angry": "sharp crisp consonants, urgent rising intensity without clipping",
+        "shocked": "brief startled intake of breath, sudden halt",
+        "whispering": "close intimate hushed breath, soft warm tone",
+        "tender": "gentle warm smile in the voice, unhurried soft cadence",
+        "worried": "subtle hesitant breath, quiet concern",
+        "confident": "steady grounded chest resonance, clear decisive pacing",
+    }
+    if emotion and emotion != "neutral":
+        bits.append(f"emotion: {emotion}")
+        if emotion in cue_map:
+            bits.append(cue_map[emotion])
+    return "; ".join(bits)
+
+DEFAULT_TTS = {"flash": ["gemini-3.8-flash-tts"], "lite": ["gemini-3.8-flash-lite-tts"]}
 
 
 def is_new_model(name: str) -> bool:
@@ -126,9 +176,56 @@ def audio_to_wav(raw: bytes, mime: str, out_wav: Path, filters: str) -> None:
     src.unlink(missing_ok=True)
 
 
-# gentle "studio" polish: remove rumble, soften harsh s-sounds, a touch of warmth, even loudness - never robotic effects
-POLISH = ("highpass=f=70,deesser=i=0.3:m=0.5:f=0.5,equalizer=f=180:t=q:w=1.2:g=1.2,equalizer=f=3500:t=q:w=1.5:g=-1.2,"
-          "acompressor=threshold=-22dB:ratio=2:attack=15:release=220:makeup=1.6")
+# v9 Cinema Vocal Mastering: clean sub-rumble rolloff, warm chest body (+1.8dB @ 175Hz), gentle de-ess,
+# silky vocal clarity (+1.3dB @ 2.8kHz, -1.0dB @ 4.5kHz harshness), smooth optical-style compression
+POLISH = ("highpass=f=75,deesser=i=0.28:m=0.45:f=0.5,"
+          "equalizer=f=175:t=q:w=1.1:g=1.8,equalizer=f=2800:t=q:w=1.4:g=1.3,equalizer=f=4500:t=q:w=1.6:g=-1.0,"
+          "acompressor=threshold=-20dB:ratio=2.2:attack=12:release=180:makeup=1.5")
+
+# v9 Location-Matched Acoustic Space Presets (subtle realism — never muddy)
+ACOUSTIC_SPACE = {
+    "living_room": "aecho=0.9:0.88:18:0.08",
+    "bangla_living_room": "aecho=0.9:0.88:18:0.08",
+    "night_bedroom": "lowpass=f=11000,aecho=0.92:0.9:12:0.05",
+    "night_study_desk": "lowpass=f=11500,aecho=0.92:0.9:14:0.06",
+    "collapsible_gate": "aecho=0.88:0.82:38|72:0.18|0.10",
+    "bank_counter": "aecho=0.88:0.84:32|64:0.15|0.08",
+    "corporate_office": "aecho=0.9:0.86:22:0.09",
+    "coaching_classroom": "aecho=0.88:0.84:30|58:0.14|0.08",
+    "fish_bazaar": "highpass=f=95,lowpass=f=10500",
+    "dhaka_street": "highpass=f=95,lowpass=f=10500",
+    "relative_veranda": "highpass=f=85",
+    "tea_stall": "highpass=f=90",
+}
+
+
+def acoustic_filter_for(place: str) -> str:
+    p = str(place or "").lower()
+    for k, af in ACOUSTIC_SPACE.items():
+        if k in p:
+            return af
+    return ""
+
+
+def build_multispeaker_payload(model: str, turns: list[tuple[str, str]], speaker_voices: dict[str, str], style: str = "") -> tuple[str, dict]:
+    """Build a Gemini 3.8 native 2-speaker dialogue TTS request (MultiSpeakerVoiceConfig)."""
+    url = f"{GEMINI_URL}/models/{model}:generateContent"
+    script_lines = "\n".join(f"{spk}: {txt}" for spk, txt in turns)
+    part: dict = {"text": script_lines}
+    if style:
+        part["speech_metadata"] = {"style": style}
+    speaker_configs = [
+        {"speaker": spk, "voiceConfig": {"voice": vname} if is_new_model(model) else {"prebuiltVoiceConfig": {"voiceName": vname}}}
+        for spk, vname in speaker_voices.items()
+    ]
+    body = {
+        "contents": [{"role": "user", "parts": [part]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": speaker_configs}},
+        },
+    }
+    return url, body
 
 
 def trim_silence(wav: Path, keep_start: float = 0.04, keep_end: float = 0.18) -> float:

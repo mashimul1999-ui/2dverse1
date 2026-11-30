@@ -301,6 +301,66 @@ def drone(rng, sec=12.0):
     return norm(sum(np.sin(2 * np.pi * f * t + rng.random() * 6) for f in (55, 82.4, 110.3)) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.1 * t)), 0.4)
 
 
+
+# --- v8 Cinema Drama Foley synthesizers --------------------------------------
+def sub_thud(rng, sec=1.2):
+    """Deep cinematic sub-bass drama shock thud (shocks, bad exam score, harsh line)."""
+    t = _t(sec)
+    freq = 72 * np.exp(-t * 4.5) + 34
+    sub = np.sin(2 * np.pi * np.cumsum(freq) / SR) * np.exp(-t * 2.8)
+    punch = _bandpass(rng.standard_normal(len(t)), 80, 420) * np.exp(-t * 22) * 0.35
+    return norm(sub + punch)
+
+
+def paper_slide(rng, sec=0.42):
+    """Crisp paper/form sliding across a wooden table."""
+    t = _t(sec)
+    x = _bandpass(rng.standard_normal(len(t)), 1400, 5800)
+    env = np.sin(np.pi * t / sec) ** 1.4 * np.exp(-t * 2.5)
+    return norm(x * env, 0.72)
+
+
+def pen_scribble(rng, sec=1.1):
+    """Realistic ballpoint pen signing strokes on paper."""
+    n = int(sec * SR)
+    out = np.zeros(n)
+    for st_s in (0.04, 0.24, 0.44, 0.66, 0.84):
+        dur = 0.14
+        st = int(st_s * SR)
+        m = min(int(dur * SR), n - st)
+        if m <= 16:
+            continue
+        seg = _bandpass(rng.standard_normal(m), 2200, 6800) * np.sin(np.linspace(0, np.pi, m)) ** 1.2
+        out[st:st + m] += seg
+    return norm(out, 0.68)
+
+
+def teacup_clink(rng, sec=0.45):
+    """Delicate ceramic teacup touching porcelain saucer."""
+    t = _t(sec)
+    ring = (
+        np.sin(2 * np.pi * 2480 * t) * np.exp(-t * 14)
+        + 0.65 * np.sin(2 * np.pi * 4120 * t) * np.exp(-t * 20)
+        + 0.35 * np.sin(2 * np.pi * 6350 * t) * np.exp(-t * 28)
+    )
+    return norm(ring, 0.75)
+
+
+def red_mark(rng, sec=0.26):
+    """Quick felt-pen / marker checkmark or cross stroke on exam paper."""
+    t = _t(sec)
+    x = _bandpass(rng.standard_normal(len(t)), 1900, 5200)
+    return norm(x * np.sin(np.pi * t / sec) ** 1.6, 0.70)
+
+
+def door_creak(rng, sec=0.65):
+    """Soft interior wooden door creak."""
+    t = _t(sec)
+    f = 340 + 180 * np.sin(2 * np.pi * 2.1 * t) + 45 * np.sin(2 * np.pi * 17 * t)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / sec)
+    return norm(_bandpass(x, 260, 1400), 0.55)
+
+
 ONE_SHOTS = {
     "whoosh": (whoosh, ["whoosh", "swish", "swing", "fast", "zoom", "fly", "throw", "spin", "dash", "rush", "wind gust"]),
     "swoosh_down": (swoosh_down, ["drop", "fall", "slide down", "dive"]),
@@ -324,6 +384,12 @@ ONE_SHOTS = {
     "buzz": (buzz, ["buzz", "vibrat", "phone", "alarm", "ring"]),
     "tick": (tick, ["tick", "clock", "timer"]),
     "applause": (applause, ["applause", "clap", "cheer", "ovation", "audience"]),
+    "sub_thud": (sub_thud, ["sub_thud", "sub thud", "drama hit", "shock thud", "bass drop"]),
+    "paper_slide": (paper_slide, ["paper_slide", "paper slide", "paper", "form", "page", "document"]),
+    "pen_scribble": (pen_scribble, ["pen_scribble", "pen", "sign", "signature", "write", "writing"]),
+    "teacup_clink": (teacup_clink, ["teacup_clink", "teacup", "cup", "saucer", "clink", "tea"]),
+    "red_mark": (red_mark, ["red_mark", "marker", "checkmark", "grade", "exam mark"]),
+    "door_creak": (door_creak, ["door_creak", "creak", "door open"]),
 }
 LOOPS = {
     "rain": (rain, ["rain", "storm", "drizzle", "monsoon"]),

@@ -24,10 +24,20 @@
   "gemini_narrator_voice": "",
   "narrator_delivery": "",
   "voice_overrides": {},
-  "studio_version": "7.0",
+  "studio_version": "9.0",
   "story_backgrounds": true,
   "previs_board": true,
   "shorts_thumbnail": true,
   "strict_28_beat_lesson": true,
-  "npc_desaturate_blur": true
+  "npc_desaturate_blur": true,
+  "style_mode": "lineless",
+  "caption_style": "pill",
+  "lesson_style": "drama_first",
+  "act_driven_score": true,
+  "macro_inserts": true,
+  "free_only_no_card": true,
+  "lj_cuts": true,
+  "stereo_voice_pan": true,
+  "visual_qa": true,
+  "clip_cache": true
 }

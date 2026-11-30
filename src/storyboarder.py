@@ -33,6 +33,22 @@ DEFAULT_ANCHORS = {
 }
 
 LOCATION_ARCHETYPES = [
+    ("night_study_desk", r"study\s*desk|coding|computer|exam\s*prep|পড়ার\s*টেবিল|কম্পিউটার|রাত\s*জেগে\s*পড়া|টেবিলে\s*বসে", "counter",
+     "Late-night Bangladeshi student study desk with glowing code monitor, desk lamp warm cone, yellow sticky note, bookshelf, trophy, moonlit window grill",
+     ["bg_far", "bg_mid", "fg_study_desk"]),
+    ("relative_veranda", r"veranda|balcony|বারান্দা|বেতের\s*চেয়ার|চাচার\s*বাসা|relative|porch", "outdoor",
+     "Sunlit Bangladeshi middle-class veranda with cane rattan armchair, iron balcony grill, terracotta potted plants, warm tiles",
+     ["bg_far", "bg_mid", "fg_veranda_table"]),
+    ("collapsible_gate", r"gate|doorstep|entrance|গেট|দরজা|কলাপসিবল|সিঁড়ি", "outdoor",
+     "Dhaka middle-class apartment entrance with green diamond collapsible iron gate and stairwell",
+     ["bg_far", "bg_mid", "fg_gate_edge"]),
+    ("night_bedroom", r"bedroom|night\s*room|শোবার\s*ঘর|গভীর\s*রাতে|বিছানায়|রাতের\s*ঘর", "indoor",
+     "Quiet moonlit Bangladeshi bedroom at night with navy ambient walls, iron window grill, wooden bed headboard",
+     ["bg_far", "bg_mid", "fg_nightstand"]),
+    ("bangla_living_room", r"living\s*room|drawing\s*room|home|house|family|dining|বাসা|বাড়ি|ঘর|ড্রয়িং\s*রুম|বসার\s*ঘর|সোফা", "indoor",
+     "Continuous 3000px Bangladeshi middle-class living room with iron window grill, floral curtains, wooden sofa with teal cushions, rear kitchen doorway with plate rack, wall clock, ceiling fan, coffee table with lace doily",
+     ["bg_far", "bg_mid", "fg_coffee_table"]),
+
     ("fish_bazaar", r"fish\s*market|fish\s*baza|মাছের\s*বাজার|মাছ\s*বাজার|কাঁচাবাজার|বাজার|bazaar|bazar|market", "outdoor",
      "Busy Bangladeshi open-air bazaar with corrugated tin awnings, hanging woven baskets, wooden fish/produce stalls, warm morning dust haze",
      ["bg_far", "bg_mid", "fg_stall_counter"]),
@@ -122,6 +138,37 @@ def _classify_prop_layer(prop: dict, has_table: bool) -> str:
     return "back"
 
 
+
+def _plan_macro_insert(sc: dict, idx: int, total: int, cast_map: dict, existing_inserts: int) -> dict | None:
+    """Detect or pass through high-retention top-down/macro POV insert shots (~25-35% of drama beats)."""
+    flat = sc.get("flat") or {}
+    if isinstance(flat.get("insert"), dict) and flat["insert"].get("kind"):
+        return flat["insert"]
+    if flat.get("graphic"):
+        return None
+    # Keep insert density tasteful (~25-35% max, never back-to-back)
+    if existing_inserts >= max(2, int(total * 0.32)):
+        return None
+    txt = (str(sc.get("dialogue") or "") + " " + str(sc.get("shows") or "")).lower()
+    hero_name = next((c.get("name", "") for c in cast_map.values()), "তারিক")
+    if re.search(r"স্বাক্ষর|সই|ফর্ম|অ্যাডমিট|চুক্তি|দলিল|admit|form|sign|contract|agreement", txt):
+        return {"kind": "admit_card_or_form", "title": "অনুমোদন ফর্ম / নথি", "name": hero_name, "sign": True, "stamp_text": "জমা ✓" if idx > total * 0.55 else ""}
+    if re.search(r"পরীক্ষা|খাতা|নম্বর|ফেল|আট|৮/২০|exam|test|grade|score|failed", txt):
+        return {"kind": "exam_sheet", "title": "প্রথম পরীক্ষার খাতা", "score": "৮/২০", "comment": "আবার চেষ্টা করো!"}
+    if re.search(r"মেধাক্রম|রেজাল্ট|তালিকা|প্রথম|টপ|merit|result|rank|topper|list", txt):
+        return {"kind": "merit_list", "title": "চূড়ান্ত ফলাফল তালিকা", "highlight_row": 0,
+                "rows": [["১", hero_name, "১৯.৫ / ২০"], ["২", "নাবিলা ইসলাম", "১৮.০ / ২০"], ["৩", "মাহবুব আলম", "১৭.৫ / ২০"]]}
+    if re.search(r"মিষ্টি|মিষ্টিমুখ|sweet|box|গিফট|উপহার", txt):
+        return {"kind": "pov_hands_emotion", "mode": "sweet_box", "title": "মিষ্টিমুখ"}
+    if re.search(r"সাদা\s*কাগজ|কাগজ\s*আর\s*কলম|blank\s*paper|paper\s*and\s*pen", txt):
+        return {"kind": "pov_hands_emotion", "mode": "blank_paper_pen", "title": ""}
+    if re.search(r"পায়ে\s*ধরে|পা\s*ছুঁয়ে|অনুরোধ|হাতজোড়|beg|plead|feet", txt):
+        return {"kind": "pov_hands_emotion", "mode": "plead_feet"}
+    if idx == 3 and re.search(r"চা|বিস্কুট|পত্রিকা|টেবিল|tea|table|newspaper", txt):
+        return {"kind": "table_topdown", "title": "নথি", "newspaper": "দৈনিক প্রতিদিন"}
+    return None
+
+
 def build_storyboard(final: dict, story: dict | None, settings: dict, writer=None) -> dict:
     scenes = final.get("scenes") or []
     cast_map = {c["id"]: c for c in (final.get("cast") or [])}
@@ -134,6 +181,8 @@ def build_storyboard(final: dict, story: dict | None, settings: dict, writer=Non
     backgrounds: dict[str, dict] = {}
     props_manifest: dict[str, dict] = {}
     shots: list[dict] = []
+    insert_count = 0
+    prev_was_insert = False
     act_buckets: dict[str, dict] = {}
 
     total = len(scenes)
@@ -255,8 +304,18 @@ def build_storyboard(final: dict, story: dict | None, settings: dict, writer=Non
                     "generation_prompt": f"Flat 2D vector scene prop '{pk.replace('_', ' ')}', clean cel-shaded warm paper style, transparent background",
                 }
 
+        planned_insert = None if prev_was_insert else _plan_macro_insert(sc, idx, total, cast_map, insert_count)
+        if planned_insert:
+            insert_count += 1
+            prev_was_insert = True
+        else:
+            prev_was_insert = False
         shots.append({
-            "beat": idx, "scene_id": sc.get("scene_id", f"s{idx:02d}"), "act": act_info["act"],
+            "beat": idx,
+            "insert": planned_insert,
+            "deadline": flat.get("deadline") or "",
+            "hook_banner": flat.get("hook_banner") or "",
+            "stat_pills": flat.get("stat_pills") or [], "scene_id": sc.get("scene_id", f"s{idx:02d}"), "act": act_info["act"],
             "bg_asset_id": bg_asset_id, "base_set": set_name, "time": tod, "flashback": is_fb,
             "lighting_mood": act_info["lighting"], "palette_shift": act_info["palette_shift"], "vignette": act_info["vignette"],
             "camera": {"shot": cam.get("shot", "medium"), "move": cam.get("move", "push_in"), "focus": focus_id,

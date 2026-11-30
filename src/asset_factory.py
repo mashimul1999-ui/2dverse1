@@ -92,6 +92,184 @@ def _outdoor_sky(c: dict, tod: str) -> str:
 
 def build_layered_svg(archetype: str, tod: str = "day", req: dict | None = None) -> dict:
     c = _tod_palette(tod)
+
+    # ---- v8 Continuous 3000px Multi-Angle Bangladeshi Cinema Stages (x: -500..2500) ----
+    if archetype in ("bangla_living_room", "middle_class_home"):
+        # Master Bangladeshi Middle-Class Living Room:
+        # Left: iron security window grill + floral curtains + wooden sofa with teal cushions
+        # Center: rear open kitchen doorway showing white plate rack + switchboard + wall clock + family photo
+        # Right: wooden armchair + bookshelf corner; Foreground: coffee table with white lace doily
+        sky_w = "#1f2b48" if tod == "night" else ("#f0b37a" if tod == "sunset" else "#cde2ef")
+        wall_m = "#383f54" if tod == "night" else "#efe6d6"
+        wall_low = "#2c3245" if tod == "night" else "#e0d4be"
+        flr = "#2d303f" if tod == "night" else "#d9cbb5"
+        far = (
+            f'<rect x="-600" y="0" width="3200" height="1300" fill="{wall_m}"/>'
+            f'<rect x="-600" y="1065" width="3200" height="235" fill="{wall_low}" opacity="0.72"/>'
+            f'<rect x="-600" y="1058" width="3200" height="10" fill="#8b7358" opacity="0.35"/>'
+            # Left window with authentic Bangladeshi iron security grill + neighboring Dhaka apartment blocks
+            f'<rect x="140" y="510" width="420" height="360" rx="6" fill="{sky_w}"/>'
+            '<rect x="170" y="690" width="90" height="180" fill="#b7aa97" opacity="0.7"/>'
+            '<rect x="285" y="640" width="120" height="230" fill="#a89b8a" opacity="0.7"/>'
+            '<rect x="425" y="715" width="110" height="155" fill="#bfb29f" opacity="0.7"/>'
+            # Iron window grill grid
+            + "".join(f'<line x1="{140 + gx * 60}" y1="510" x2="{140 + gx * 60}" y2="870" stroke="#36424a" stroke-width="5"/>' for gx in range(1, 7))
+            + "".join(f'<line x1="140" y1="{510 + gy * 60}" x2="560" y2="{510 + gy * 60}" stroke="#36424a" stroke-width="4"/>' for gy in range(1, 6))
+            + '<rect x="140" y="510" width="420" height="360" rx="6" fill="none" stroke="#634532" stroke-width="14"/>'
+            # Floral patterned curtains + top valance
+            '<path d="M122,498 L578,498 L578,546 Q460,572 350,546 Q240,572 122,546 Z" fill="#2f665d"/>'
+            '<path d="M124,540 L215,540 Q190,740 205,945 L124,945 Z" fill="#3b7a6f" opacity="0.92"/>'
+            '<path d="M485,540 L576,540 L576,945 L495,945 Q510,740 485,540 Z" fill="#3b7a6f" opacity="0.92"/>'
+            # Soft warm daylight shaft from window
+            f'<polygon points="150,870 550,870 760,1300 40,1300" fill="{c["sun"]}" opacity="{0.05 if tod == "night" else 0.14}"/>'
+            # Center rear open kitchen doorway showing white dish/plate rack
+            '<rect x="920" y="610" width="270" height="690" fill="#d9cebc"/>'
+            '<rect x="920" y="610" width="270" height="690" fill="none" stroke="#6b4b36" stroke-width="14"/>'
+            '<rect x="955" y="720" width="195" height="190" rx="6" fill="#ebe3d5" stroke="#a69884" stroke-width="4"/>'
+            + "".join(f'<circle cx="{990 + k * 38}" cy="780" r="16" fill="#fbfaf6" stroke="#c7bfb2" stroke-width="2"/>' for k in range(4))
+            + "".join(f'<circle cx="{990 + k * 38}" cy="860" r="16" fill="#fbfaf6" stroke="#c7bfb2" stroke-width="2"/>' for k in range(4))
+            # Electric switchboard + framed family photo + wall clock
+            + '<rect x="1235" y="925" width="44" height="66" rx="5" fill="#f7f4ee" stroke="#999287" stroke-width="2.5"/>'
+            '<rect x="1246" y="942" width="8" height="12" fill="#d5cfc4"/><rect x="1260" y="942" width="8" height="12" fill="#d5cfc4"/>'
+            '<rect x="650" y="590" width="210" height="155" rx="6" fill="#fbf8f2" stroke="#6a4731" stroke-width="10"/>'
+            '<circle cx="725" cy="655" r="20" fill="#d49e76"/><circle cx="785" cy="660" r="18" fill="#c98e68"/>'
+            '<path d="M695,730 Q725,685 755,730 M755,730 Q785,690 815,730" fill="#2f665d"/>'
+            '<circle cx="1370" cy="610" r="54" fill="#fbf8f2" stroke="#5b3e2b" stroke-width="8"/>'
+            '<line x1="1370" y1="610" x2="1370" y2="574" stroke="#2a2421" stroke-width="5" stroke-linecap="round"/>'
+            '<line x1="1370" y1="610" x2="1398" y2="622" stroke="#c94a20" stroke-width="4" stroke-linecap="round"/>'
+            # Right wall wooden display cabinet
+            '<rect x="1550" y="640" width="380" height="660" rx="8" fill="#7c5237" stroke="#472d1c" stroke-width="5"/>'
+            '<rect x="1580" y="675" width="320" height="240" rx="4" fill="#e6eff2" opacity="0.45"/>'
+            '<rect x="1605" y="830" width="70" height="75" rx="6" fill="#d9a441"/>'
+            '<rect x="1710" y="805" width="60" height="100" rx="6" fill="#3b7a6f"/>'
+        )
+        mid = (
+            f'<rect x="-600" y="1300" width="3200" height="750" fill="{flr}"/>'
+            # Subtle floor tile lines
+            + "".join(f'<line x1="{tx}" y1="1300" x2="{tx - 120}" y2="1950" stroke="#8f7e68" stroke-width="2" opacity="0.18"/>' for tx in range(-200, 2400, 260))
+            + '<line x1="-600" y1="1300" x2="2600" y2="1300" stroke="#6d5642" stroke-width="4" opacity="0.35"/>'
+            # Wooden sofa with teal cushions on left-center + contact shadow
+            '<ellipse cx="520" cy="1306" rx="285" ry="18" fill="rgba(40,26,16,0.18)"/>'
+            '<rect x="255" y="1065" width="530" height="185" rx="18" fill="#784d33"/>'
+            '<rect x="275" y="1085" width="235" height="110" rx="14" fill="#2f6b64"/>'
+            '<rect x="530" y="1085" width="235" height="110" rx="14" fill="#2f6b64"/>'
+            '<rect x="270" y="1185" width="500" height="62" rx="12" fill="#3a7f76"/>'
+            '<rect x="270" y="1245" width="22" height="55" fill="#54331f"/><rect x="748" y="1245" width="22" height="55" fill="#54331f"/>'
+            # Ceiling fan overhead
+            '<line x1="1000" y1="320" x2="1000" y2="430" stroke="#5a524c" stroke-width="8"/>'
+            '<ellipse cx="1000" cy="436" rx="34" ry="12" fill="#d8cfc0"/>'
+            '<rect x="810" y="428" width="160" height="14" rx="7" fill="#efe9dc"/>'
+            '<rect x="1030" y="428" width="160" height="14" rx="7" fill="#efe9dc"/>'
+        )
+        fg = (
+            # Foreground wooden coffee table with white lace doily, teacup & folded newspaper
+            '<ellipse cx="1000" cy="1365" rx="460" ry="24" fill="rgba(30,20,12,0.16)"/>'
+            '<rect x="560" y="1160" width="880" height="190" rx="10" fill="#6f462d"/>'
+            '<rect x="535" y="1144" width="930" height="24" rx="7" fill="#8f5d3e"/>'
+            '<polygon points="880,1144 1120,1144 1165,1220 835,1220" fill="#fbf8f2" opacity="0.92"/>'
+            '<ellipse cx="740" cy="1136" rx="42" ry="9" fill="#efeae0"/><rect x="718" y="1096" width="44" height="40" rx="8" fill="#fbf8f2"/>'
+        )
+        return {"bg_far": far, "bg_mid": mid, "fg_occluder": fg}
+
+    if archetype == "relative_veranda":
+        far = _outdoor_sky(c, tod) + (
+            # Balcony/veranda iron grill & neighboring greenery
+            '<rect x="-600" y="920" width="3200" height="380" fill="#d9cfbe"/>'
+            + "".join(f'<line x1="{gx}" y1="540" x2="{gx}" y2="920" stroke="#36424a" stroke-width="5"/>' for gx in range(-200, 2300, 90))
+            + '<line x1="-600" y1="540" x2="2600" y2="540" stroke="#36424a" stroke-width="10"/>'
+            + '<line x1="-600" y1="920" x2="2600" y2="920" stroke="#6d5642" stroke-width="10"/>'
+            + '<circle cx="280" cy="760" r="120" fill="#4f7e58" opacity="0.85"/><circle cx="1760" cy="740" r="135" fill="#44734d" opacity="0.85"/>'
+        )
+        mid = (
+            '<rect x="-600" y="1300" width="3200" height="750" fill="#cfc3b0"/>'
+            # Terracotta potted veranda plants
+            '<polygon points="290,1170 390,1170 370,1300 310,1300" fill="#b86042"/>'
+            '<ellipse cx="340" cy="1115" rx="68" ry="82" fill="#3f7a52"/>'
+            # Cane rattan armchair (বেতের চেয়ার)
+            '<ellipse cx="1320" cy="1304" rx="130" ry="16" fill="rgba(40,26,16,0.16)"/>'
+            '<path d="M1205,1070 Q1320,1010 1435,1070 L1420,1245 L1220,1245 Z" fill="#c79e63" stroke="#7d5c32" stroke-width="5"/>'
+            '<rect x="1225" y="1175" width="190" height="58" rx="14" fill="#a84332"/>'
+            '<line x1="1235" y1="1245" x2="1225" y2="1300" stroke="#7d5c32" stroke-width="9"/>'
+            '<line x1="1405" y1="1245" x2="1415" y2="1300" stroke="#7d5c32" stroke-width="9"/>'
+        )
+        fg = (
+            '<rect x="640" y="1158" width="440" height="160" rx="10" fill="#b58d54"/>'
+            '<rect x="620" y="1142" width="480" height="22" rx="8" fill="#cda367"/>'
+        )
+        return {"bg_far": far, "bg_mid": mid, "fg_occluder": fg}
+
+    if archetype == "night_study_desk":
+        far = (
+            '<rect x="-600" y="0" width="3200" height="1300" fill="#1e2438"/>'
+            '<rect x="-600" y="1060" width="3200" height="240" fill="#171c2d"/>'
+            # Night window with moonlight & iron grill
+            '<rect x="1420" y="520" width="340" height="340" rx="6" fill="#13192b" stroke="#394059" stroke-width="10"/>'
+            '<circle cx="1660" cy="610" r="36" fill="#f6ebc1" opacity="0.88"/>'
+            + "".join(f'<line x1="{1420 + k * 68}" y1="520" x2="{1420 + k * 68}" y2="860" stroke="#2c334a" stroke-width="4"/>' for k in range(1, 5))
+            # Yellow motivation sticky note & bookshelf on back wall
+            + '<rect x="520" y="680" width="92" height="92" rx="4" fill="#f7d65a" transform="rotate(-4 566 726)"/>'
+            + '<line x1="538" y1="712" x2="594" y2="710" stroke="#6b5614" stroke-width="4"/><line x1="538" y1="734" x2="584" y2="732" stroke="#6b5614" stroke-width="4"/>'
+            + '<rect x="220" y="560" width="240" height="440" rx="6" fill="#3a2b24"/>'
+            + "".join(f'<rect x="{238 + (i % 5) * 40}" y="{600 + (i // 5) * 115}" width="28" height="82" rx="3" fill="{["#457b9d", "#c94a20", "#d8a54a", "#3f7a5a", "#8c5a72"][i % 5]}"/>' for i in range(15))
+            # Warm radial desk-lamp cone glow
+            + '<defs><radialGradient id="lamp_cone"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.46"/><stop offset="0.6" stop-color="#ffb85c" stop-opacity="0.14"/><stop offset="1" stop-color="#ffb85c" stop-opacity="0"/></radialGradient></defs>'
+            + '<ellipse cx="1010" cy="1020" rx="440" ry="320" fill="url(#lamp_cone)"/>'
+        )
+        mid = (
+            '<rect x="-600" y="1300" width="3200" height="750" fill="#202536"/>'
+            # Glowing computer monitor + trophy + desk lamp
+            '<rect x="860" y="840" width="320" height="210" rx="12" fill="#2c3342"/>'
+            '<rect x="876" y="856" width="288" height="176" rx="6" fill="#172436"/>'
+            '<line x1="900" y1="892" x2="1040" y2="892" stroke="#5ef2a8" stroke-width="5" stroke-linecap="round"/>'
+            '<line x1="920" y1="920" x2="1110" y2="920" stroke="#69b8ff" stroke-width="5" stroke-linecap="round"/>'
+            '<line x1="920" y1="948" x2="1065" y2="948" stroke="#ffd466" stroke-width="5" stroke-linecap="round"/>'
+            '<line x1="900" y1="976" x2="1020" y2="976" stroke="#5ef2a8" stroke-width="5" stroke-linecap="round"/>'
+            '<rect x="998" y="1050" width="44" height="72" fill="#3a4252"/>'
+            # Study lamp on left
+            '<path d="M720,1120 L745,930 L815,910" fill="none" stroke="#4d5666" stroke-width="10" stroke-linecap="round"/>'
+            '<polygon points="790,895 855,895 875,945 770,945" fill="#d9a441"/>'
+            # Trophy on right
+            '<path d="M1260,1040 L1305,1040 L1295,1095 L1270,1095 Z" fill="#e5b84b"/>'
+            '<rect x="1264" y="1095" width="38" height="24" rx="3" fill="#4f3624"/>'
+        )
+        fg = (
+            '<rect x="460" y="1120" width="1080" height="240" rx="8" fill="#5e3e29"/>'
+            '<rect x="440" y="1104" width="1120" height="24" rx="6" fill="#7a5136"/>'
+        )
+        return {"bg_far": far, "bg_mid": mid, "fg_occluder": fg}
+
+    if archetype == "collapsible_gate":
+        far = _outdoor_sky(c, tod) + (
+            '<rect x="-600" y="420" width="3200" height="880" fill="#d7cec0"/>'
+            '<rect x="520" y="540" width="960" height="760" fill="#ebe3d5" stroke="#63584b" stroke-width="14"/>'
+            # Classic Dhaka apartment diamond collapsible iron gate lattice
+            + "".join(f'<line x1="{540 + i * 80}" y1="545" x2="{540 + i * 80}" y2="1295" stroke="#2f4a48" stroke-width="7"/>' for i in range(12))
+            + "".join(f'<line x1="{540 + i * 80}" y1="560" x2="{620 + i * 80}" y2="690" stroke="#2f4a48" stroke-width="4"/>'
+                      f'<line x1="{620 + i * 80}" y1="560" x2="{540 + i * 80}" y2="690" stroke="#2f4a48" stroke-width="4"/>'
+                      f'<line x1="{540 + i * 80}" y1="860" x2="{620 + i * 80}" y2="990" stroke="#2f4a48" stroke-width="4"/>'
+                      f'<line x1="{620 + i * 80}" y1="860" x2="{540 + i * 80}" y2="990" stroke="#2f4a48" stroke-width="4"/>' for i in range(11))
+        )
+        mid = '<rect x="-600" y="1300" width="3200" height="750" fill="#c7bfb2"/>'
+        fg = '<rect x="460" y="1260" width="1080" height="18" fill="#4f4840" opacity="0.4"/>'
+        return {"bg_far": far, "bg_mid": mid, "fg_occluder": fg}
+
+    if archetype == "night_bedroom":
+        far = (
+            '<rect x="-600" y="0" width="3200" height="1300" fill="#232b42"/>'
+            '<rect x="-600" y="1065" width="3200" height="235" fill="#1a2135"/>'
+            '<rect x="1320" y="530" width="340" height="320" rx="6" fill="#141b2e" stroke="#454e6b" stroke-width="10"/>'
+            '<circle cx="1555" cy="615" r="34" fill="#f7ecc4" opacity="0.86"/>'
+            '<polygon points="1325,850 1655,850 1420,1300 980,1300" fill="#c7d8ff" opacity="0.08"/>'
+        )
+        mid = (
+            '<rect x="-600" y="1300" width="3200" height="750" fill="#262c3e"/>'
+            '<rect x="340" y="1020" width="760" height="280" rx="14" fill="#5c3e2b"/>'
+            '<rect x="365" y="1140" width="710" height="120" rx="14" fill="#3a526e"/>'
+            '<rect x="395" y="1095" width="190" height="62" rx="18" fill="#d9e0e8"/>'
+        )
+        fg = '<rect x="1160" y="1150" width="210" height="160" rx="8" fill="#4c3323"/>'
+        return {"bg_far": far, "bg_mid": mid, "fg_occluder": fg}
+
     if archetype == "fish_bazaar":
         far = _outdoor_sky(c, tod) + (
             '<rect x="-120" y="740" width="460" height="560" fill="#cbbca4" stroke="#5a493c" stroke-width="4"/>'
@@ -327,25 +505,39 @@ def build_layered_svg(archetype: str, tod: str = "day", req: dict | None = None)
     return {"bg_far": far, "bg_mid": mid, "fg_occluder": fg}
 
 
-def _try_imagen_backplate(prompt: str, out_png: Path) -> bool:
+def _try_gemini_image_backplate(prompt: str, out_png: Path, style_anchor_png: Path | None = None) -> bool:
+    """v9 Native Gemini 3.1 Image Generation (optional, free-tier compatible, zero credit card when ASSET_IMAGE_GEN=1).
+    Supports passing a style_anchor_png so reverse-angle or night variations match the exact master room."""
     if env("ASSET_IMAGE_GEN", "0") != "1":
         return False
     api_key = env("GEMINI_API_KEY")
     if not api_key:
         return False
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key={api_key}"
-    payload = json.dumps({"instances": [{"prompt": prompt}], "parameters": {"sampleCount": 1, "aspectRatio": "16:9"}}).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    model = env("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    parts: list[dict] = []
+    if style_anchor_png and style_anchor_png.is_file():
+        parts.append({"inlineData": {"mimeType": "image/png", "data": base64.b64encode(style_anchor_png.read_bytes()).decode("ascii")}})
+        parts.append({"text": "Match the exact lineless editorial 2D paper-cut art direction, color palette, and architectural room of this reference image. " + prompt})
+    else:
+        parts.append({"text": prompt})
+    payload = json.dumps({
+        "contents": [{"role": "user", "parts": parts}],
+        "generationConfig": {"responseModalities": ["IMAGE"]},
+    }).encode("utf-8")
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=45) as resp:
+        with urllib.request.urlopen(req, timeout=60) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        b64 = (data.get("predictions") or [{}])[0].get("bytesBase64Encoded")
-        if not b64:
-            return False
-        out_png.write_bytes(base64.b64decode(b64))
-        return True
+        for cand in data.get("candidates") or []:
+            for part in (cand.get("content") or {}).get("parts") or []:
+                inl = part.get("inlineData") or part.get("inline_data")
+                if inl and inl.get("data"):
+                    out_png.write_bytes(base64.b64decode(inl["data"]))
+                    return True
+        return False
     except Exception as e:
-        warn(f"Asset Factory Imagen backplate skipped ({e}); using 3-layer vector set")
+        warn(f"Asset Factory Gemini 3.1 image backplate skipped ({e}); using 100% free 3-layer vector set")
         return False
 
 
@@ -365,7 +557,8 @@ def resolve_storyboard_assets(storyboard: dict) -> dict:
         else:
             layers = build_layered_svg(req.get("archetype", "middle_class_home"), req.get("time", "day"), req)
             png_path = BG_DIR / f"{aid}.png"
-            has_png = _try_imagen_backplate(req.get("generation_prompt", ""), png_path)
+            anchor_png = BG_DIR / f"{req.get('archetype', '')}_day.png"
+            has_png = _try_gemini_image_backplate(req.get("generation_prompt", ""), png_path, style_anchor_png=anchor_png if anchor_png.is_file() and anchor_png != png_path else None)
             bg_data = {
                 "asset_id": aid, "archetype": req.get("archetype", "middle_class_home"), "base_set": req.get("base_set", "living_room"),
                 "category": req.get("category", "indoor"), "culture": req.get("culture", "modern"), "time": req.get("time", "day"),
@@ -395,4 +588,13 @@ def resolve_storyboard_assets(storyboard: dict) -> dict:
 
     save_json(MANIFEST_FILE, lib)
     log(f"Asset Factory: {len(used_bgs)} story backgrounds ready ({reused_count} reused from cache, {created_count} newly built & saved)")
-    return {"story_backgrounds": used_bgs}
+    puppets_loaded: dict[str, dict] = {}
+    if PUPPET_DIR.is_dir():
+        for rmap in PUPPET_DIR.glob("*/rig_map.json"):
+            try:
+                rd = load_json(rmap)
+                pid = str(rd.get("puppet_id") or rmap.parent.name)
+                puppets_loaded[pid] = rd
+            except Exception:
+                pass
+    return {"story_backgrounds": used_bgs, "puppets": puppets_loaded}

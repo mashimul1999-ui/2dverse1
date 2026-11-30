@@ -82,3 +82,46 @@ def mix_master(voice: Path, fx: Path, music: Path | None, music_db: float, lufs:
 def srt_time(t):
     ms = int(round(max(0, t) * 1000))
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def place_stereo(track_lr: np.ndarray, clip: np.ndarray, t: float, gain: float = 1.0, pan: float = 0.0, fade: float = 0.008) -> None:
+    """Place a mono clip onto a stereo (N, 2) timeline with natural subtle panning (-1=left, 0=center, +1=right)."""
+    a = int(max(0.0, t) * SR)
+    if a >= len(track_lr):
+        return
+    seg = clip[: len(track_lr) - a] * gain
+    if fade > 0 and len(seg) > 4:
+        f = min(len(seg) // 2, int(fade * SR))
+        if f > 0:
+            seg = seg.copy()
+            seg[:f] *= np.linspace(0, 1, f)
+            seg[-f:] *= np.linspace(1, 0, f)
+    p = float(np.clip(pan, -0.6, 0.6))
+    # Constant-power subtle pan law
+    ang = (p + 1.0) * 0.25 * np.pi
+    gl, gr = float(np.cos(ang)) * 1.414, float(np.sin(ang)) * 1.414
+    track_lr[a:a + len(seg), 0] += seg * gl
+    track_lr[a:a + len(seg), 1] += seg * gr
+
+
+def write_wav_stereo(path: Path, data_lr: np.ndarray) -> None:
+    pcm = (np.clip(data_lr, -1, 1) * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+
+
+def lj_cut_offset(prev_scene: dict | None, curr_scene: dict) -> float:
+    """Compute cinema L-cut / J-cut audio start offset in seconds.
+    Fast back-and-forth dialogue between two characters gets a natural -0.22s J-cut lead-in
+    so conversations flow seamlessly like TV drama instead of rigid slides."""
+    if not prev_scene:
+        return 0.0
+    p_spk = str(prev_scene.get("speaker") or "narrator")
+    c_spk = str(curr_scene.get("speaker") or "narrator")
+    if p_spk != "narrator" and c_spk != "narrator" and p_spk != c_spk:
+        if prev_scene.get("transition") != "fade":
+            return -0.22
+    return 0.0
