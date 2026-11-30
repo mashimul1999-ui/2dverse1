@@ -18,27 +18,27 @@ MY VIDEO
 
 VIDEO TYPE: Book / life lesson told through a story
   Story: Like the best Bangla book-lesson channels: a full mini-story from everyday life (family, shop, office, bazar) with a headline hook, numbers and a twist; then the book card, the idea in 2-3 points tied to the story, 3 steps to do from tomorrow, a question to the viewer.
-  Camera: dynamic push-ins, zoom_punch on shocks/costs, wide then close on the speaker; crisp infographics over dimmed scenes.
-  Sound: soft tension-to-uplifting music bed, pops when things appear, ticks for time jumps, thud/impact on losses.
-  Narration share: 60%. Default palette warm_paper, music calm.
+  Camera: continuous multi-angle room pans, zoom_punch on shocks, rack-focus reactions, and 25-35% macro top-down POV inserts (admit_card_or_form, table_topdown, exam_sheet, merit_list, pov_hands_emotion).
+  Sound: act-driven emotional score (tension cello -> warm dialogue bed -> stripped solo felt piano -> triumphant strings), multi-voice acting, synchronized Foley (sub_thud, paper_slide, pen_scribble, teacup_clink, tick).
+  Narration share: 45%. Default palette warm_paper, music tense.
 
 ORIGINALITY RULE (CRITICAL):
 - Create a 100% ORIGINAL story, new characters, and fresh everyday scenarios.
 - NEVER reuse or copy plots, props, character names, or cliches from previous examples (NO fried eggs/ডিম ভাজি for scattered focus, NO serving tea at the gate/গেটে চেয়ার for false honesty, NO leaking land plot numbers/জমির দাগ নম্বর, NO late catering, NO friend hiding a layoff at a tea stall; NO recycled names like রাফি, মিজান, রঞ্জু চাচা, পার্থ, অর্ণব, সৌরভ). Invent completely new professions, family/office stakes, and clever twists.
 
 BEAT PLAN (follow it strictly):
-  beats 1-2 (2) LOOPING HOOK & CONCRETE COST:
-- Beat 1: Drop the viewer into the PRESENT with a bizarre, funny, or intriguing habit/consequence (zoom_punch or close shot). Beat 2: Immediately state the exact, painful price paid to learn this (exact taka, years, or lost trust/opportunity).
-  beats 3-14 (12) FLASHBACK & THE MISTAKE:
-- Jump back in time using 'tag' (e.g., 'তিন বছর আগে' / 'দুই বছর আগে'). Show 2-4 NAMED characters from the viewer's own culture (authentic Bangladeshi middle-class family, bazaar, small business, tuition, or office; fresh names like Tariq, Farhana, Shafiq chacha, Nabila, Rubel, Mahbub). Crisp dialogue (5-12 words per line). Show the character breaking the rule out of innocence, pride, or carelessness and paying a painful emotional price.
-  beats 15-16 (2) TURNING POINT & BOOK REVEAL:
-- First beat: rock bottom and realizing the root mistake. Second beat: title_card graphic (kicker=author, title=book, number=e.g. LAW 4, subtitle=rule in plain spoken words); narrator states the rule clearly.
-  beats 17-24 (8) SMART APPLICATION & BEFORE/AFTER CONTRAST:
-- Show the character applying the rule in a clever real-world test. Include 1-2 visual graphics (vs, compare, steps, or counter) showing the clear Before vs. After shift in money, respect, or peace of mind. Every graphic item is spoken aloud.
-  beats 25-26 (2) LOOPING PAYOFF:
-- Circle back to the PRESENT ('গত মাসে' / 'আজও') and reveal the exact reason behind the strange habit shown in Beat 1, giving an 'Aha!' moment.
-  beats 27-28 (2) PUNCHLINE & COMMENT HOOK:
-- Penultimate beat: lesson_card with a razor-sharp, rhythmic one-line contrast takeaway. Final beat: direct personal question inviting viewers to comment.
+  beats 1-2 (2) COLD OPEN & TICKING STAKES:
+- Beat 1: Drop straight IN MEDIAS RES into a tense family/office crisis or bizarre present habit (zoom_punch or close shot; include optional 'hook_banner' & 'stat_pills'). Beat 2: Immediately plant the CONCRETE COST or TICKING DEADLINE (e.g., exact taka, years, or 'শেষ সময়: কাল দুপুর ১২টা' in 'deadline').
+  beats 3-13 (11) FLASHBACK & ESCALATING CONFLICT:
+- Jump back with dark-emerald ribbon 'tag' (e.g., '◀◀ ৪ দিন আগে' / '◀◀ তিন বছর আগে'). Stage 2-4 culturally authentic named Bangladeshi characters (fresh names ONLY: Tariq, Farhana, Shafiq chacha, Nabila, Rubel, Mahbub) inside continuous architectural rooms. Write natural spoken colloquial Bangla dialogue (5-12 words/line; realistic honorifics & subtle everyday tone like কইছে/বুঝস/থাক). Include 2-3 tactile top-down POV 'insert' shots (table_topdown, admit_card_or_form, pov_hands_emotion).
+  beats 14-16 (3) NIGHT TURNING POINT & CLEVER COUNTER-TRAP:
+- Show the emotional low point (night bedroom/living room with soft piano mood) and the character's smart real-world counter-move inspired by the book's principle (e.g., sliding a blank paper & pen, quiet strategic silence) WITHOUT interrupting the drama with a mid-video lecture slide.
+  beats 17-24 (8) REALISTIC SETBACK & EARNED TURNAROUND:
+- Show real grit: an honest early stumble (use 'exam_sheet' or setback insert) -> quiet late-night effort ('over_shoulder_study' at night_study_desk) -> decisive proof & turnaround ('merit_list' or 'admit_card_or_form' with live pen signing; update 'deadline' to '✅ সম্পন্ন ✓').
+  beats 25-26 (2) EMOTIONAL PAYOFF & CALLBACK:
+- Return to the PRESENT ('▶▶ এক মাস পর' / 'আজও') paying off Beat 1's hook with quiet dignity and emotional resonance.
+  beats 27-28 (2) PUNCHLINE, SUBTLE OUTRO BOOK CREDIT & COMMENT CTA:
+- Beat 27: Razor-sharp 1-line emotional contrast takeaway + subtle 'outro_credit' bar (kicker='অনুপ্রেরণা / বইয়ের সূত্র', title='<Book Name> — <Author>', subtitle='<Principle / Psychological Bias in plain Bangla>'). Beat 28: Direct personal question inviting viewers to share their own experience in the comments.
 
 BANGLA RULES (the voice actors read your text exactly, so write it to be SPOKEN):
 - Every line, caption, title, label and on-screen text in standard, natural spoken Bangla (চলিত ভাষা), Bangla script only.
@@ -134,12 +134,14 @@ OUTPUT: ONE JSON object, nothing before or after it. Fields:
              "extras": "(optional) extra unnamed people for this shot only, same form as in places",
              "shot": "wide|medium|close|extreme", "focus": "<cast id the camera frames>",
              "move": "push_in|pull_out|pan_left|pan_right|drift|zoom_punch",
+             "deadline": "(optional) ticking stakes pill e.g. ⏳ আর ৩ ঘণ্টা / ✅ ফর্ম জমা ✓",
+             "insert": "(optional) macro POV shot: {kind: table_topdown|admit_card_or_form|exam_sheet|merit_list|pov_hands_emotion, title, rows, score, mode}",
              "graphic": null,
              "sfx": ["(optional) SOUND EFFECT"]} ]
 }
 A GRAPHIC beat shows an infographic over the story's place (still give "place" and "who" so the scene shows behind it):
  "graphic": {"template": "title_card", "kicker": "author", "title": "book or chapter", "number": "LAW 4", "subtitle": "the rule"}
- other templates: lesson_card {text, subtitle} | big_text {text} | quote {text, subtitle} | list {title, items} | steps {title, items} |
+ other templates: outro_credit {kicker, title, subtitle} (default Drama-First subtle book credit at Beat 27) | lesson_card {text, subtitle} | big_text {text} | quote {text, subtitle} | list {title, items} | steps {title, items} |
  vs {left_label, right_label, items} | compare {question, wrong, right} | counter {number, label, prefix, suffix} |
  bars {items, values} | timeline {items, labels} | map {title, year, items}
 
@@ -389,10 +391,10 @@ COLOURS: teal, orange, brown, blue, slate, mustard, maroon, olive, cream, white,
 IN HANDS: phone, cup, mug, pot, handi, book, box, sweet_box, gift, letter, newspaper, bag, flowers, tray, plate, pizza, umbrella, cane, pen, money, laptop, microphone, sign, sword, gladius, spear, pilum, trident, lightning, staff, wand, bow, torch, scroll, quill, scepter, lantern, rifle, ray_gun, energy_sword, magnifier, map, tablet, guitar, broom, basket, fishing_rod, hammer, pickaxe, axe, club, banner, flag, crystal, potion, briefcase, camera, wallet, passport, document, katana, dagger, musket, goblet, flashlight, crowbar, lockpick, keys, coin, cash_bundle, money_bag, duffel_bag, shopping_bags, grocery_bag, clipboard, baton, walkie_talkie, handcuffs, envelope, ticket, notebook, magic_drink, bottle, water_bottle, candle, prayer_beads, syringe, stethoscope, ladle, spatula, kitchen_knife, wrench, screwdriver, shovel, rake, sickle, bucket, water_jug, football, cricket_bat, megaphone, placard, baby, ice_cream, kite, necklace, diamond, gold_bar, remote, umbrella_open, shield, shield_round, shield_roman, shield_greek, shield_knight, torch, lantern, book, scroll, bag, flowers, basket
 PROPS: tea_glass, cup, mug, kettle, sweet_box, gift, pot, handi, plate_food, bowl, book, books, laptop, phone, wallet, passport, document, letter, plant, lamp, desk_lamp, balloons, cake, flowers, money, coins, trophy, bag, suitcase, box, boxes, bottle, pizza, newspaper, tv, clock_wall, calendar_wall, frame, door, candle, sign, chair, stool, table, umbrella, cane, fan, scooter, rickshaw, column, broken_column, statue, amphora, throne, chariot, treasure_chest, cannon, barrel, anchor, ship_wheel, boat, longship, sailboat, campfire, tent, cart, well, haystack, fence, signpost, cactus, palm, pine, tree, bush, rock, crystal, cauldron, potion, magic_book, globe, telescope, hourglass, lantern, torch_wall, banner_standard, flag, hologram, drone, flying_car, rocket, ufo, car, bicycle, computer, podium, microphone_stand, easel, obelisk, pyramid_small, scroll, map_table, sword_rack, chandelier, candelabra, chessboard, goblet, mask, war_drum, yurt, crown_cushion, painting, safe, safe_small, vault_door, gold_bars, cash_stack, money_bag, duffel_bag, jewelry_case, diamond_pedestal, cctv, alarm_bell, keypad, laser_grid, wanted_poster, police_tape, jail_bars, police_car, handcuffs, evidence_board, police_desk, crowbar_floor, lockpick_set, ladder, rope_coil, altar, candles_group, candle_stand, ritual_circle, eye_banner, incense, crystal_ball, drink_crate, magic_drink, donation_box, gong, prayer_mat, leader_chair, skull_candle, rehal, fruit_stall, vegetable_crates, spice_sacks, rice_sacks, fish_stall, clothes_rack, fabric_rolls, hanging_lanterns, weighing_scale, shop_counter, goods_shelf, sweets_display, pottery_stack, flower_basket, banana_bunch, coconut_pile, handcart, tea_kettle_stove, price_board, shop_sign, cash_box, store_front, mannequin, shopping_bags, escalator, potted_palm, fountain, atm, bank_counter, queue_posts, supermarket_shelf, shopping_cart, checkout, piggy_bank, coin_stack, filing_cabinet, water_cooler, whiteboard, blackboard, student_desk, bench, bookshelf, printer, office_chair, monitor_desk, projector_screen, conference_table, coat_rack, school_bag, alphabet_chart, bed, sofa, wardrobe, fridge, stove, sink, dining_table, rug, cradle, mirror, curtain_window, ceiling_fan, pressure_cooker, water_filter, floor_cushion, tv_stand, family_photo, hospital_bed, iv_drip, heart_monitor, wheelchair, medicine_cabinet, pill_bottles, xray_board, stretcher, first_aid, street_lamp, electric_pole, traffic_light, bus, truck, ambulance, cng_rickshaw, motorbike, van, bus_stop, road_sign, dustbin, fire_hydrant, billboard, phone_booth, mailbox, brick_wall, graffiti, garbage_bags, manhole, crates_stack, pallet_boxes, forklift, hanging_bulb, oil_drum, train, platform_edge, departure_board, suitcase_trolley, clock_tower, ticket_counter, flower_bed, grass_tuft, bamboo, banana_tree, paddy_field, pond, log, mushrooms, scarecrow, hay_cart, village_hut, tube_well, clay_pot_water, bird_flock, arch_window, lantern_hanging, minbar_steps, burger, fruit_bowl, water_bottle, soda_bottles, biryani_pot, samosa_plate, jalebi_plate, tea_cups_tray, fish_platter, birthday_cake, toolbox, sack, chains, padlock, notice_board, poster, loudspeaker, stage_spotlight, trophy_shelf, globe_stand, wall_clock_big, calendar_big, stack_papers, fire_barrel, thumb_medallion, thumb_circle, tent_stall
 ANIMALS (cast members with look.species): cat, kitten, dog, puppy, wolf, fox, lion, tiger, leopard, bear, panda, horse, zebra, unicorn, donkey, cow, goat, sheep, pig, deer, camel, elephant, giraffe, rabbit, mouse, monkey, crocodile, turtle, dragon, dinosaur, trex, parrot, owl, crow, eagle, chicken, rooster, duck, pigeon, penguin, fish, shark, whale, snake, butterfly, bee
-ACTIONS: idle, talk, show, explain, phone, phone_look, hold, give, point, wave, think, shrug, facepalm, celebrate, cheer, drink, cross_arms, write, type, read, cry, cook, serve, clap, hands_up, sleep, nod, shake, walk, run, march, attack, block, salute, bow, present, cast, throw, dig, eat, dance, lift, greet, fly, sword_raise, pray, pull, push, fish, scared_hide, jump
+ACTIONS: idle, talk, show, explain, phone, phone_look, hold, give, point, wave, think, shrug, facepalm, plead_hands, sip_teacup, finger_lecture, lap_clasp, hand_on_chest, phone_ear, over_shoulder_study, celebrate, cheer, drink, cross_arms, write, type, read, cry, cook, serve, clap, hands_up, sleep, nod, shake, walk, run, march, attack, block, salute, bow, present, cast, throw, dig, eat, dance, lift, greet, fly, sword_raise, pray, pull, push, fish, scared_hide, jump
 EXPRESSIONS: neutral, happy, smile, laugh, excited, proud, sad, crying, worried, nervous, scared, surprised, shocked, angry, annoyed, thinking, confused, smug, embarrassed, tired, determined, calm, disgusted, sleeping, love
 EMOTIONS: neutral, happy, excited, amused, laughing, sad, crying, angry, furious, scared, terrified, surprised, shocked, confused, serious, sarcastic, whispering, worried, confident, tender, proud, disgusted, bored, nervous, hopeful, shouting, mysterious
-SOUND EFFECTS: whoosh, swoosh_down, glass_break, impact, knock, footsteps, thud, pop, ding, chime, riser, typing, shutter, click, heartbeat, boing, record_scratch, beep, glitch, buzz, tick, applause
+SOUND EFFECTS: whoosh, swoosh_down, glass_break, impact, knock, footsteps, thud, sub_thud, paper_slide, pen_scribble, teacup_clink, red_mark, door_creak, pop, ding, chime, riser, typing, shutter, click, heartbeat, boing, record_scratch, beep, glitch, buzz, tick, applause
 
 FINAL CHECK before you answer (fix anything that fails):
 [ ] exactly the number of beats in the BEAT PLAN, following its acts in order
