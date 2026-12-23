@@ -1,4 +1,4 @@
-name: Make a 3D Animation Video (Flat Studio v17 — Pure 3D FBX + Fresh Daylight + Encrypted Vault)
+name: Make a 3D Animation Video (Flat Studio v17.1 — Fast 20-Runner Frame Farm + Clean Framing + Vault)
 
 on:
   workflow_dispatch:
@@ -54,8 +54,13 @@ on:
         default: "blender_github"
         options: ["blender_github", "blender_kaggle", "3d"]
       blender_samples:
-        description: "Cycles samples per frame (12 = fast ~12-20 min on 20 GitHub runners, 18 = high)"
+        description: "Cycles samples per frame (12 = fast ~8-14 min on 20 frame-sharded runners, 18 = high)"
         default: "12"
+      render_fps:
+        description: "Animation framerate (24 = smooth cinema, 12 = stylized cinema on twos — 2x faster!)"
+        type: choice
+        default: "24"
+        options: ["24", "12"]
       fetch_cc0_avatars:
         description: "Auto-fetch CC0 avatars (keep OFF for realistic human cast; custom .glb/.vrm still auto-load)"
         type: boolean
@@ -334,6 +339,8 @@ jobs:
           else
             FMTS="${{ inputs.video_format }}"
           fi
+          FRAME_STEP=1
+          if [ "${{ inputs.render_fps }}" = "12" ]; then FRAME_STEP=2; fi
           for FMT in $FMTS; do
             SPECS="build/flat/specs_${FMT}.json"
             [ -f "$SPECS" ] || SPECS="build/flat/specs.json"
@@ -342,18 +349,89 @@ jobs:
               --specs "$SPECS" \
               --out-dir "build/blender_shard_out/clips_${FMT}" \
               --shard "${{ matrix.shard }}/20" \
+              --shard-mode frames \
+              --step "$FRAME_STEP" \
               --cpu-fast \
               --samples "${{ inputs.blender_samples }}" \
               --fps 24 \
               --assets-dir assets/3d/characters \
               --anim-dir assets/3d/animations
           done
-          if [ "${{ matrix.shard }}" = "0" ] && [ -f "build/flat/specs_thumbs.json" ]; then
-            echo "Shard 0: rendering real Blender Cycles 3D thumbnails with rigged FBX cast..."
+
+      - name: Upload Blender Shard Clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-blender-shard-${{ matrix.shard }}
+          path: build/blender_shard_out/
+          if-no-files-found: ignore
+          retention-days: 1
+
+
+  # =========================================================================
+  # STAGE 2D: DEDICATED PARALLEL BLENDER CYCLES THUMBNAIL RUNNER
+  # =========================================================================
+  render_thumbs_github:
+    name: Stage 2D — Blender Cycles 3D Thumbnails (Parallel)
+    needs: prepare
+    if: github.actor == github.repository_owner && inputs.render_engine == 'blender_github'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Download Prepared Specs Bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-prepared-bundle
+          path: .
+
+      - name: Restore Official Blender Linux Cache
+        id: blender_cache
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/flat_studio_blender
+          key: flat-studio-blender-linux-v53-${{ runner.os }}
+
+      - name: Install Runtime Libs (FFmpeg, Pillow & Blender X11/GL libs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libxkbcommon0 libsm6
+          pip install -q Pillow numpy
+
+      - name: Render All 4 Real Cycles 3D Thumbnails in Parallel
+        env:
+          LIGHTING_MODE: ${{ inputs.lighting_mode }}
+        run: |
+          BLENDER_BIN=$(ls /home/runner/.cache/flat_studio_blender/blender-*/blender | head -n 1)
+          if [ -z "$BLENDER_BIN" ]; then
+            mkdir -p /home/runner/.cache/flat_studio_blender
+            curl -fsSL --retry 3 -o /tmp/b.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
+            tar -xf /tmp/b.tar.xz -C /home/runner/.cache/flat_studio_blender
+            BLENDER_BIN=$(ls /home/runner/.cache/flat_studio_blender/blender-*/blender | head -n 1)
+          fi
+          if [ -f "build/flat/specs_thumbs.json" ]; then
             "$BLENDER_BIN" -b --python-exit-code 1 \
               --python blender3d/render_bpy.py -- \
               --specs build/flat/specs_thumbs.json \
-              --out-dir build/blender_shard_out/thumbs \
+              --out-dir build/blender_thumbs_out/thumbs \
               --shard 0/1 \
               --cpu-fast \
               --samples "${{ inputs.blender_samples }}" \
@@ -363,11 +441,11 @@ jobs:
               --thumbs-only
           fi
 
-      - name: Upload Blender Shard Clips
+      - name: Upload Blender Cycles Thumbnails
         uses: actions/upload-artifact@v4
         with:
-          name: v15-blender-shard-${{ matrix.shard }}
-          path: build/blender_shard_out/
+          name: v15-blender-shard-thumbs
+          path: build/blender_thumbs_out/
           if-no-files-found: ignore
           retention-days: 1
 
@@ -520,13 +598,13 @@ jobs:
   # =========================================================================
   assemble:
     name: Stage 3 — Composite Bangla UI, Drama Score, Foley & Master MP4
-    needs: [prepare, render_blender_github, render_shard]
+    needs: [prepare, render_blender_github, render_thumbs_github, render_shard]
     if: >-
       always()
       && github.actor == github.repository_owner
       && inputs.render_engine != 'blender_kaggle'
       && needs.prepare.result == 'success'
-      && (needs.render_blender_github.result == 'success' || needs.render_shard.result == 'success')
+      && ((needs.render_blender_github.result == 'success' && (needs.render_thumbs_github.result == 'success' || needs.render_thumbs_github.result == 'skipped')) || needs.render_shard.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
