@@ -1,0 +1,37 @@
+name: CI — Flat Studio v16 (Pure 3D FBX + Mixamo NLA + Blender Cycles) Automated Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q numpy Pillow python-docx pypdf
+      - run: |
+          python tests/check_v16_fbx_studio.py
+          python tests/check_v15_blender_gpu.py
+          python tests/check_v14_cinema3d.py
+          python tests/check_v13_enterprise3d.py
+          python tests/check_v12_3d.py
+          python tests/check_story_engine.py
+          python tests/check_writer.py

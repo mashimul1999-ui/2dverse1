@@ -1,0 +1,602 @@
+name: Make a 3D Animation Video (Flat Studio v17 — Pure 3D FBX + Fresh Daylight + Encrypted Vault)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Video idea, book law, or story premise"
+        required: true
+        default: "The 48 Laws of Power - Law 4: Always Say Less Than Necessary (Bangladeshi middle-class family drama)"
+      video_type:
+        description: "Video type"
+        type: choice
+        default: "lesson"
+        options: ["lesson", "story", "history", "explainer", "kids", "series"]
+      language:
+        description: "Language"
+        type: choice
+        default: "Bangla"
+        options: ["Bangla", "English", "Hindi", "Urdu", "Arabic"]
+      duration_seconds:
+        description: "Length in seconds (20-30 = quick promo test, 90 = full 28 beats)"
+        default: "90"
+      video_format:
+        description: "Aspect ratio"
+        type: choice
+        default: "shorts"
+        options: ["shorts", "landscape", "both"]
+      script_source:
+        description: "Script source (ai = AI writes, file = .docx/.pdf/.txt/.json/.md/.srt in scripts/, box = paste text/JSON/URL)"
+        type: choice
+        default: "ai"
+        options: ["ai", "file", "box"]
+      script_file:
+        description: "Optional script filename in scripts/ (e.g. story.docx, ep1.pdf, plan.json, my_script.txt) or direct file URL"
+        required: false
+        default: ""
+      script_mode:
+        description: "How to handle your script"
+        type: choice
+        default: "plan"
+        options: ["plan", "polish", "exact", "rewrite"]
+      custom_script:
+        description: "Paste your script text, JSON plan, or direct script URL (optional)"
+        required: false
+        default: ""
+      lighting_mode:
+        description: "3D Lighting mood (fresh_daylight = bright sunlit rooms, story_auto = follow script day/night)"
+        type: choice
+        default: "fresh_daylight"
+        options: ["fresh_daylight", "story_auto"]
+      render_engine:
+        description: "3D Render engine (blender_github = Zero-Queue 20-Runner Cycles Farm, blender_kaggle = Kaggle GPU, 3d = Three.js PBR)"
+        type: choice
+        default: "blender_github"
+        options: ["blender_github", "blender_kaggle", "3d"]
+      blender_samples:
+        description: "Cycles samples per frame (12 = fast ~12-20 min on 20 GitHub runners, 18 = high)"
+        default: "12"
+      fetch_cc0_avatars:
+        description: "Auto-fetch CC0 avatars (keep OFF for realistic human cast; custom .glb/.vrm still auto-load)"
+        type: boolean
+        default: false
+      voice_engine:
+        description: "Voice engine (auto = ElevenLabs x5 -> Gemini TTS x5 -> Repeat -> Edge Neural)"
+        type: choice
+        default: "auto"
+        options: ["auto", "elevenlabs", "gemini", "microsoft"]
+
+permissions:
+  contents: write
+
+jobs:
+  # =========================================================================
+  # STAGE 1: Owner + RUN_SECRET Gate -> Script, Audio, Lip-Sync & Beat Specs
+  # =========================================================================
+  prepare:
+    name: Stage 1 — Auth Gate, Script, Audio & Beat Specs
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Security Gate — Verify Repository Owner & RUN_SECRET Vault Key
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ "$ACTOR" != "$OWNER" ]; then
+            echo "::error::Access denied: only the repository owner ($OWNER) may run this workflow."
+            exit 1
+          fi
+          if [ -z "$VAULT_KEY" ]; then
+            echo "::error::RUN_SECRET is not configured in Repository Secrets! Add RUN_SECRET under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          echo "Owner gate passed for '$OWNER' (no manual PIN required)."
+
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Restore Free Voice & 3D Vendor Caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            .voice_cache
+            three3d/vendor
+          key: flat-studio-v15-${{ runner.os }}-${{ hashFiles('requirements.txt', 'tools/setup_3d_assets.py') }}
+          restore-keys: |
+            flat-studio-v15-${{ runner.os }}-
+
+      - name: Warm Official Blender Linux Cache (Once for All 20 Parallel Runners!)
+        if: inputs.render_engine == 'blender_github'
+        id: blender_cache
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/flat_studio_blender
+          key: flat-studio-blender-linux-v53-${{ runner.os }}
+
+      - name: Download & Cache Official Blender Linux x64 (Skipped When Cached)
+        if: inputs.render_engine == 'blender_github' && steps.blender_cache.outputs.cache-hit != 'true'
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, urllib.request
+          from pathlib import Path
+          dest = Path("/home/runner/.cache/flat_studio_blender")
+          dest.mkdir(parents=True, exist_ok=True)
+          dirs = [
+              "https://download.blender.org/release/Blender5.3/",
+              "https://download.blender.org/release/Blender5.2/",
+              "https://download.blender.org/release/Blender5.0/",
+              "https://download.blender.org/release/Blender4.5/",
+          ]
+          rx = re.compile(r'href="(blender-[0-9]+\.[0-9]+\.[0-9]+-linux-x64\.tar\.xz)"')
+          url = None
+          for base in dirs:
+              try:
+                  req = urllib.request.Request(base, headers={"User-Agent": "FlatStudio-v15/7"})
+                  html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
+                  ms = sorted(set(rx.findall(html)), key=lambda s: [int(x) for x in re.findall(r"\d+", s)[:3]])
+                  if ms:
+                      url = base + ms[-1]
+                      break
+              except Exception:
+                  continue
+          url = url or "https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz"
+          print(f"[SetupBlender] Downloading {url} ...", flush=True)
+          tar_p = Path("/tmp/blender.tar.xz")
+          subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(tar_p), url], check=True)
+          subprocess.run(["tar", "-xf", str(tar_p), "-C", str(dest)], check=True)
+          tar_p.unlink(missing_ok=True)
+          bins = sorted(dest.glob("blender-*/blender"))
+          assert bins, "Blender binary missing after extract!"
+          print("[SetupBlender] Cached:", subprocess.run([str(bins[0]), "--version"], capture_output=True, text=True).stdout.splitlines()[0])
+          PY
+
+      - name: Install Free Dependencies (FFmpeg, Rhubarb, Playwright & Three.js Vendor)
+        env:
+          FETCH_CC0_AVATARS: ${{ inputs.fetch_cc0_avatars && '1' || '0' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install -q -r requirements.txt
+          playwright install chromium
+          mkdir -p tools/rhubarb
+          curl -sSL https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.13.0/Rhubarb-Lip-Sync-1.13.0-Linux.zip -o /tmp/rhubarb.zip
+          unzip -q -o /tmp/rhubarb.zip -d /tmp/rhubarb_ext
+          cp -r /tmp/rhubarb_ext/Rhubarb-Lip-Sync-*/* tools/rhubarb/
+          chmod +x tools/rhubarb/rhubarb
+          python tools/setup_3d_assets.py
+
+      - name: Step 1 — Director (5+ Gemini & 5+ Groq Family Accounts Rotation)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+          GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+          GROQ_API_KEY_4: ${{ secrets.GROQ_API_KEY_4 }}
+          GROQ_API_KEY_5: ${{ secrets.GROQ_API_KEY_5 }}
+          GROQ_API_KEYS: ${{ secrets.GROQ_API_KEYS }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          STORY_TOPIC: ${{ inputs.topic }}
+          VIDEO_TYPE: ${{ inputs.video_type }}
+          LANGUAGE: ${{ inputs.language }}
+          DURATION_SECONDS: ${{ inputs.duration_seconds }}
+          VIDEO_FORMAT: ${{ inputs.video_format == 'both' && 'shorts' || inputs.video_format }}
+          SCRIPT_SOURCE: ${{ inputs.script_source }}
+          SCRIPT_FILE: ${{ inputs.script_file }}
+          SCRIPT_MODE: ${{ inputs.script_mode }}
+          CUSTOM_SCRIPT: ${{ inputs.custom_script }}
+          LIGHTING_MODE: ${{ inputs.lighting_mode }}
+        run: python src/director.py
+
+      - name: Step 2 — Voice Acting (5+ ElevenLabs First -> 5+ Gemini TTS -> Repeat) & Lip-Sync
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_API_KEY_1: ${{ secrets.ELEVENLABS_API_KEY_1 }}
+          ELEVENLABS_API_KEY_2: ${{ secrets.ELEVENLABS_API_KEY_2 }}
+          ELEVENLABS_API_KEY_3: ${{ secrets.ELEVENLABS_API_KEY_3 }}
+          ELEVENLABS_API_KEY_4: ${{ secrets.ELEVENLABS_API_KEY_4 }}
+          ELEVENLABS_API_KEY_5: ${{ secrets.ELEVENLABS_API_KEY_5 }}
+          ELEVENLABS_API_KEYS: ${{ secrets.ELEVENLABS_API_KEYS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          VOICE_ENGINE: ${{ inputs.voice_engine }}
+        run: |
+          python src/tts_gen.py
+          python src/lipsync.py
+
+      - name: Step 3a — Prepare Specs, Visual QA & Pre-Vis Board
+        env:
+          RENDER_ENGINE: ${{ inputs.render_engine }}
+          LIGHTING_MODE: ${{ inputs.lighting_mode }}
+        run: |
+          if [ "${{ inputs.video_format }}" = "both" ]; then
+            python src/render.py --both-formats --prepare-only
+          else
+            python src/render.py --prepare-only
+          fi
+
+      - name: Upload Prepared Bundle for Render Shards
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-prepared-bundle
+          path: |
+            build/bundle/
+            build/flat/specs*.json
+            build/storyboard.md
+            build/readable_script.md
+            output/previs_board.html
+            three3d/vendor/
+            assets/3d/characters/
+            assets/3d/animations/
+          retention-days: 1
+
+  # =========================================================================
+  # STAGE 2C: ZERO-QUEUE 20-RUNNER BLENDER CYCLES FARM ON GITHUB ACTIONS!
+  # =========================================================================
+  render_blender_github:
+    name: Stage 2C — Blender Cycles Shard ${{ matrix.shard }}/20
+    needs: prepare
+    if: github.actor == github.repository_owner && inputs.render_engine == 'blender_github'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Download Prepared Specs Bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-prepared-bundle
+          path: .
+
+      - name: Restore Official Blender Linux Cache
+        id: blender_cache
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/flat_studio_blender
+          key: flat-studio-blender-linux-v53-${{ runner.os }}
+
+      - name: Install Runtime Libs (FFmpeg, Pillow & Blender X11/GL libs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libxkbcommon0 libsm6
+          pip install -q Pillow numpy
+
+      - name: Render Assigned Beats With Blender Cycles (--cpu-fast, 20 Parallel Shards)
+        env:
+          BLENDER_RES_PCT: "60"
+          LIGHTING_MODE: ${{ inputs.lighting_mode }}
+        run: |
+          BLENDER_BIN=$(ls /home/runner/.cache/flat_studio_blender/blender-*/blender | head -n 1)
+          if [ -z "$BLENDER_BIN" ]; then
+            echo "Blender cache miss — downloading fallback Blender 5.2..."
+            mkdir -p /home/runner/.cache/flat_studio_blender
+            curl -fsSL --retry 3 -o /tmp/b.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
+            tar -xf /tmp/b.tar.xz -C /home/runner/.cache/flat_studio_blender
+            BLENDER_BIN=$(ls /home/runner/.cache/flat_studio_blender/blender-*/blender | head -n 1)
+          fi
+          echo "Using Blender: $BLENDER_BIN"
+          if [ "${{ inputs.video_format }}" = "both" ]; then
+            FMTS="shorts landscape"
+          else
+            FMTS="${{ inputs.video_format }}"
+          fi
+          for FMT in $FMTS; do
+            SPECS="build/flat/specs_${FMT}.json"
+            [ -f "$SPECS" ] || SPECS="build/flat/specs.json"
+            "$BLENDER_BIN" -b --python-exit-code 1 \
+              --python blender3d/render_bpy.py -- \
+              --specs "$SPECS" \
+              --out-dir "build/blender_shard_out/clips_${FMT}" \
+              --shard "${{ matrix.shard }}/20" \
+              --cpu-fast \
+              --samples "${{ inputs.blender_samples }}" \
+              --fps 24 \
+              --assets-dir assets/3d/characters \
+              --anim-dir assets/3d/animations
+          done
+          if [ "${{ matrix.shard }}" = "0" ] && [ -f "build/flat/specs_thumbs.json" ]; then
+            echo "Shard 0: rendering real Blender Cycles 3D thumbnails with rigged FBX cast..."
+            "$BLENDER_BIN" -b --python-exit-code 1 \
+              --python blender3d/render_bpy.py -- \
+              --specs build/flat/specs_thumbs.json \
+              --out-dir build/blender_shard_out/thumbs \
+              --shard 0/1 \
+              --cpu-fast \
+              --samples "${{ inputs.blender_samples }}" \
+              --fps 24 \
+              --assets-dir assets/3d/characters \
+              --anim-dir assets/3d/animations \
+              --thumbs-only
+          fi
+
+      - name: Upload Blender Shard Clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-blender-shard-${{ matrix.shard }}
+          path: build/blender_shard_out/
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # =========================================================================
+  # STAGE 2A: Optional Kaggle GPU Push (Only if render_engine == 'blender_kaggle')
+  # =========================================================================
+  render_blender_kaggle:
+    name: Stage 2A — Push to Kaggle GPU & Hand Off to Poller
+    needs: prepare
+    if: github.actor == github.repository_owner && inputs.render_engine == 'blender_kaggle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Download Prepared Specs Bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-prepared-bundle
+          path: .
+
+      - name: Install Kaggle CLI
+        run: pip install -q kaggle six
+
+      - name: Push Kaggle GPU Cycles Kernel (Multi-Account Failover) & Save Pending State
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME_1: ${{ secrets.KAGGLE_USERNAME_1 }}
+          KAGGLE_KEY_1: ${{ secrets.KAGGLE_KEY_1 }}
+          KAGGLE_API_TOKEN_1: ${{ secrets.KAGGLE_API_TOKEN_1 }}
+          KAGGLE_USERNAME_2: ${{ secrets.KAGGLE_USERNAME_2 }}
+          KAGGLE_KEY_2: ${{ secrets.KAGGLE_KEY_2 }}
+          KAGGLE_API_TOKEN_2: ${{ secrets.KAGGLE_API_TOKEN_2 }}
+          KAGGLE_USERNAME_3: ${{ secrets.KAGGLE_USERNAME_3 }}
+          KAGGLE_KEY_3: ${{ secrets.KAGGLE_KEY_3 }}
+          KAGGLE_API_TOKEN_3: ${{ secrets.KAGGLE_API_TOKEN_3 }}
+          KAGGLE_USERNAME_4: ${{ secrets.KAGGLE_USERNAME_4 }}
+          KAGGLE_KEY_4: ${{ secrets.KAGGLE_KEY_4 }}
+          KAGGLE_API_TOKEN_4: ${{ secrets.KAGGLE_API_TOKEN_4 }}
+          KAGGLE_USERNAME_5: ${{ secrets.KAGGLE_USERNAME_5 }}
+          KAGGLE_KEY_5: ${{ secrets.KAGGLE_KEY_5 }}
+          KAGGLE_API_TOKEN_5: ${{ secrets.KAGGLE_API_TOKEN_5 }}
+          KAGGLE_ACCOUNTS: ${{ secrets.KAGGLE_ACCOUNTS }}
+          BLENDER_SAMPLES: ${{ inputs.blender_samples }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          python tools/kaggle_blender_bridge.py \
+            --push-only \
+            --format "${{ inputs.video_format }}" \
+            --samples "${{ inputs.blender_samples }}" \
+            --state-file .github/kaggle_pending.json \
+            --artifact-run-id "${{ github.run_id }}"
+
+      - name: Commit Pending Kaggle State & Stop GitHub Runner
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin "${{ github.ref_name }}" || true
+          git add .github/kaggle_pending.json
+          git commit -m "chore: start Kaggle GPU render (run ${{ github.run_id }})" || exit 0
+          git push origin "HEAD:${{ github.ref_name }}"
+
+  # =========================================================================
+  # STAGE 2B: 14-Runner Parallel Farm (Three.js PBR 3D Fallback)
+  # =========================================================================
+  render_shard:
+    name: Stage 2B — Full-Quality Render Shard ${{ matrix.shard }}/14
+    needs: prepare
+    if: github.actor == github.repository_owner && inputs.render_engine == '3d'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Download Prepared Bundle & 3D Vendor
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-prepared-bundle
+          path: .
+
+      - name: Install Render Dependencies (FFmpeg & Playwright Chromium)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+          playwright install chromium
+
+      - name: Render Assigned Beats at 100% Full Native Quality
+        env:
+          RENDER_ENGINE: ${{ inputs.render_engine }}
+        run: |
+          if [ "${{ inputs.video_format }}" = "both" ]; then
+            python src/render.py --both-formats --shard ${{ matrix.shard }}/14
+          else
+            python src/render.py --shard ${{ matrix.shard }}/14
+          fi
+
+      - name: Upload Shard Beat Clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-clips-shard-${{ matrix.shard }}
+          path: build/shard_out/
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # =========================================================================
+  # STAGE 3: Final Master Assembly (blender_github & 3d — Automatic!)
+  # =========================================================================
+  assemble:
+    name: Stage 3 — Composite Bangla UI, Drama Score, Foley & Master MP4
+    needs: [prepare, render_blender_github, render_shard]
+    if: >-
+      always()
+      && github.actor == github.repository_owner
+      && inputs.render_engine != 'blender_kaggle'
+      && needs.prepare.result == 'success'
+      && (needs.render_blender_github.result == 'success' || needs.render_shard.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Download Prepared Bundle & 3D Vendor
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-prepared-bundle
+          path: .
+
+      - name: Download All 20 Rendered Blender Cycles Shards
+        if: inputs.render_engine == 'blender_github'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: v15-blender-shard-*
+          merge-multiple: true
+          path: build/flat/blender_raw
+
+      - name: Download All 14 Rendered Three.js 3D Shards
+        if: inputs.render_engine == '3d'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: v15-clips-shard-*
+          merge-multiple: true
+          path: build/flat
+
+      - name: Install Assembly, Bangla Compositor & Thumbnail Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+          playwright install chromium
+
+      - name: Composite Native 1080p Bangla UI, Mix Drama Score & Foley, Master CRF 18 & 3D Thumbnails
+        env:
+          RENDER_ENGINE: ${{ inputs.render_engine }}
+        run: |
+          if [ "${{ inputs.video_format }}" = "both" ]; then
+            python src/render.py --both-formats --assemble-only
+          else
+            python src/render.py --assemble-only
+          fi
+
+      - name: Upload Finished Video, Thumbnails, Storyboard & Pre-Vis Board
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flat-studio-v15-output
+          path: |
+            output/
+            build/storyboard.md
+            build/readable_script.md
+          if-no-files-found: ignore
+          retention-days: 3

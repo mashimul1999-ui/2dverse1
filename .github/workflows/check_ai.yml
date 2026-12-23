@@ -1,0 +1,56 @@
+# "Check my AI keys" - a 2-minute test that tells you which AI services and Gemini voices work with your secrets.
+name: Check my AI keys
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+      GEMINI_LIVE_MODEL: ${{ vars.GEMINI_LIVE_MODEL }}
+      GEMINI_FLASH_NAMES: ${{ vars.GEMINI_FLASH_NAMES }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg (to save the voice test)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q "websockets>=13,<16"
+      - name: Test every AI key and every Gemini voice model
+        run: python tools/check_ai.py
+      - name: Keep the voice samples (listen to them)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-test
+          path: build/voice_test_*.wav
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,34 @@
+{
+  "_help": "Objects, clothes and hats the studio designed itself. Each one is reused in later videos. Delete an entry to have it designed again.",
+  "assets": {
+    "piggy_bank": {
+      "kind": "hold",
+      "name": "piggy bank",
+      "size": 70,
+      "shapes": [
+        {
+          "t": "rect",
+          "x": 8,
+          "y": 34,
+          "w": 84,
+          "h": 64,
+          "r": 10,
+          "fill": "#c9a06a",
+          "stroke": "#2a2421",
+          "sw": 2
+        },
+        {
+          "t": "text",
+          "x": 50,
+          "y": 72,
+          "text": "piggy bank",
+          "size": 11,
+          "fill": "#2a2421"
+        }
+      ],
+      "by": "offline",
+      "type": "generic",
+      "created": "2026-11-29"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+name: Get Filled-In Script Prompt (v9 Drama-First)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Your video idea or book law"
+        required: true
+      video_type:
+        type: choice
+        default: "lesson"
+        options: ["lesson", "story", "history", "explainer", "kids", "series"]
+      language:
+        type: choice
+        default: "Bangla"
+        options: ["Bangla", "English"]
+      seconds:
+        default: "90"
+      video_format:
+        type: choice
+        default: "shorts"
+        options: ["shorts", "landscape"]
+
+jobs:
+  prompt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - env:
+          STORY_TOPIC: ${{ inputs.topic }}
+          VIDEO_TYPE: ${{ inputs.video_type }}
+          LANGUAGE: ${{ inputs.language }}
+          DURATION_SECONDS: ${{ inputs.seconds }}
+          VIDEO_FORMAT: ${{ inputs.video_format }}
+        run: python tools/get_prompt.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: filled-script-prompt
+          path: build/prompt.txt

@@ -1,0 +1,20 @@
+# Your own script. Lines that start with # are ignored.
+# In the form choose "Who writes the script?" = "Use my script file".
+#
+#   Name: line        -> that character speaks (new names become characters, known names are remembered)
+#   Narrator: line    -> the narrator speaks (or just write the line without a name)
+#   [scene notes]     -> where/when we are, e.g. [army camp, 52 BC, dawn]  [kitchen, night]  [space]
+#
+# Any language works. Keep sentences short - every sentence becomes one beat on screen.
+# For a fully planned video (characters, costumes, camera, props ...) use the prompt kit in prompts/ instead
+# and save the AI's answer as scripts/my_script.json.
+
+[army camp, Gaul, 52 BC]
+Narrator: Gaul, fifty-two BC. A young soldier could not sleep.
+Marcus: Tomorrow we face an army five times bigger than ours.
+Centurion: Then tomorrow, Marcus, we fight five times harder.
+
+[battlefield]
+Narrator: Caesar built two rings of walls around the enemy.
+Narrator: It was one of the boldest plans in history.
+Marcus: We did it... we actually did it!

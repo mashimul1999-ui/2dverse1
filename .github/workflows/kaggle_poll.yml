@@ -1,0 +1,171 @@
+name: Kaggle GPU 15-Minute Poller & Auto-Assembler (Flat Studio v15.1)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: flat-studio-kaggle-poll
+  cancel-in-progress: false
+
+jobs:
+  poll_and_assemble:
+    name: Check Kaggle GPU Status (Manual) & Assemble When Ready
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+
+      - name: Fast-Exit If No Pending Kaggle Render
+        id: has_job
+        run: |
+          if [ -f .github/kaggle_pending.json ]; then
+            echo "pending=true" >> "$GITHUB_OUTPUT"
+            cat .github/kaggle_pending.json
+          else
+            echo "pending=false" >> "$GITHUB_OUTPUT"
+            echo "No pending Kaggle GPU job — exiting in 2s."
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.has_job.outputs.pending == 'true'
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Kaggle CLI
+        if: steps.has_job.outputs.pending == 'true'
+        run: pip install -q kaggle six
+
+      - name: Check Kaggle GPU Status & Pull Clips If Complete
+        id: poll
+        if: steps.has_job.outputs.pending == 'true'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME_1: ${{ secrets.KAGGLE_USERNAME_1 }}
+          KAGGLE_KEY_1: ${{ secrets.KAGGLE_KEY_1 }}
+          KAGGLE_API_TOKEN_1: ${{ secrets.KAGGLE_API_TOKEN_1 }}
+          KAGGLE_USERNAME_2: ${{ secrets.KAGGLE_USERNAME_2 }}
+          KAGGLE_KEY_2: ${{ secrets.KAGGLE_KEY_2 }}
+          KAGGLE_API_TOKEN_2: ${{ secrets.KAGGLE_API_TOKEN_2 }}
+          KAGGLE_USERNAME_3: ${{ secrets.KAGGLE_USERNAME_3 }}
+          KAGGLE_KEY_3: ${{ secrets.KAGGLE_KEY_3 }}
+          KAGGLE_API_TOKEN_3: ${{ secrets.KAGGLE_API_TOKEN_3 }}
+          KAGGLE_USERNAME_4: ${{ secrets.KAGGLE_USERNAME_4 }}
+          KAGGLE_KEY_4: ${{ secrets.KAGGLE_KEY_4 }}
+          KAGGLE_API_TOKEN_4: ${{ secrets.KAGGLE_API_TOKEN_4 }}
+          KAGGLE_USERNAME_5: ${{ secrets.KAGGLE_USERNAME_5 }}
+          KAGGLE_KEY_5: ${{ secrets.KAGGLE_KEY_5 }}
+          KAGGLE_API_TOKEN_5: ${{ secrets.KAGGLE_API_TOKEN_5 }}
+          KAGGLE_ACCOUNTS: ${{ secrets.KAGGLE_ACCOUNTS }}
+        run: |
+          python tools/kaggle_blender_bridge.py \
+            --check-pending \
+            --state-file .github/kaggle_pending.json \
+            --out-dir build/flat/blender_raw
+
+      - name: Auto-Rotate Failed Kaggle Job to Next Family Account
+        if: steps.poll.outputs.status == 'retry_next_account'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME_1: ${{ secrets.KAGGLE_USERNAME_1 }}
+          KAGGLE_KEY_1: ${{ secrets.KAGGLE_KEY_1 }}
+          KAGGLE_API_TOKEN_1: ${{ secrets.KAGGLE_API_TOKEN_1 }}
+          KAGGLE_USERNAME_2: ${{ secrets.KAGGLE_USERNAME_2 }}
+          KAGGLE_KEY_2: ${{ secrets.KAGGLE_KEY_2 }}
+          KAGGLE_API_TOKEN_2: ${{ secrets.KAGGLE_API_TOKEN_2 }}
+          KAGGLE_USERNAME_3: ${{ secrets.KAGGLE_USERNAME_3 }}
+          KAGGLE_KEY_3: ${{ secrets.KAGGLE_KEY_3 }}
+          KAGGLE_API_TOKEN_3: ${{ secrets.KAGGLE_API_TOKEN_3 }}
+          KAGGLE_USERNAME_4: ${{ secrets.KAGGLE_USERNAME_4 }}
+          KAGGLE_KEY_4: ${{ secrets.KAGGLE_KEY_4 }}
+          KAGGLE_API_TOKEN_4: ${{ secrets.KAGGLE_API_TOKEN_4 }}
+          KAGGLE_USERNAME_5: ${{ secrets.KAGGLE_USERNAME_5 }}
+          KAGGLE_KEY_5: ${{ secrets.KAGGLE_KEY_5 }}
+          KAGGLE_API_TOKEN_5: ${{ secrets.KAGGLE_API_TOKEN_5 }}
+          KAGGLE_ACCOUNTS: ${{ secrets.KAGGLE_ACCOUNTS }}
+        run: |
+          gh run download "${{ steps.poll.outputs.artifact_run_id }}" -n v15-prepared-bundle -D .
+          python tools/kaggle_blender_bridge.py \
+            --push-only \
+            --format "${{ steps.poll.outputs.video_format }}" \
+            --samples "${{ steps.poll.outputs.samples }}" \
+            --start-account "${{ steps.poll.outputs.next_account_index }}" \
+            --state-file .github/kaggle_pending.json \
+            --artifact-run-id "${{ steps.poll.outputs.artifact_run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin "${{ github.ref_name }}" || true
+          git add .github/kaggle_pending.json
+          git commit -m "chore: rotated Kaggle GPU render to account #${{ steps.poll.outputs.next_account_index }}" || exit 0
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: Download Prepared Specs & Voice Bundle from Original Run
+        if: steps.poll.outputs.status == 'completed'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download "${{ steps.poll.outputs.artifact_run_id }}" -n v15-prepared-bundle -D .
+
+      - name: Install Assembly, Bangla Compositor & Thumbnail Dependencies
+        if: steps.poll.outputs.status == 'completed'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+          playwright install chromium
+
+      - name: Stage 3 — Composite Bangla UI, Mix Drama Score & Foley, Master CRF 18 & 3D Thumbnails
+        if: steps.poll.outputs.status == 'completed'
+        env:
+          RENDER_ENGINE: blender_kaggle
+        run: |
+          if [ "${{ steps.poll.outputs.video_format }}" = "both" ]; then
+            python src/render.py --both-formats --assemble-only
+          else
+            python src/render.py --assemble-only
+          fi
+
+      - name: Upload Finished Video, Thumbnails, Storyboard & Pre-Vis Board
+        if: steps.poll.outputs.status == 'completed'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flat-studio-v15-output
+          path: |
+            output/
+            build/storyboard.md
+            build/readable_script.md
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Clear Pending Kaggle State After Assembly or Terminal Failure
+        if: steps.poll.outputs.status == 'completed' || steps.poll.outputs.status == 'failed'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin "${{ github.ref_name }}" || true
+          git rm -f .github/kaggle_pending.json || rm -f .github/kaggle_pending.json
+          git commit -m "chore: finished Kaggle GPU render (${{ steps.poll.outputs.status }})" || exit 0
+          git push origin "HEAD:${{ github.ref_name }}"

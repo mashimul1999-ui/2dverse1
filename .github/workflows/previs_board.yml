@@ -1,0 +1,61 @@
+name: Fast Pre-Vis Contact Sheet (30s Visual QA)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Video idea or book law"
+        required: true
+        default: "Thinking Fast and Slow - Confirmation Bias in a Bangladeshi family"
+      language:
+        type: choice
+        default: "Bangla"
+        options: ["Bangla", "English"]
+      video_format:
+        type: choice
+        default: "shorts"
+        options: ["shorts", "landscape"]
+
+jobs:
+  previs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+          playwright install chromium
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STORY_TOPIC: ${{ inputs.topic }}
+          VIDEO_TYPE: "lesson"
+          LANGUAGE: ${{ inputs.language }}
+          DURATION_SECONDS: "90"
+          VIDEO_FORMAT: ${{ inputs.video_format }}
+        run: |
+          python src/director.py
+          python src/render.py --previs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previs-contact-sheet
+          path: |
+            output/previs_board.html
+            output/previs_frames/
+            build/storyboard.md
+            build/readable_script.md
