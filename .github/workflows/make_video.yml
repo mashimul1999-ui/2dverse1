@@ -1,4 +1,4 @@
-name: Make a 3D Animation Video (Flat Studio v17.2 — Lip-Sync + Hard-Part Clearance + Fast 20-Runner Farm)
+name: Make a 3D Animation Video (Flat Studio v17.5 — 2-Bone Arm IK + Co-Articulated Lip-Sync + Brow Lattice)
 
 on:
   workflow_dispatch:
