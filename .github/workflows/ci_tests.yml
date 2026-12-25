@@ -1,4 +1,4 @@
-name: CI — Flat Studio v16 (Pure 3D FBX + Mixamo NLA + Blender Cycles) Automated Tests
+name: CI — Flat Studio v18 (Pure 3D FBX + Mixamo NLA + Blender Cycles) Automated Tests
 
 on:
   push:
@@ -28,6 +28,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -q numpy Pillow python-docx pypdf
       - run: |
+          python tests/check_v18_body_face.py
           python tests/check_v16_fbx_studio.py
           python tests/check_v15_blender_gpu.py
           python tests/check_v14_cinema3d.py

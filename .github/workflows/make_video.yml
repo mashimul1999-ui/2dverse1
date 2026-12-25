@@ -1,4 +1,4 @@
-name: Make a 3D Animation Video (Flat Studio v17.5 — 2-Bone Arm IK + Co-Articulated Lip-Sync + Brow Lattice)
+name: Make a 3D Animation Video (Flat Studio v18.0 — Retargeted Mixamo Arms + Baked Keyframes + 13 Shape Keys)
 
 on:
   workflow_dispatch:
