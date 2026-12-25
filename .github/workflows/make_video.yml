@@ -1,4 +1,4 @@
-name: Make a 3D Animation Video (Flat Studio v18.0 — Retargeted Mixamo Arms + Baked Keyframes + 13 Shape Keys)
+name: Make a 3D Animation Video (Flat Studio v18.2 — Retargeted Arms + Baked Keyframes + Model Selectors)
 
 on:
   workflow_dispatch:
@@ -65,11 +65,20 @@ on:
         description: "Auto-fetch CC0 avatars (keep OFF for realistic human cast; custom .glb/.vrm still auto-load)"
         type: boolean
         default: false
-      voice_engine:
-        description: "Voice engine (auto = ElevenLabs x5 -> Gemini TTS x5 -> Repeat -> Edge Neural)"
+      script_writer:
+        description: "Script writer AI (auto = Gemini->Groq, groq = Groq ONLY saves Gemini quota, gemini_lite, gemini_flash, openrouter, cerebras, offline = 0 API calls)"
         type: choice
         default: "auto"
-        options: ["auto", "elevenlabs", "gemini", "microsoft"]
+        options: ["auto", "groq", "gemini_lite", "gemini_flash", "openrouter", "cerebras", "offline"]
+      script_model_override:
+        description: "Optional exact script model ID (e.g. llama-3.3-70b-versatile, gemini-2.5-flash-lite) — leave blank for automatic"
+        required: false
+        default: ""
+      voice_engine:
+        description: "Audio/Voice generator (auto = ElevenLabs->Gemini->Edge, microsoft = FREE Edge saves all quotas, elevenlabs = ElevenLabs only, gemini = Gemini TTS only, gemini_live = Gemini Live only)"
+        type: choice
+        default: "auto"
+        options: ["auto", "microsoft", "elevenlabs", "gemini", "gemini_live"]
 
 permissions:
   contents: write
@@ -217,6 +226,8 @@ jobs:
           SCRIPT_FILE: ${{ inputs.script_file }}
           SCRIPT_MODE: ${{ inputs.script_mode }}
           CUSTOM_SCRIPT: ${{ inputs.custom_script }}
+          SCRIPT_WRITER: ${{ inputs.script_writer }}
+          SCRIPT_MODEL_OVERRIDE: ${{ inputs.script_model_override }}
           LIGHTING_MODE: ${{ inputs.lighting_mode }}
         run: python src/director.py
 
