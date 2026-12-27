@@ -1,4 +1,104 @@
 {
   "_help": "The studio's character memory. Every character keeps its look and voice in every video. You may edit: name, aliases (other names / spellings), look (see docs/CHARACTERS_AND_MEMORY.md), voice_style, voice_effect, and voices (one voice per language, e.g. {\"bangla_gemini\": \"Achird\", \"bangla\": \"bn-BD-PradeepNeural\"} - '_gemini' = the Gemini voice, without it = the Microsoft backup voice; Gemini voices: see docs/CHARACTERS_AND_MEMORY.md). Set \"locked\": true to stop the studio from changing a character.",
-  "characters": []
+  "characters": [
+    {
+      "id": "mithun",
+      "name": "মিথুন",
+      "aliases": [],
+      "look": {
+        "species": "human",
+        "gender": "male",
+        "age_group": "adult",
+        "skin": "brown",
+        "hair": "short",
+        "hair_color": "black",
+        "beard": "none",
+        "glasses": false,
+        "costume": "shirt",
+        "build": "average",
+        "headwear": "none",
+        "accessory": "none",
+        "aura": "none",
+        "top_color": "teal"
+      },
+      "voices": {
+        "bangla": "bn-BD-PradeepNeural"
+      },
+      "appearances": 1,
+      "first_seen": "2026-12-27",
+      "series": [],
+      "gender": "male",
+      "age_group": "adult",
+      "voice_style": "determined",
+      "voice_effect": "none",
+      "role": "গ্রাফিক ডিজাইনার",
+      "last_seen": "2026-12-27"
+    },
+    {
+      "id": "arif",
+      "name": "আরিফ",
+      "aliases": [],
+      "look": {
+        "species": "human",
+        "gender": "male",
+        "age_group": "adult",
+        "skin": "tan",
+        "hair": "side_part",
+        "hair_color": "black",
+        "beard": "none",
+        "glasses": false,
+        "costume": "blazer",
+        "build": "average",
+        "headwear": "none",
+        "accessory": "none",
+        "aura": "none",
+        "top_color": "orange"
+      },
+      "voices": {
+        "bangla": "bn-BD-PradeepNeural"
+      },
+      "appearances": 1,
+      "first_seen": "2026-12-27",
+      "series": [],
+      "gender": "male",
+      "age_group": "adult",
+      "voice_style": "optimistic",
+      "voice_effect": "none",
+      "role": "বন্ধু, সহকর্মী",
+      "last_seen": "2026-12-27"
+    },
+    {
+      "id": "sabbir",
+      "name": "সাব্বির",
+      "aliases": [],
+      "look": {
+        "species": "human",
+        "gender": "male",
+        "age_group": "adult",
+        "skin": "medium",
+        "hair": "curly",
+        "hair_color": "black",
+        "beard": "none",
+        "glasses": false,
+        "costume": "polo",
+        "build": "average",
+        "headwear": "none",
+        "accessory": "none",
+        "aura": "none",
+        "top_color": "mustard"
+      },
+      "voices": {
+        "bangla": "bn-BD-PradeepNeural"
+      },
+      "appearances": 1,
+      "first_seen": "2026-12-27",
+      "series": [],
+      "gender": "male",
+      "age_group": "adult",
+      "voice_style": "confident",
+      "voice_effect": "none",
+      "role": "প্রতিদ্বন্দ্বী এজেন্সি মালিক",
+      "last_seen": "2026-12-27"
+    }
+  ]
 }
