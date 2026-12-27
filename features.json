@@ -1,0 +1,124 @@
+{
+  "_help": "ON/OFF SWITCHES for Flat Studio v19. 'cast_style' selects 'custom_cartoon' (your own cartoon .fbx characters — DEFAULT), 'v22_cast' (12 MakeHuman .blend people), or 'hybrid' (your cartoon hero + v22 supporting cast).",
+  "studio_v22": {
+    "on": true,
+    "what": "Master switch for unified v19 3D engine (26 real sets, 185+ props, 42 gestures, raycast multi-shot camera, karaoke captions, CC0 audio)."
+  },
+  "cast_style": {
+    "value": "custom_cartoon",
+    "options": [
+      "custom_cartoon",
+      "v22_cast",
+      "hybrid"
+    ],
+    "what": "Character style: 'custom_cartoon' = your uploaded cartoon .fbx/.glb cast (default), 'v22_cast' = 12 MakeHuman .blend people, 'hybrid' = cartoon hero + v22 cast."
+  },
+  "new_cast": {
+    "on": false,
+    "what": "Legacy shorthand (overridden by cast_style)."
+  },
+  "real_sets": {
+    "on": true,
+    "what": "26 authentic Bangladeshi 3D sets."
+  },
+  "story_props": {
+    "on": true,
+    "what": "Places planned 3D story objects (185+ props) onto tables, counters, floors, and in character hands."
+  },
+  "crowds": {
+    "on": true,
+    "what": "Background people inside public sets."
+  },
+  "gestures": {
+    "on": true,
+    "what": "42 procedural hand/arm gestures with individual finger curling."
+  },
+  "look_at": {
+    "on": true,
+    "what": "Neck, head, and eyes smoothly track the speaking partner or camera."
+  },
+  "face_acting": {
+    "on": true,
+    "what": "14 automated Shape Keys (or native blendshapes) for 8 strong expressions + blinking."
+  },
+  "lip_sync": {
+    "on": true,
+    "what": "Co-articulated Rhubarb lip-sync (auto-detects closed-mouth vs open-mouth custom cartoon meshes)."
+  },
+  "multi_shots": {
+    "on": true,
+    "what": "Cuts each line into 2-4 dynamic shots aligned to word starts."
+  },
+  "object_closeups": {
+    "on": true,
+    "what": "Adds raycast-verified close-ups of hero story props."
+  },
+  "camera_moves": {
+    "on": true,
+    "what": "Smooth push-ins, lateral drift, and gentle handheld cinema motion."
+  },
+  "background_blur": {
+    "on": true,
+    "what": "Optical depth-of-field blur on close-up and reaction shots."
+  },
+  "motion_blur": {
+    "on": false,
+    "what": "Cycles motion blur on fast movement."
+  },
+  "story_light": {
+    "on": true,
+    "what": "Morning, day, sunset, overcast, and night follow the script."
+  },
+  "full_resolution": {
+    "on": true,
+    "what": "100% 1080p up to 62s, 80% up to 125s, 60% for longer videos."
+  },
+  "fine_light": {
+    "on": false,
+    "what": "Double samples + full subsurface/bump shading (recommended for Kaggle GPU)."
+  },
+  "word_captions": {
+    "on": true,
+    "what": "Word-by-word karaoke Bangla/English captions (3-5 words at a time, gold active-word pill)."
+  },
+  "colour_grade": {
+    "on": true,
+    "what": "Consistent warm AgX film colour grade."
+  },
+  "real_sounds": {
+    "on": true,
+    "what": "Recorded CC0 place ambience beds and word-timed foley SFX."
+  },
+  "real_music": {
+    "on": true,
+    "what": "Recorded CC0 mood-segmented background music."
+  },
+  "story_thumbnails": {
+    "on": true,
+    "what": "Distinct A/B/C/Shorts story thumbnails (hero face + held prop + dynamic Bangla headline)."
+  },
+  "fit_length": {
+    "on": true,
+    "what": "Gently fits voice speed (max 1.15x atempo) when total audio runs over requested duration."
+  },
+  "smart_places": {
+    "on": true,
+    "what": "Uses explicit studio place IDs so sweet shops never turn into empty streets."
+  },
+  "preview_check": {
+    "on": true,
+    "what": "Renders a fast contact-sheet preview board before launching the 20-runner farm."
+  },
+  "ai_picture_check": {
+    "on": false,
+    "what": "Optional Gemini Vision audit on preview contact sheet (1 free request)."
+  },
+  "fetch_extra_cc0": {
+    "on": true,
+    "what": "Auto-fetches extra free CC0 HDRIs & PBR textures from Poly Haven public API (cached on GitHub Actions)."
+  },
+  "save_memory": {
+    "on": true,
+    "what": "Auto-commits updated memory/ cast & episode JSONs back to the repo after each run."
+  }
+}

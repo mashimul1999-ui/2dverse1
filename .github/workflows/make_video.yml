@@ -1,4 +1,4 @@
-name: Make a 3D Animation Video (Flat Studio v17 — Pure 3D FBX + Fresh Daylight + Encrypted Vault)
+name: Make a 3D Animation Video (Flat Studio v19.0 — Custom Cartoon + 26 Real Sets + 185 Props + 42 Gestures)
 
 on:
   workflow_dispatch:
@@ -44,27 +44,46 @@ on:
         required: false
         default: ""
       lighting_mode:
-        description: "3D Lighting mood (fresh_daylight = bright sunlit rooms, story_auto = follow script day/night)"
+        description: "3D Lighting mood (story_auto = follow script morning/day/sunset/night, fresh_daylight = always bright sunlit day)"
         type: choice
-        default: "fresh_daylight"
-        options: ["fresh_daylight", "story_auto"]
+        default: "story_auto"
+        options: ["story_auto", "fresh_daylight"]
+      cast_style:
+        description: "3D Character style (custom_cartoon = your uploaded cartoon .fbx cast, v22_cast = 12 MakeHuman .blend people, hybrid = cartoon hero + v22 cast)"
+        type: choice
+        default: "custom_cartoon"
+        options: ["custom_cartoon", "v22_cast", "hybrid"]
       render_engine:
         description: "3D Render engine (blender_github = Zero-Queue 20-Runner Cycles Farm, blender_kaggle = Kaggle GPU, 3d = Three.js PBR)"
         type: choice
         default: "blender_github"
         options: ["blender_github", "blender_kaggle", "3d"]
       blender_samples:
-        description: "Cycles samples per frame (12 = fast ~12-20 min on 20 GitHub runners, 18 = high)"
+        description: "Cycles samples per frame (12 = fast ~8-14 min on 20 frame-sharded runners, 18 = high)"
         default: "12"
+      render_fps:
+        description: "Animation framerate (24 = smooth cinema, 12 = stylized cinema on twos — 2x faster!)"
+        type: choice
+        default: "24"
+        options: ["24", "12"]
       fetch_cc0_avatars:
         description: "Auto-fetch CC0 avatars (keep OFF for realistic human cast; custom .glb/.vrm still auto-load)"
         type: boolean
         default: false
-      voice_engine:
-        description: "Voice engine (auto = ElevenLabs x5 -> Gemini TTS x5 -> Repeat -> Edge Neural)"
+      script_writer:
+        description: "Script writer AI (auto = Gemini->Groq, groq = Groq ONLY saves Gemini quota, gemini_lite, gemini_flash, openrouter, cerebras, offline = 0 API calls)"
         type: choice
         default: "auto"
-        options: ["auto", "elevenlabs", "gemini", "microsoft"]
+        options: ["auto", "groq", "gemini_lite", "gemini_flash", "openrouter", "cerebras", "offline"]
+      script_model_override:
+        description: "Optional exact script model ID (e.g. llama-3.3-70b-versatile, gemini-2.5-flash-lite) — leave blank for automatic"
+        required: false
+        default: ""
+      voice_engine:
+        description: "Audio/Voice generator (auto = ElevenLabs->Gemini->Edge, microsoft = FREE Edge saves all quotas, elevenlabs = ElevenLabs only, gemini = Gemini TTS only, gemini_live = Gemini Live only)"
+        type: choice
+        default: "auto"
+        options: ["auto", "microsoft", "elevenlabs", "gemini", "gemini_live"]
 
 permissions:
   contents: write
@@ -110,6 +129,15 @@ jobs:
             echo "Decrypted protected studio core cleanly."
           fi
 
+      - name: Unpack 3D Studio Asset Packs (studio_assets_1..6.tar)
+        run: |
+          shopt -s nullglob
+          for f in studio_assets_*.tar; do
+            echo "Unpacking $f..."
+            tar -xf "$f"
+          done
+          ls -la assets/v22/ || true
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -121,6 +149,8 @@ jobs:
           path: |
             .voice_cache
             three3d/vendor
+            assets/v22/sky
+            assets/v22/tex
           key: flat-studio-v15-${{ runner.os }}-${{ hashFiles('requirements.txt', 'tools/setup_3d_assets.py') }}
           restore-keys: |
             flat-studio-v15-${{ runner.os }}-
@@ -184,6 +214,7 @@ jobs:
           cp -r /tmp/rhubarb_ext/Rhubarb-Lip-Sync-*/* tools/rhubarb/
           chmod +x tools/rhubarb/rhubarb
           python tools/setup_3d_assets.py
+          python tools/fetch_cc0_resources.py || true
 
       - name: Step 1 — Director (5+ Gemini & 5+ Groq Family Accounts Rotation)
         env:
@@ -212,7 +243,10 @@ jobs:
           SCRIPT_FILE: ${{ inputs.script_file }}
           SCRIPT_MODE: ${{ inputs.script_mode }}
           CUSTOM_SCRIPT: ${{ inputs.custom_script }}
+          SCRIPT_WRITER: ${{ inputs.script_writer }}
+          SCRIPT_MODEL_OVERRIDE: ${{ inputs.script_model_override }}
           LIGHTING_MODE: ${{ inputs.lighting_mode }}
+          CAST_STYLE: ${{ inputs.cast_style }}
         run: python src/director.py
 
       - name: Step 2 — Voice Acting (5+ ElevenLabs First -> 5+ Gemini TTS -> Repeat) & Lip-Sync
@@ -240,11 +274,26 @@ jobs:
         env:
           RENDER_ENGINE: ${{ inputs.render_engine }}
           LIGHTING_MODE: ${{ inputs.lighting_mode }}
+          CAST_STYLE: ${{ inputs.cast_style }}
         run: |
           if [ "${{ inputs.video_format }}" = "both" ]; then
             python src/render.py --both-formats --prepare-only
           else
             python src/render.py --prepare-only
+          fi
+
+      - name: Step 3b — Fast Preview Contact Sheet Check (v19 QA Gate)
+        if: inputs.render_engine == 'blender_github'
+        env:
+          LIGHTING_MODE: ${{ inputs.lighting_mode }}
+          CAST_STYLE: ${{ inputs.cast_style }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          BLENDER_BIN=$(ls /home/runner/.cache/flat_studio_blender/blender-*/blender | head -n 1)
+          SPECS=$(ls build/flat/specs_*.json 2>/dev/null | head -n 1 || echo build/flat/specs.json)
+          if [ -n "$BLENDER_BIN" ] && [ -f "$SPECS" ] && [ -f "blender3d/v22/preview.py" ]; then
+            "$BLENDER_BIN" -b --python-exit-code 0 --python blender3d/v22/preview.py -- --specs "$SPECS" --out output/preview || true
+            python src/qa22.py sheet || true
           fi
 
       - name: Upload Prepared Bundle for Render Shards
@@ -291,6 +340,15 @@ jobs:
             echo "Decrypted protected studio core cleanly."
           fi
 
+      - name: Unpack 3D Studio Asset Packs (studio_assets_1..6.tar)
+        run: |
+          shopt -s nullglob
+          for f in studio_assets_*.tar; do
+            echo "Unpacking $f..."
+            tar -xf "$f"
+          done
+          ls -la assets/v22/ || true
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -334,6 +392,8 @@ jobs:
           else
             FMTS="${{ inputs.video_format }}"
           fi
+          FRAME_STEP=1
+          if [ "${{ inputs.render_fps }}" = "12" ]; then FRAME_STEP=2; fi
           for FMT in $FMTS; do
             SPECS="build/flat/specs_${FMT}.json"
             [ -f "$SPECS" ] || SPECS="build/flat/specs.json"
@@ -342,18 +402,99 @@ jobs:
               --specs "$SPECS" \
               --out-dir "build/blender_shard_out/clips_${FMT}" \
               --shard "${{ matrix.shard }}/20" \
+              --shard-mode frames \
+              --step "$FRAME_STEP" \
               --cpu-fast \
               --samples "${{ inputs.blender_samples }}" \
               --fps 24 \
               --assets-dir assets/3d/characters \
               --anim-dir assets/3d/animations
           done
-          if [ "${{ matrix.shard }}" = "0" ] && [ -f "build/flat/specs_thumbs.json" ]; then
-            echo "Shard 0: rendering real Blender Cycles 3D thumbnails with rigged FBX cast..."
+
+      - name: Upload Blender Shard Clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-blender-shard-${{ matrix.shard }}
+          path: build/blender_shard_out/
+          if-no-files-found: ignore
+          retention-days: 1
+
+
+  # =========================================================================
+  # STAGE 2D: DEDICATED PARALLEL BLENDER CYCLES THUMBNAIL RUNNER
+  # =========================================================================
+  render_thumbs_github:
+    name: Stage 2D — Blender Cycles 3D Thumbnails (Parallel)
+    needs: prepare
+    if: github.actor == github.repository_owner && inputs.render_engine == 'blender_github'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt Protected Studio Core (secrets.RUN_SECRET)
+        env:
+          VAULT_KEY: ${{ secrets.RUN_SECRET }}
+        run: |
+          if [ -f "studio_core.enc" ]; then
+            if [ -z "$VAULT_KEY" ]; then
+              echo "::error::RUN_SECRET is missing in Repository Secrets! Cannot decrypt studio_core.enc."
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
+            echo "Decrypted protected studio core cleanly."
+          fi
+
+      - name: Unpack 3D Studio Asset Packs (studio_assets_1..6.tar)
+        run: |
+          shopt -s nullglob
+          for f in studio_assets_*.tar; do
+            echo "Unpacking $f..."
+            tar -xf "$f"
+          done
+          ls -la assets/v22/ || true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Download Prepared Specs Bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-prepared-bundle
+          path: .
+
+      - name: Restore Official Blender Linux Cache
+        id: blender_cache
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/flat_studio_blender
+          key: flat-studio-blender-linux-v53-${{ runner.os }}
+
+      - name: Install Runtime Libs (FFmpeg, Pillow & Blender X11/GL libs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libxkbcommon0 libsm6
+          pip install -q Pillow numpy
+
+      - name: Render All 4 Real Cycles 3D Thumbnails in Parallel
+        env:
+          LIGHTING_MODE: ${{ inputs.lighting_mode }}
+          CAST_STYLE: ${{ inputs.cast_style }}
+        run: |
+          BLENDER_BIN=$(ls /home/runner/.cache/flat_studio_blender/blender-*/blender | head -n 1)
+          if [ -z "$BLENDER_BIN" ]; then
+            mkdir -p /home/runner/.cache/flat_studio_blender
+            curl -fsSL --retry 3 -o /tmp/b.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
+            tar -xf /tmp/b.tar.xz -C /home/runner/.cache/flat_studio_blender
+            BLENDER_BIN=$(ls /home/runner/.cache/flat_studio_blender/blender-*/blender | head -n 1)
+          fi
+          if [ -f "build/flat/specs_thumbs.json" ]; then
             "$BLENDER_BIN" -b --python-exit-code 1 \
               --python blender3d/render_bpy.py -- \
               --specs build/flat/specs_thumbs.json \
-              --out-dir build/blender_shard_out/thumbs \
+              --out-dir build/blender_thumbs_out/thumbs \
               --shard 0/1 \
               --cpu-fast \
               --samples "${{ inputs.blender_samples }}" \
@@ -363,11 +504,11 @@ jobs:
               --thumbs-only
           fi
 
-      - name: Upload Blender Shard Clips
+      - name: Upload Blender Cycles Thumbnails
         uses: actions/upload-artifact@v4
         with:
-          name: v15-blender-shard-${{ matrix.shard }}
-          path: build/blender_shard_out/
+          name: v15-blender-shard-thumbs
+          path: build/blender_thumbs_out/
           if-no-files-found: ignore
           retention-days: 1
 
@@ -395,6 +536,15 @@ jobs:
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
             echo "Decrypted protected studio core cleanly."
           fi
+
+      - name: Unpack 3D Studio Asset Packs (studio_assets_1..6.tar)
+        run: |
+          shopt -s nullglob
+          for f in studio_assets_*.tar; do
+            echo "Unpacking $f..."
+            tar -xf "$f"
+          done
+          ls -la assets/v22/ || true
 
       - uses: actions/setup-python@v5
         with:
@@ -479,6 +629,15 @@ jobs:
             echo "Decrypted protected studio core cleanly."
           fi
 
+      - name: Unpack 3D Studio Asset Packs (studio_assets_1..6.tar)
+        run: |
+          shopt -s nullglob
+          for f in studio_assets_*.tar; do
+            echo "Unpacking $f..."
+            tar -xf "$f"
+          done
+          ls -la assets/v22/ || true
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -520,13 +679,13 @@ jobs:
   # =========================================================================
   assemble:
     name: Stage 3 — Composite Bangla UI, Drama Score, Foley & Master MP4
-    needs: [prepare, render_blender_github, render_shard]
+    needs: [prepare, render_blender_github, render_thumbs_github, render_shard]
     if: >-
       always()
       && github.actor == github.repository_owner
       && inputs.render_engine != 'blender_kaggle'
       && needs.prepare.result == 'success'
-      && (needs.render_blender_github.result == 'success' || needs.render_shard.result == 'success')
+      && ((needs.render_blender_github.result == 'success' && (needs.render_thumbs_github.result == 'success' || needs.render_thumbs_github.result == 'skipped')) || needs.render_shard.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -544,6 +703,15 @@ jobs:
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt -in studio_core.enc -pass env:VAULT_KEY | tar -xzf -
             echo "Decrypted protected studio core cleanly."
           fi
+
+      - name: Unpack 3D Studio Asset Packs (studio_assets_1..6.tar)
+        run: |
+          shopt -s nullglob
+          for f in studio_assets_*.tar; do
+            echo "Unpacking $f..."
+            tar -xf "$f"
+          done
+          ls -la assets/v22/ || true
 
       - uses: actions/setup-python@v5
         with:
@@ -588,6 +756,10 @@ jobs:
           else
             python src/render.py --assemble-only
           fi
+
+      - name: Remember Characters & Episode Memory (memory/)
+        run: |
+          python src/publish.py --memory-only || true
 
       - name: Upload Finished Video, Thumbnails, Storyboard & Pre-Vis Board
         if: always()
