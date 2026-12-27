@@ -90,7 +90,7 @@
       "voices": {
         "bangla": "bn-BD-PradeepNeural"
       },
-      "appearances": 1,
+      "appearances": 2,
       "first_seen": "2026-12-27",
       "series": [],
       "gender": "male",
@@ -98,6 +98,39 @@
       "voice_style": "confident",
       "voice_effect": "none",
       "role": "প্রতিদ্বন্দ্বী এজেন্সি মালিক",
+      "last_seen": "2026-12-27"
+    },
+    {
+      "id": "sumaya",
+      "name": "সুমাইয়া",
+      "aliases": [],
+      "look": {
+        "species": "human",
+        "gender": "female",
+        "age_group": "adult",
+        "skin": "brown",
+        "hair": "bun",
+        "hair_color": "black",
+        "beard": "none",
+        "glasses": false,
+        "costume": "shirt",
+        "build": "average",
+        "headwear": "none",
+        "accessory": "none",
+        "aura": "none",
+        "top_color": "teal"
+      },
+      "voices": {
+        "bangla": "bn-BD-NabanitaNeural"
+      },
+      "appearances": 1,
+      "first_seen": "2026-12-27",
+      "series": [],
+      "gender": "female",
+      "age_group": "adult",
+      "voice_style": "determined",
+      "voice_effect": "none",
+      "role": "ফ্রিল্যান্স ইভেন্ট প্ল্যানার",
       "last_seen": "2026-12-27"
     }
   ]
