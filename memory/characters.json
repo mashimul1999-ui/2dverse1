@@ -80,17 +80,17 @@
         "hair_color": "black",
         "beard": "none",
         "glasses": false,
-        "costume": "polo",
+        "costume": "blazer",
         "build": "average",
         "headwear": "none",
         "accessory": "none",
         "aura": "none",
-        "top_color": "mustard"
+        "top_color": "orange"
       },
       "voices": {
         "bangla": "bn-BD-PradeepNeural"
       },
-      "appearances": 2,
+      "appearances": 3,
       "first_seen": "2026-12-27",
       "series": [],
       "gender": "male",
@@ -131,6 +131,39 @@
       "voice_style": "determined",
       "voice_effect": "none",
       "role": "ফ্রিল্যান্স ইভেন্ট প্ল্যানার",
+      "last_seen": "2026-12-27"
+    },
+    {
+      "id": "raza",
+      "name": "রেজা",
+      "aliases": [],
+      "look": {
+        "species": "human",
+        "gender": "male",
+        "age_group": "adult",
+        "skin": "brown",
+        "hair": "short",
+        "hair_color": "black",
+        "beard": "none",
+        "glasses": false,
+        "costume": "shirt",
+        "build": "average",
+        "headwear": "none",
+        "accessory": "none",
+        "aura": "none",
+        "top_color": "teal"
+      },
+      "voices": {
+        "bangla": "bn-BD-PradeepNeural"
+      },
+      "appearances": 1,
+      "first_seen": "2026-12-27",
+      "series": [],
+      "gender": "male",
+      "age_group": "adult",
+      "voice_style": "confident",
+      "voice_effect": "none",
+      "role": "স্টার্টআপ ফাউন্ডার",
       "last_seen": "2026-12-27"
     }
   ]
