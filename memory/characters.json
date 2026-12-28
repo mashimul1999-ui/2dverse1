@@ -165,6 +165,72 @@
       "voice_effect": "none",
       "role": "স্টার্টআপ ফাউন্ডার",
       "last_seen": "2026-12-27"
+    },
+    {
+      "id": "imon",
+      "name": "ইমন",
+      "aliases": [],
+      "look": {
+        "species": "human",
+        "gender": "male",
+        "age_group": "adult",
+        "skin": "medium",
+        "hair": "short",
+        "hair_color": "black",
+        "beard": "none",
+        "glasses": false,
+        "costume": "sweater",
+        "build": "average",
+        "headwear": "none",
+        "accessory": "apron",
+        "aura": "none",
+        "top_color": "teal"
+      },
+      "voices": {
+        "bangla": "bn-BD-PradeepNeural"
+      },
+      "appearances": 1,
+      "first_seen": "2026-12-28",
+      "series": [],
+      "gender": "male",
+      "age_group": "adult",
+      "voice_style": "determined",
+      "voice_effect": "none",
+      "role": "বেকারি মালিক",
+      "last_seen": "2026-12-28"
+    },
+    {
+      "id": "tushar",
+      "name": "তুষার",
+      "aliases": [],
+      "look": {
+        "species": "human",
+        "gender": "male",
+        "age_group": "adult",
+        "skin": "medium",
+        "hair": "side_part",
+        "hair_color": "black",
+        "beard": "none",
+        "glasses": false,
+        "costume": "shirt",
+        "build": "average",
+        "headwear": "none",
+        "accessory": "none",
+        "aura": "none",
+        "top_color": "orange"
+      },
+      "voices": {
+        "bangla": "bn-BD-PradeepNeural"
+      },
+      "appearances": 1,
+      "first_seen": "2026-12-28",
+      "series": [],
+      "gender": "male",
+      "age_group": "adult",
+      "voice_style": "irritated",
+      "voice_effect": "none",
+      "role": "বিবাহের পরিকল্পনাকারী",
+      "last_seen": "2026-12-28"
     }
   ]
 }
