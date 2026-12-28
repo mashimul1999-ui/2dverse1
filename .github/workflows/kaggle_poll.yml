@@ -1,4 +1,4 @@
-name: Kaggle GPU 15-Minute Poller & Auto-Assembler (Flat Studio v15.1)
+name: Kaggle GPU 15-Minute Poller & Auto-Assembler (Flat Studio v21)
 
 on:
   workflow_dispatch:
@@ -107,7 +107,7 @@ jobs:
           KAGGLE_API_TOKEN_5: ${{ secrets.KAGGLE_API_TOKEN_5 }}
           KAGGLE_ACCOUNTS: ${{ secrets.KAGGLE_ACCOUNTS }}
         run: |
-          gh run download "${{ steps.poll.outputs.artifact_run_id }}" -n v15-prepared-bundle -D .
+          gh run download "${{ steps.poll.outputs.artifact_run_id }}" -n v21-prepared-bundle -D .
           python tools/kaggle_blender_bridge.py \
             --push-only \
             --format "${{ steps.poll.outputs.video_format }}" \
@@ -127,7 +127,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh run download "${{ steps.poll.outputs.artifact_run_id }}" -n v15-prepared-bundle -D .
+          gh run download "${{ steps.poll.outputs.artifact_run_id }}" -n v21-prepared-bundle -D .
 
       - name: Install Assembly, Bangla Compositor & Thumbnail Dependencies
         if: steps.poll.outputs.status == 'completed'
@@ -152,7 +152,7 @@ jobs:
         if: steps.poll.outputs.status == 'completed'
         uses: actions/upload-artifact@v4
         with:
-          name: flat-studio-v15-output
+          name: flat-studio-v21-output
           path: |
             output/
             build/storyboard.md
