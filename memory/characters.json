@@ -19,12 +19,13 @@
         "headwear": "none",
         "accessory": "none",
         "aura": "none",
-        "top_color": "teal"
+        "top_color": "teal",
+        "pants_color": "black"
       },
       "voices": {
         "bangla": "bn-BD-PradeepNeural"
       },
-      "appearances": 1,
+      "appearances": 2,
       "first_seen": "2026-12-27",
       "series": [],
       "gender": "male",
@@ -32,7 +33,7 @@
       "voice_style": "determined",
       "voice_effect": "none",
       "role": "গ্রাফিক ডিজাইনার",
-      "last_seen": "2026-12-27"
+      "last_seen": "2026-12-29"
     },
     {
       "id": "arif",
