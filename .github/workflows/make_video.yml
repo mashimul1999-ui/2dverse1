@@ -1,4 +1,4 @@
-name: Make a 3D Animation Video (Flat Studio v22 — Custom Cartoon + Syllable Lip-Sync + Natural Acting)
+name: Make a 3D Animation Video (Flat Studio v23 — Custom Cartoon + Syllable Lip-Sync + Natural Acting)
 
 on:
   workflow_dispatch:
@@ -151,9 +151,9 @@ jobs:
             three3d/vendor
             assets/v22/sky
             assets/v22/tex
-          key: flat-studio-v22-${{ runner.os }}-${{ hashFiles('requirements.txt', 'tools/setup_3d_assets.py') }}
+          key: flat-studio-v23-${{ runner.os }}-${{ hashFiles('requirements.txt', 'tools/setup_3d_assets.py') }}
           restore-keys: |
-            flat-studio-v22-${{ runner.os }}-
+            flat-studio-v23-${{ runner.os }}-
 
       - name: Warm Official Blender Linux Cache (Once for All 20 Parallel Runners!)
         if: inputs.render_engine == 'blender_github'
@@ -181,7 +181,7 @@ jobs:
           url = None
           for base in dirs:
               try:
-                  req = urllib.request.Request(base, headers={"User-Agent": "FlatStudio-v22/1"})
+                  req = urllib.request.Request(base, headers={"User-Agent": "FlatStudio-v23/1"})
                   html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
                   ms = sorted(set(rx.findall(html)), key=lambda s: [int(x) for x in re.findall(r"\d+", s)[:3]])
                   if ms:
@@ -282,7 +282,7 @@ jobs:
             python src/render.py --prepare-only
           fi
 
-      - name: Step 3b — Fast Preview Contact Sheet Check (v22 QA Gate)
+      - name: Step 3b — Fast Preview Contact Sheet Check (v23 QA Gate)
         if: inputs.render_engine == 'blender_github'
         env:
           LIGHTING_MODE: ${{ inputs.lighting_mode }}
@@ -299,7 +299,7 @@ jobs:
       - name: Upload Prepared Bundle for Render Shards
         uses: actions/upload-artifact@v4
         with:
-          name: v22-prepared-bundle
+          name: v23-prepared-bundle
           path: |
             build/bundle/
             build/flat/specs*.json
@@ -357,7 +357,7 @@ jobs:
       - name: Download Prepared Specs Bundle
         uses: actions/download-artifact@v4
         with:
-          name: v22-prepared-bundle
+          name: v23-prepared-bundle
           path: .
 
       - name: Restore Official Blender Linux Cache
@@ -414,7 +414,7 @@ jobs:
       - name: Upload Blender Shard Clips
         uses: actions/upload-artifact@v4
         with:
-          name: v22-blender-shard-${{ matrix.shard }}
+          name: v23-blender-shard-${{ matrix.shard }}
           path: build/blender_shard_out/
           if-no-files-found: ignore
           retention-days: 1
@@ -462,7 +462,7 @@ jobs:
       - name: Download Prepared Specs Bundle
         uses: actions/download-artifact@v4
         with:
-          name: v22-prepared-bundle
+          name: v23-prepared-bundle
           path: .
 
       - name: Restore Official Blender Linux Cache
@@ -507,7 +507,7 @@ jobs:
       - name: Upload Blender Cycles Thumbnails
         uses: actions/upload-artifact@v4
         with:
-          name: v22-blender-shard-thumbs
+          name: v23-blender-shard-thumbs
           path: build/blender_thumbs_out/
           if-no-files-found: ignore
           retention-days: 1
@@ -554,7 +554,7 @@ jobs:
       - name: Download Prepared Specs Bundle
         uses: actions/download-artifact@v4
         with:
-          name: v22-prepared-bundle
+          name: v23-prepared-bundle
           path: .
 
       - name: Install Kaggle CLI
@@ -646,7 +646,7 @@ jobs:
       - name: Download Prepared Bundle & 3D Vendor
         uses: actions/download-artifact@v4
         with:
-          name: v22-prepared-bundle
+          name: v23-prepared-bundle
           path: .
 
       - name: Install Render Dependencies (FFmpeg & Playwright Chromium)
@@ -669,7 +669,7 @@ jobs:
       - name: Upload Shard Beat Clips
         uses: actions/upload-artifact@v4
         with:
-          name: v22-clips-shard-${{ matrix.shard }}
+          name: v23-clips-shard-${{ matrix.shard }}
           path: build/shard_out/
           if-no-files-found: ignore
           retention-days: 1
@@ -721,14 +721,14 @@ jobs:
       - name: Download Prepared Bundle & 3D Vendor
         uses: actions/download-artifact@v4
         with:
-          name: v22-prepared-bundle
+          name: v23-prepared-bundle
           path: .
 
       - name: Download All 20 Rendered Blender Cycles Shards
         if: inputs.render_engine == 'blender_github'
         uses: actions/download-artifact@v4
         with:
-          pattern: v22-blender-shard-*
+          pattern: v23-blender-shard-*
           merge-multiple: true
           path: build/flat/blender_raw
 
@@ -736,7 +736,7 @@ jobs:
         if: inputs.render_engine == '3d'
         uses: actions/download-artifact@v4
         with:
-          pattern: v22-clips-shard-*
+          pattern: v23-clips-shard-*
           merge-multiple: true
           path: build/flat
 
@@ -761,17 +761,17 @@ jobs:
         run: |
           python src/publish.py --memory-only || true
 
-      - name: Resolve Versioned 2-4 Word Artifact Name (v22)
+      - name: Resolve Versioned 2-4 Word Artifact Name (v23)
         id: artname
         if: always()
         run: |
           if [ -f "output/artifact_name.txt" ]; then
             AN=$(tr -dc 'a-zA-Z0-9_-' < output/artifact_name.txt | head -c 52)
           else
-            AN="flat-studio-v22-video"
+            AN="flat-studio-v23-video"
           fi
-          echo "name=${AN:-flat-studio-v22-video}" >> "$GITHUB_OUTPUT"
-          echo "Output artifact name: ${AN:-flat-studio-v22-video}"
+          echo "name=${AN:-flat-studio-v23-video}" >> "$GITHUB_OUTPUT"
+          echo "Output artifact name: ${AN:-flat-studio-v23-video}"
 
       - name: Upload Finished Video, Thumbnails, Storyboard & Pre-Vis Board
         if: always()
