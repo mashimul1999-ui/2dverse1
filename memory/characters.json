@@ -234,6 +234,105 @@
       "voice_effect": "none",
       "role": "বিবাহের পরিকল্পনাকারী",
       "last_seen": "2026-12-28"
+    },
+    {
+      "id": "tariq",
+      "name": "তারিক",
+      "aliases": [],
+      "look": {
+        "species": "human",
+        "gender": "male",
+        "age_group": "adult",
+        "skin": "tan",
+        "hair": "short",
+        "hair_color": "black",
+        "beard": "none",
+        "glasses": false,
+        "costume": "shirt",
+        "build": "average",
+        "headwear": "none",
+        "accessory": "none",
+        "aura": "none",
+        "top_color": "teal"
+      },
+      "voices": {
+        "bangla_gemini": "Achird"
+      },
+      "appearances": 1,
+      "first_seen": "2026-12-30",
+      "series": [],
+      "gender": "male",
+      "age_group": "adult",
+      "voice_style": "গম্ভীর ও শান্ত",
+      "voice_effect": "none",
+      "role": "ছোট ছেলের সন্তান",
+      "last_seen": "2026-12-30"
+    },
+    {
+      "id": "shafiq",
+      "name": "শফিক চাচা",
+      "aliases": [],
+      "look": {
+        "species": "human",
+        "gender": "male",
+        "age_group": "elder",
+        "skin": "fair",
+        "hair": "side_part",
+        "hair_color": "white",
+        "beard": "none",
+        "glasses": true,
+        "costume": "panjabi",
+        "build": "average",
+        "headwear": "none",
+        "accessory": "none",
+        "aura": "none",
+        "top_color": "navy"
+      },
+      "voices": {
+        "bangla_gemini": "Algenib"
+      },
+      "appearances": 1,
+      "first_seen": "2026-12-30",
+      "series": [],
+      "gender": "male",
+      "age_group": "elder",
+      "voice_style": "চালবাজ ও চড়াগলা",
+      "voice_effect": "none",
+      "role": "বড়চাচা",
+      "last_seen": "2026-12-30"
+    },
+    {
+      "id": "farhana",
+      "name": "রফিক",
+      "aliases": [],
+      "look": {
+        "species": "human",
+        "gender": "male",
+        "age_group": "adult",
+        "skin": "tan",
+        "hair": "bun",
+        "hair_color": "black",
+        "beard": "none",
+        "glasses": false,
+        "costume": "salwar",
+        "build": "average",
+        "headwear": "none",
+        "accessory": "none",
+        "aura": "none",
+        "top_color": "mustard"
+      },
+      "voices": {
+        "bangla_gemini": "Orus"
+      },
+      "appearances": 1,
+      "first_seen": "2026-12-30",
+      "series": [],
+      "gender": "male",
+      "age_group": "adult",
+      "voice_style": "চিন্তিত",
+      "voice_effect": "none",
+      "role": "তারিকের মা",
+      "last_seen": "2026-12-30"
     }
   ]
 }
