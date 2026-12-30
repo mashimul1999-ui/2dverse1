@@ -306,6 +306,7 @@ jobs:
             build/storyboard.md
             build/readable_script.md
             output/previs_board.html
+            output/preview/
             three3d/vendor/
             assets/3d/characters/
             assets/3d/animations/
