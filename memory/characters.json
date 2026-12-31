@@ -25,7 +25,7 @@
       "voices": {
         "bangla": "bn-BD-PradeepNeural"
       },
-      "appearances": 4,
+      "appearances": 5,
       "first_seen": "2026-12-27",
       "series": [],
       "gender": "male",
@@ -84,18 +84,18 @@
         "hair_color": "black",
         "beard": "none",
         "glasses": false,
-        "costume": "panjabi",
+        "costume": "blazer",
         "build": "average",
         "headwear": "none",
         "accessory": "none",
         "aura": "none",
         "top_color": "orange",
-        "pants_color": "grey"
+        "pants_color": "black"
       },
       "voices": {
         "bangla": "bn-BD-PradeepNeural"
       },
-      "appearances": 6,
+      "appearances": 7,
       "first_seen": "2026-12-27",
       "series": [],
       "gender": "male",
