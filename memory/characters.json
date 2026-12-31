@@ -25,7 +25,7 @@
       "voices": {
         "bangla": "bn-BD-PradeepNeural"
       },
-      "appearances": 3,
+      "appearances": 4,
       "first_seen": "2026-12-27",
       "series": [],
       "gender": "male",
@@ -33,7 +33,7 @@
       "voice_style": "determined",
       "voice_effect": "none",
       "role": "গ্রাফিক ডিজাইনার",
-      "last_seen": "2026-12-30"
+      "last_seen": "2026-12-31"
     },
     {
       "id": "arif",
@@ -72,7 +72,9 @@
     {
       "id": "sabbir",
       "name": "সাব্বির",
-      "aliases": [],
+      "aliases": [
+        "রফিক"
+      ],
       "look": {
         "species": "human",
         "gender": "male",
@@ -93,15 +95,15 @@
       "voices": {
         "bangla": "bn-BD-PradeepNeural"
       },
-      "appearances": 5,
+      "appearances": 6,
       "first_seen": "2026-12-27",
       "series": [],
       "gender": "male",
       "age_group": "adult",
       "voice_style": "confident",
       "voice_effect": "none",
-      "role": "প্রতিদ্বন্দ্বী এজেন্সি মালিক",
-      "last_seen": "2026-12-30"
+      "role": "প্রতিদ্বন্দ্বী এজেন্সি বাবালিক",
+      "last_seen": "2026-12-31"
     },
     {
       "id": "sumaya",
