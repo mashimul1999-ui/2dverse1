@@ -1,4 +1,4 @@
-name: CI — Flat Studio v25 (Pure 3D FBX + Mixamo NLA + Blender Cycles) Automated Tests
+name: CI — Flat Studio v26 (Pure 3D FBX + Mixamo NLA + Blender Cycles) Automated Tests
 
 on:
   push:
